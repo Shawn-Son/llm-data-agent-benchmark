@@ -166,6 +166,10 @@ def add_deny(home):
         for rule in (f'Read(/{d}/**)', f'Edit(/{d}/**)'):
             if rule not in deny: deny.append(rule)
         if d not in deny_read: deny_read.append(d)
+    # the deploy clone symlinks strict/ to the original checkout: the sandbox must also allow the resolved target
+    allow = s['sandbox']['filesystem'].setdefault('allowRead', [])
+    venv = str((PROJECT / 'strict/.venv').resolve())
+    if venv not in allow: allow.append(venv)
     write(p, s)
     return s
 
@@ -199,6 +203,7 @@ def _setup(folder, dataset, sockets):
     if STATE['variant'] == 'bare': add_deny(home)
     else: add_hook(home, folder, STATE['condition'], N.MODEL, noop=STATE['noop'])
     env = midrun_env(env, STATE['variant'])
+    env['PYTHONPATH'] = str((PROJECT / 'strict/.venv/lib/python3.12/site-packages').resolve())
     if sockets: env = rewrite_mongo(work, env, sockets, STATE['port'])
     if STATE.get('base_url'): env['ANTHROPIC_BASE_URL'] = STATE['base_url']
     if STATE.get('base_url'):   # phase E only: the local logging proxy must not be sent through the site proxy
