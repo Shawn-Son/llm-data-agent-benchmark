@@ -158,3 +158,62 @@ def test_step_text_reads_nested_file_inside_work(tmp_path):
     (work / 'sub' / 'ok.py').write_text(SECRET)
     assert 'SECRET-CONTENT' in step_text(_cmd('sub/ok.py'), work)
     assert 'SECRET-CONTENT' in step_text(_cmd(str(work / 'sub' / 'ok.py')), work)   # absolute but inside work
+
+
+# ---- replay tuning 1: inline python -c, plain-Python ranking and filters, context lines
+INLINE = ('cd /w; timeout 110 python3 -c "\nimport sqlite3\ncon = sqlite3.connect(\'shop.db\')\n'
+          'rows = con.execute(\\"SELECT item, SUM(qty) FROM orders WHERE shipped_at >= \'2022-01-01\' GROUP BY item\\").fetchall()\n'
+          'rows.sort(key=lambda r: (-r[1], r[0]))\nprint(rows[:3])\n"')
+
+
+def test_inline_python_double_quoted():
+    ops = extract_ops(INLINE)
+    ks = kinds(ops)
+    assert {'date_filter', 'groupby', 'rank'} <= ks
+    r = by_kind(ops, 'rank')[0]
+    assert '-r[1]' in r.snippet and 'rows[:3]' in r.snippet and r.literals == ['3']
+    assert 'SELECT item' in r.context                      # context lines carry the query that produced r[1]
+    assert len([o for o in ops if o.kind == 'date_filter']) == 1   # SQL not double-counted from the escaped shell text
+
+
+def test_inline_python_shell_unescape():
+    from dabcheck.midrun.steps import shell_c_sources
+    cmd = 'python3 -u -c "x = \\"a\\\\\\"b\\"; y = \\$HOME; z = \\`q\\`" && echo done'
+    assert shell_c_sources(cmd) == ['x = "a\\"b"; y = $HOME; z = `q`']
+    cmd = "python3 -c 'items = [r for r in rows if r[2] > 5]'; python -c 'it'\\''s = 1'"
+    assert shell_c_sources(cmd) == ['items = [r for r in rows if r[2] > 5]', "it's = 1"]
+    assert shell_c_sources('python3 -c "unterminated') == ['unterminated']
+
+
+def test_heredoc_dash_python():
+    cmd = "python3 - <<EOF\nbest = max(totals.items(), key=lambda kv: kv[1])\nEOF"
+    r = by_kind(extract_ops(cmd), 'rank')
+    assert r and r[0].literals == ['1'] and 'kv[1]' in r[0].snippet
+
+
+def test_plain_python_ranking_forms():
+    code = ("from collections import Counter\nimport heapq\n"
+            "top = sorted(totals, key=lambda t: t[1], reverse=True)[:5]\n"
+            "low = min(items, key=lambda i: i.price)\n"
+            "big = heapq.nlargest(2, items, key=lambda i: i.qty)\n"
+            "common = Counter(names).most_common(4)\n"
+            "ranked = sorted(totals, key=lambda t: t[1])\n"
+            "print(ranked[:7])\n")
+    ranks = by_kind(extract_ops(code), 'rank')
+    lims = sorted(r.literals[0] for r in ranks if r.literals)
+    assert lims == ['1', '2', '4', '5', '7'] and all(r.field == 'ranking' for r in ranks)
+    assert any('t[1]' in r.snippet and 'reverse=True' in r.snippet for r in ranks)
+    assert any('ranked[:7]' in r.snippet for r in ranks)
+    assert extract_ops('x = sorted(names)') == []          # a plain sort is not a ranking
+
+
+def test_plain_python_filters():
+    code = ("keep = [r for r in rows if r[1] > r[2]]\n"
+            "for name, up, down in stats:\n    if n and up > down:\n        out.append(name)\n"
+            "late = [o for o in orders if o[3] >= '2022-07-01']\n")
+    ops = extract_ops(code)
+    f = by_kind(ops, 'filter')
+    assert any(o.snippet == 'r[1] > r[2]' for o in f) and any(o.snippet == 'n and up > down' for o in f)
+    d = by_kind(ops, 'date_filter')
+    assert d and d[0].bounds == [['>=', '2022-07-01']] and d[0].columns == ['o[3]']
+    assert extract_ops("import sys\nif len(sys.argv) > 1:\n    print(1)\n") == []   # not inside a loop

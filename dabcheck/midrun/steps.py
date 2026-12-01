@@ -7,7 +7,7 @@ Peeks (`SELECT * ... LIMIT n`, `.head()`, PRAGMA, information_schema) are not op
 `extract_ops` never raises.
 """
 from __future__ import annotations
-import ast, datetime as dt, os, re, shlex, stat
+import ast, datetime as dt, os, re, stat
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
@@ -25,12 +25,16 @@ class Op:
     literals: List[str]
     snippet: str                  # <= 400 chars
     bounds: List[List[str]] = field(default_factory=list)   # [[cmp, literal]], cmp in >= > <= < = prefix
+    context: str = ''             # ~10 source lines around a Python op (what r[1] means), <= CONTEXT chars
 
 
-def _op(kind: str, columns: Iterable[str], literals: Iterable[str], snippet: str, bounds=None) -> Op:
+CONTEXT = 1500
+
+
+def _op(kind: str, columns: Iterable[str], literals: Iterable[str], snippet: str, bounds=None, context: str = '') -> Op:
     cols = list(dict.fromkeys(c for c in columns if c))
     lits = list(dict.fromkeys(str(x) for x in literals))
-    return Op(kind, FIELD[kind], cols, lits, (snippet or '')[:SNIPPET], [list(b) for b in (bounds or [])])
+    return Op(kind, FIELD[kind], cols, lits, (snippet or '')[:SNIPPET], [list(b) for b in (bounds or [])], (context or '')[-CONTEXT:])
 
 
 # ------------------------------------------------------------------------------------------- step text
@@ -319,6 +323,8 @@ class _PyScan:
             for c in ast.iter_child_nodes(n): c._mr_parent = n   # type: ignore[attr-defined]
         # statement -> predicates
         self.preds: Dict[int, Dict[str, Any]] = {}
+        self.handled: set = set()          # ids of Compare nodes already turned into predicates
+        self.lines = src.splitlines()
 
     def stmt_of(self, node):
         while node is not None and not isinstance(node, ast.stmt): node = getattr(node, '_mr_parent', None)
@@ -331,8 +337,8 @@ class _PyScan:
             p = getattr(p, '_mr_parent', None)
         return False
 
-    def add_pred(self, node, columns, values, bounds_cmp: Optional[str], year_ok: bool, strong: bool):
-        if not columns: return
+    def add_pred(self, node, columns, values, bounds_cmp: Optional[str], year_ok: bool, strong: bool) -> bool:
+        if not columns: return False
         ds = [d for d in (_date_lit(v, year_ok) for v in values) if d]
         st = self.stmt_of(node)
         slot = self.preds.setdefault(id(st), {'stmt': st, 'dates': {}, 'cols': [], 'lits': []})
@@ -341,8 +347,11 @@ class _PyScan:
             b = [[bounds_cmp, d] for d in ds] if bounds_cmp else []
             cur = slot['dates'].setdefault(key, ([], []))
             cur[0].extend(ds); cur[1].extend(b)
-        elif strong:
+            return True
+        if strong:
             slot['cols'].extend(columns); slot['lits'].extend(values)
+            return True
+        return False
 
     def year_ok(self, node, columns) -> bool:
         return 'dt' in _attr_chain(node) or 'year' in _attr_chain(node) or any(_DATEY.search(c) for c in columns)
@@ -351,13 +360,112 @@ class _PyScan:
         for n in ast.walk(self.tree):
             try: self.visit(n)
             except Exception: continue
+        for n in ast.walk(self.tree):       # second pass: needs `handled` from the first
+            try: self.plain_filter(n)
+            except Exception: continue
         for slot in self.preds.values():
             snip = _seg(self.src, slot['stmt'])
             for c, (ds, bs) in slot['dates'].items(): self.ops.append(_op('date_filter', c, ds, snip, bs))
             if slot['cols']: self.ops.append(_op('filter', slot['cols'], slot['lits'], snip))
+        for o in self.ops:
+            if not o.context: o.context = self.context_for(o.snippet)
         return self.ops
 
+    def context_for(self, snippet: str) -> str:
+        """About 10 source lines before the op's first line, through 3 lines after its last."""
+        if not snippet: return ''
+        i = self.src.find(snippet[:120])
+        if i < 0: return ''
+        first = self.src.count('\n', 0, i)
+        last = first + snippet.count('\n')
+        return '\n'.join(self.lines[max(0, first - 10):last + 4])[-CONTEXT:]
+
+    # ---- plain Python: filters in comprehensions and loop bodies, rankings with sort/sorted/max/min/most_common
+    def in_loop(self, node) -> bool:
+        p = getattr(node, '_mr_parent', None)
+        while p is not None and not isinstance(p, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.Module)):
+            if isinstance(p, (ast.For, ast.AsyncFor, ast.While)): return True
+            p = getattr(p, '_mr_parent', None)
+        return False
+
+    def plain_filter(self, n):
+        conds = []
+        if isinstance(n, ast.comprehension): conds = list(n.ifs)
+        elif isinstance(n, ast.If) and self.in_loop(n): conds = [n.test]
+        for cond in conds:
+            cmps = [c for c in ast.walk(cond) if isinstance(c, ast.Compare) and id(c) not in self.handled]
+            if not cmps: continue
+            text = _seg(self.src, cond) or ast.unparse(cond)
+            other = False
+            for c in cmps:
+                self.handled.add(id(c))
+                if len(c.ops) == 1 and type(c.ops[0]) in _CMP:
+                    l, r = c.left, c.comparators[0]; cmp = _CMP[type(c.ops[0])]
+                    if _pconst(r) and not _pconst(l): side, vals = l, _pconst(r)
+                    elif _pconst(l) and not _pconst(r): side, vals, cmp = r, _pconst(l), _FLIP[cmp]
+                    else: side, vals = None, []
+                    if side is not None:
+                        col = ast.unparse(side)
+                        ds = [d for d in (_date_lit(v, bool(_DATEY.search(col))) for v in vals) if d]
+                        if ds:
+                            self.ops.append(_op('date_filter', [col], ds, text, [[cmp, d] for d in ds])); continue
+                other = True
+            if other:
+                cols = [ast.unparse(x) for x in ast.walk(cond) if isinstance(x, (ast.Subscript, ast.Attribute))][:6]
+                if not cols: cols = [x.id for x in ast.walk(cond) if isinstance(x, ast.Name)][:6]
+                lits = [v for x in ast.walk(cond) if isinstance(x, ast.Constant) for v in _pconst(x)]
+                self.ops.append(_op('filter', cols, lits, text))
+
+    @staticmethod
+    def _limit(sl) -> Optional[str]:
+        if isinstance(sl, ast.Slice) and sl.lower is None and isinstance(sl.upper, ast.Constant) and isinstance(sl.upper.value, int):
+            return str(sl.upper.value)
+        if isinstance(sl, ast.Constant) and isinstance(sl.value, int) and sl.value >= 0: return str(sl.value + 1)
+        return None
+
+    def _following(self, stmt, k: int = 3) -> List[ast.stmt]:
+        parent = getattr(stmt, '_mr_parent', None)
+        for fld in ('body', 'orelse', 'finalbody', 'handlers'):
+            body = getattr(parent, fld, None)
+            if isinstance(body, list) and stmt in body:
+                i = body.index(stmt); return body[i + 1:i + 1 + k]
+        return []
+
+    def plain_rank(self, n: ast.Call):
+        f = n.func
+        name = f.id if isinstance(f, ast.Name) else (f.attr if isinstance(f, ast.Attribute) else '')
+        kws = {k.arg for k in n.keywords}
+        st = self.stmt_of(n)
+        snip = _seg(self.src, st)
+        if name in ('max', 'min') and isinstance(f, ast.Name) and 'key' in kws:
+            self.ops.append(_op('rank', [], ['1'], snip)); return
+        if name == 'most_common':
+            self.ops.append(_op('rank', [], _pconst(n.args[0])[:1] if n.args else [], snip)); return
+        if not ((name == 'sorted' and isinstance(f, ast.Name)) or (name == 'sort' and isinstance(f, ast.Attribute))) or not (kws & {'key', 'reverse'}):
+            return
+        lim = None
+        parent = getattr(n, '_mr_parent', None)
+        if isinstance(parent, ast.Subscript) and parent.value is n: lim = self._limit(parent.slice)
+        target = None
+        if name == 'sort' and isinstance(f.value, ast.Name): target = f.value.id
+        elif isinstance(st, ast.Assign) and len(st.targets) == 1 and isinstance(st.targets[0], ast.Name): target = st.targets[0].id
+        if lim is None and target:
+            for nxt in [st] + self._following(st):
+                for x in ast.walk(nxt):
+                    if isinstance(x, ast.Subscript) and isinstance(x.value, ast.Name) and x.value.id == target and x is not parent:
+                        lim = self._limit(x.slice)
+                        if lim is not None:
+                            if nxt is not st: snip = (snip + '\n' + _seg(self.src, nxt))[:SNIPPET]
+                            break
+                if lim is not None: break
+        self.ops.append(_op('rank', [], [lim] if lim else [], snip))
+
     def visit(self, n):
+        if isinstance(n, ast.Call) and (isinstance(n.func, ast.Name) or (isinstance(n.func, ast.Attribute) and n.func.attr in ('sort', 'most_common'))):
+            if isinstance(n.func, ast.Name) and n.func.id in ('nlargest', 'nsmallest'):
+                lim = _pconst(n.args[0])[:1] if n.args else []
+                self.ops.append(_op('rank', [], lim, _seg(self.src, self.stmt_of(n)))); return
+            self.plain_rank(n); return
         if isinstance(n, ast.Compare) and len(n.ops) == 1 and type(n.ops[0]) in _CMP:
             l, r = n.left, n.comparators[0]
             cmp = _CMP[type(n.ops[0])]
@@ -366,7 +474,7 @@ class _PyScan:
             elif rc and not lc and _pconst(l): cols, side, vals, cmp = rc, r, _pconst(l), _FLIP[cmp]
             else: return
             strong = self.in_mask(n) or isinstance(side, ast.Subscript)
-            self.add_pred(n, cols, vals, cmp, self.year_ok(side, cols), strong)
+            if self.add_pred(n, cols, vals, cmp, self.year_ok(side, cols), strong): self.handled.add(id(n))
         elif isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute):
             a = n.func.attr
             if a in _MASK_CALLS:
@@ -406,7 +514,8 @@ class _PyScan:
                     self.ops.append(_op('groupby', keys, [], _seg(self.src, self.stmt_of(n))))
             elif a in ('nlargest', 'nsmallest'):
                 lim = _pconst(n.args[0]) if n.args else [v for k in n.keywords if k.arg == 'n' for v in _pconst(k.value)]
-                cols = (_pconst(n.args[1]) if len(n.args) > 1 else []) + [v for k in n.keywords if k.arg == 'columns' for v in _pconst(k.value)]
+                cols = [] if isinstance(n.func.value, ast.Name) and n.func.value.id == 'heapq' else \
+                    (_pconst(n.args[1]) if len(n.args) > 1 else []) + [v for k in n.keywords if k.arg == 'columns' for v in _pconst(k.value)]
                 self.ops.append(_op('rank', cols, lim[:1], _seg(self.src, self.stmt_of(n))))
             elif a in ('head', 'tail', 'idxmax', 'idxmin'):
                 sort = self._sort_call(n.func.value)
@@ -459,21 +568,65 @@ class _PyScan:
 
 # ------------------------------------------------------------------------------------------- driver
 _HEREDOC = re.compile(r'<<-?\s*([\'"]?)(\w+)\1[^\n]*\n(.*?)\n\s*\2[ \t]*(?:\n|$)', re.S)
+_PY_C = re.compile(r'(?:^|[\s;&|(])(?:\S*/)?python(?:3(?:\.\d+)?)?((?:\s+-[a-zA-BD-Z]+)*)\s+-c\s*')
+_DQ_ESC = {'"', '\\', '$', '`', '\n'}
 
 
-def _python_sources(segment: str, is_file: bool) -> List[str]:
-    try:
-        ast.parse(segment); return [segment]
-    except Exception:
-        if is_file: return []
-    out = [m.group(3) for m in _HEREDOC.finditer(segment)]
-    try:
-        toks = shlex.split(segment, posix=True)
-        for i, t in enumerate(toks[:-1]):
-            if t == '-c' and i > 0 and re.search(r'python', toks[i - 1]): out.append(toks[i + 1])
-    except Exception:
-        pass
+def _shell_word(text: str, i: int) -> Tuple[str, int]:
+    r"""One shell word starting at text[i], unquoted as bash would: '...' literal, "..." with \\ \" \$ \` escapes,
+    $'...' with C escapes, backslash outside quotes. Returns (word, end index). Unterminated quotes run to the end."""
+    out, n = [], len(text)
+    while i < n and not (text[i].isspace() or text[i] in ';&|<>()'):
+        c = text[i]
+        if c == "'":
+            j = text.find("'", i + 1); j = n if j < 0 else j
+            out.append(text[i + 1:j]); i = j + 1
+        elif c == '$' and i + 1 < n and text[i + 1] == "'":
+            i += 2
+            while i < n and text[i] != "'":
+                if text[i] == '\\' and i + 1 < n:
+                    e = text[i + 1]; out.append({'n': '\n', 't': '\t', "'": "'", '\\': '\\', '"': '"'}.get(e, '\\' + e)); i += 2
+                else: out.append(text[i]); i += 1
+            i += 1
+        elif c == '"':
+            i += 1
+            while i < n and text[i] != '"':
+                if text[i] == '\\' and i + 1 < n and text[i + 1] in _DQ_ESC:
+                    if text[i + 1] != '\n': out.append(text[i + 1])
+                    i += 2
+                else: out.append(text[i]); i += 1
+            i += 1
+        elif c == '\\' and i + 1 < n:
+            out.append(text[i + 1]); i += 2
+        else:
+            out.append(c); i += 1
+    return ''.join(out), i
+
+
+def _c_spans(segment: str) -> List[Tuple[str, int, int]]:
+    out = []
+    for m in _PY_C.finditer(segment):
+        code, end = _shell_word(segment, m.end())
+        if code.strip(): out.append((code, m.end(), end))
     return out
+
+
+def shell_c_sources(segment: str) -> List[str]:
+    """The code strings of every `python -c <code>` in a shell command, unquoted as bash would."""
+    return [c for c, _, _ in _c_spans(segment)]
+
+
+def _python_sources(segment: str, is_file: bool) -> Tuple[List[str], str]:
+    """(Python sources in the segment, the segment with embedded sources blanked out for the SQL pass)."""
+    try:
+        ast.parse(segment); return [segment], ''
+    except Exception:
+        if is_file: return [], segment
+    spans = [(m.group(3), m.start(3), m.end(3)) for m in _HEREDOC.finditer(segment)] + _c_spans(segment)
+    rest = segment
+    for _, a, b in sorted(spans, key=lambda t: -t[1]):
+        rest = rest[:a] + ' ' + rest[b:]
+    return [c for c, _, _ in spans], rest
 
 
 def _py_ops(src: str) -> List[Op]:
@@ -491,10 +644,13 @@ def extract_ops(text: str) -> List[Op]:
         segments = [(pieces[0], False)] + [(pieces[i + 1], True) for i in range(1, len(pieces) - 1, 2)]
         ops: List[Op] = []
         for seg, is_file in segments:
-            for s, tree in _sql_statements(seg):
-                try: ops += _sql_ops(s, tree)
-                except Exception: pass
-            for src in _python_sources(seg, is_file):
+            sources, rest = _python_sources(seg, is_file)
+            for chunk in [rest] + sources:          # SQL in the shell text and inside each (unescaped) source
+                if not chunk: continue
+                for s, tree in _sql_statements(chunk):
+                    try: ops += _sql_ops(s, tree)
+                    except Exception: pass
+            for src in sources:
                 try: ops += _py_ops(src)
                 except Exception: pass
         seen, out = set(), []

@@ -193,3 +193,12 @@ def test_lock_fallback_times_out_on_held_lock(tmp_path, monkeypatch):
     (tmp_path / 'l.json.lock').write_text('held')
     with pytest.raises(TimeoutError):
         Ledger(tmp_path / 'l.json').charge('a/q', 0.01)
+
+
+def test_check_prompt_has_context_and_positional_guidance():
+    llm = MockLLM(responses=['{"verdict": "unclear"}'])
+    op = Op('rank', 'ranking', [], [], 'rows.sort(key=lambda r: -r[1])', context="rows = q('SELECT item, SUM(qty) FROM orders')\nrows.sort(key=lambda r: -r[1])")
+    card = dict(CARD, ranking={'metric': 'qty', 'direction': 'desc', 'limit': None})
+    check_op(card, op, llm)
+    u = llm.log[0]['user']
+    assert 'SELECT item, SUM(qty) FROM orders' in u and 'positional' in u and 'unclear' in u

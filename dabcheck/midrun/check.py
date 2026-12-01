@@ -126,13 +126,16 @@ def _rules(card: Dict[str, Any], op: Op) -> Optional[Verdict]:
 
 def _prompt(card: Dict[str, Any], op: Op) -> str:
     view = {k: v for k, v in card.items() if k not in ('status', 'candidates', 'reason')}
+    ctx = getattr(op, 'context', '') or ''
     return ('Intent card for the question:\n' + json.dumps(view, ensure_ascii=False, default=str) +
             f'\n\nAgent step (operation kind {op.kind}, card field {op.field}; columns {op.columns}; literals {op.literals}):\n'
-            f'{op.snippet}\n\n'
-            f'Does the step\'s value for {op.field} match the card\'s preferred reading? Answer "mismatch" only when it clearly '
-            'differs; "consistent" when it matches; "unclear" when the step is exploratory, intermediate or not about this '
-            f'field.\n{EXAMPLE}\nReply with JSON: {{"verdict": "consistent|mismatch|unclear", "used": "the step\'s value, a few '
-            'words", "preferred": "the card\'s reading, a few words", "reason": "one short clause citing the question"}')
+            f'{op.snippet}\n' + (f'\nSurrounding code (to tell what the columns mean):\n{ctx}\n' if ctx and ctx != op.snippet else '') +
+            f'\nDoes the step\'s value for {op.field} match the card\'s preferred reading? A step that computes, orders, limits or '
+            'filters the final ranking, aggregate or population IS about that field, even when columns are positional (r[1], '
+            'row[2]): use the surrounding code (e.g. the SELECT that produced the rows) to tell what they are. Answer "mismatch" '
+            'only when it clearly differs; "consistent" when it matches; "unclear" only for exploration, peeks, lookups or steps '
+            f'not about this field.\n{EXAMPLE}\nReply with JSON: {{"verdict": "consistent|mismatch|unclear", "used": "the step\'s '
+            'value, a few words", "preferred": "the card\'s reading, a few words", "reason": "one short clause citing the question"}')
 
 
 def check_op(card: Dict[str, Any], op: Op, llm) -> Verdict:
