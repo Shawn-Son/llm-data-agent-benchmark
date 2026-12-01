@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-01",
+  "scratch_archives_copied_to": "laptop:~/dab-archives-backup (scratch copies kept)",
+  "archives_sha256_verified": {
+    "haiku-claude-docetl-104x3-trial1.tar.gz": "73cab64f381afce9664de6ecafdc54a72beb7f8aa7f79157aae7d6a68cc7b7de",
+    "haiku-claude-fdj-104x3-trial1.tar.gz": "c5bc8f5c59753b1cd74d511ddea57f141f88ca239b451a271c0e59319700b122",
+    "haiku-claude-sqlverify-104x3-trial1.tar.gz": "32e00aaec76d5f00ee42fe410f42371a67713fe32d87c82fafa042b9a73f12e5"
+  },
+  "home_archives": "/home/minhyeok/dab-archives (haiku trials 1-2, terra-native-104x1); on /home, not subject to scratch purge",
+  "claude_binary": {"version": "2.1.317", "sha256": "eb224419e344575faa4a1f39b290b649425a10cd5ee2ef1d003480cd9ae57eb0",
+                    "matches_november_manifest": true, "checked_against": "haiku-claude-sqlverify-104x3/trial1/runs/stockindex/query1/manifest.json"},
+  "harness_code": "cluster checkout used for November runs (dabcheck-experiments@f96b6f2) differs from main@4e07416 only in dabcheck/extract/numbers.py",
+  "open": "terra-native-104x3/trial1 has no ARCHIVE.json (not needed for trial 1; replay uses Haiku trajectories)"
+}
