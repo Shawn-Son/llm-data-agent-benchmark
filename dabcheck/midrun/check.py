@@ -6,7 +6,7 @@ dated join); otherwise one LLM call per operation returning consistent | mismatc
 from __future__ import annotations
 import calendar, datetime as dt, json, re, time
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 
 from .steps import Op, _DATEY
 
@@ -163,14 +163,25 @@ def check_op(card: Dict[str, Any], op: Op, llm) -> Verdict:
     return v
 
 
-def check_ops(card: Dict[str, Any], ops: List[Op], llm, budget_exhausted: bool = False) -> List[Verdict]:
-    """One verdict per operation. After the budget is exhausted (before or during the question) every remaining
-    operation is logged with error='budget' and verdict 'unclear', so nothing more is delivered."""
+MAX_OPS_PER_STEP = 12
+DEADLINE_S = 40.0
+
+
+def check_ops(card: Dict[str, Any], ops: List[Op], llm, budget_exhausted: bool = False, deadline_s: float = DEADLINE_S,
+              on_verdict: Optional[Callable[[Op, Verdict], None]] = None, max_ops: int = MAX_OPS_PER_STEP) -> List[Verdict]:
+    """One verdict per operation, in order; `on_verdict(op, v)` is called as each one is produced (the hook logs and
+    charges there, so a kill loses at most one row). Operations past `max_ops` get error='op_cap'; once `deadline_s`
+    has passed, the remaining ones get error='deadline'; after the budget is exhausted (before or during the
+    question) they get error='budget'. All of these have verdict 'unclear', so nothing more is delivered."""
     out: List[Verdict] = []
-    for op in ops:
-        if budget_exhausted:
-            out.append(Verdict(op.field, op.kind, 'unclear', 'llm', '', '', '', error='budget')); continue
-        v = check_op(card, op, llm)
-        if v.error == 'budget': budget_exhausted = True
+    t0 = time.monotonic()
+    for i, op in enumerate(ops):
+        err = ('op_cap' if i >= max_ops else 'budget' if budget_exhausted
+               else 'deadline' if time.monotonic() - t0 > deadline_s else None)
+        if err: v = Verdict(op.field, op.kind, 'unclear', 'llm' if err == 'budget' else 'rule', '', '', '', error=err)
+        else:
+            v = check_op(card, op, llm)
+            if v.error == 'budget': budget_exhausted = True
         out.append(v)
+        if on_verdict is not None: on_verdict(op, v)
     return out

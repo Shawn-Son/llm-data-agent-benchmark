@@ -136,15 +136,23 @@ def _write(path: Path, data: Any) -> bytes:
     return blob
 
 
-def build_all(root: Path, out: Path, llm, tasks: List[Tuple[str, int]], retries: int = 2) -> Dict[str, Any]:
-    """Build and write `out/<ds>/query<q>.json` for every task and `out/MANIFEST.json`. A build that fails
-    1 + `retries` times becomes an empty card."""
+def build_all(root: Path, out: Path, llm, tasks: List[Tuple[str, int]], retries: int = 2, force: bool = False) -> Dict[str, Any]:
+    """Build and write `out/<ds>/query<q>.json` for every task and merge the entries into `out/MANIFEST.json`
+    (entries of earlier builds, e.g. dev before held-out, are kept). A task already in the manifest whose card file
+    exists is not rebuilt unless `force`. A build that fails 1 + `retries` times becomes an empty card.
+    `cost_usd` accumulates over builds."""
     from ..dabdata import DABDataset
     from .mongo_schema import mongo_fields
     root, out = Path(root), Path(out)
     cache: Dict[str, Tuple[dict, dict]] = {}
-    manifest: Dict[str, Any] = {'cards': {}, 'cost_usd': 0.0}
+    try: old = json.loads((out / 'MANIFEST.json').read_text())
+    except (OSError, ValueError): old = {}
+    if not isinstance(old, dict) or not isinstance(old.get('cards'), dict): old = {'cards': {}, 'cost_usd': 0.0}
+    manifest: Dict[str, Any] = {'cards': dict(old['cards']), 'cost_usd': float(old.get('cost_usd') or 0.0)}
+    usage = getattr(llm, 'usage', None)
+    cost0 = float(getattr(usage, 'cost_usd', 0.0) or 0.0)
     for ds, q in tasks:
+        if not force and f'{ds}/{q}' in manifest['cards'] and (out / ds / f'query{q}.json').exists(): continue
         try:
             if ds not in cache:
                 ds_obj = DABDataset(root, ds)
@@ -163,6 +171,6 @@ def build_all(root: Path, out: Path, llm, tasks: List[Tuple[str, int]], retries:
             if card is None: card = empty_card('build_failed: ' + ' | '.join(errors))
         blob = _write(out / ds / f'query{q}.json', card)
         manifest['cards'][f'{ds}/{q}'] = {'sha256': hashlib.sha256(blob).hexdigest(), 'status': card['status']}
-    manifest['cost_usd'] = round(float(getattr(getattr(llm, 'usage', None), 'cost_usd', 0.0) or 0.0), 6)
+    manifest['cost_usd'] = round(manifest['cost_usd'] + float(getattr(usage, 'cost_usd', 0.0) or 0.0) - cost0, 6)
     _write(out / 'MANIFEST.json', manifest)
     return manifest

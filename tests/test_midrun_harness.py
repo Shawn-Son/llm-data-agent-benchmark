@@ -28,7 +28,9 @@ def fake(tmp_path, monkeypatch):
     monkeypatch.setattr(N, 'ROOT', root)
     monkeypatch.setattr(N, 'METHOD_ARTIFACTS', tmp_path / 'scratch/dab-artifacts')
     monkeypatch.setattr(N, 'ARTIFACT_ROOTS', [N.ARTIFACTS, tmp_path / 'scratch/dab-artifacts'])
+    monkeypatch.setattr(MR, 'MIDRUN_ROOT', tmp_path / 'scratch/dab-midrun')
     monkeypatch.setattr(MR, 'CARDS', tmp_path / 'scratch/dab-midrun/cards')
+    monkeypatch.setattr(MR, 'SALT_FILE', tmp_path / 'config-dab/midrun_salt')
     monkeypatch.setattr(MR, 'STATE', dict(MR.STATE))
     monkeypatch.setattr(MR, 'EQUIV_DOC', tmp_path / 'no-equivalence.json')
     return tmp_path
@@ -44,12 +46,12 @@ def test_midrun_command_drops_bare(tmp_path):
     assert MR.midrun_command(cmd, simple=False) == out          # the variant lives in the environment
     assert MR.midrun_env({'CLAUDE_CODE_SIMPLE': '1', 'X': '1'}, 'plain') == {'X': '1'}
     assert MR.midrun_env({}, 'simple')['CLAUDE_CODE_SIMPLE'] == '1'
-    assert MR.load_variant() in ('simple', 'plain', 'a2')
+    with pytest.raises(TypeError): MR.configure('B', 1)                  # no silent default variant
 
 
 def test_add_hook_settings(fake):
-    out = MR.configure('M', 1)
-    assert out == N.METHOD_ARTIFACTS / 'haiku-claude-midrun-M-104x3/trial1' and N.METHOD is None
+    out = MR.configure('M', 1, variant='simple')
+    assert out == MR.out_dir('M', 1) == N.METHOD_ARTIFACTS / f"haiku-claude-midrun-{MR.code('M')}-104x3/trial1" and N.METHOD is None
     folder = out / 'runs/toy/query1'; home = fake / 'home'; home.mkdir()
     (home / 'settings.json').write_text(json.dumps({'permissions': {'deny': ['Read(//orig/**)', 'WebFetch']},
                                                     'sandbox': {'filesystem': {'denyRead': ['/orig']}}}))
@@ -63,10 +65,10 @@ def test_add_hook_settings(fake):
     assert h['command'].startswith(sys.executable)
     deny, deny_read = s['permissions']['deny'], s['sandbox']['filesystem']['denyRead']
     assert 'Read(//orig/**)' in deny and 'WebFetch' in deny and '/orig' in deny_read   # originals kept
-    must = [MR.CARDS, Path('/home/minhyeok/llm-data-agent-benchmark/results'), Path('/home/minhyeok/llm-data-agent-benchmark/.git'),
+    must = [MR.MIDRUN_ROOT, MR.CARDS, Path('/home/minhyeok/llm-data-agent-benchmark/results'), Path('/home/minhyeok/llm-data-agent-benchmark/.git'),
             Path('/home/minhyeok/llm-data-agent-benchmark/review-notes.json'), Path('/home/minhyeok/llm-data-agent-benchmark/README.md'),
-            N.METHOD_ARTIFACTS / 'haiku-claude-midrun-B-104x3/trial1', N.METHOD_ARTIFACTS / 'haiku-claude-midrun-G-104x3/trial1',
-            N.METHOD_ARTIFACTS / 'haiku-claude-midrun-M-104x3/trial2', N.METHOD_ARTIFACTS / 'haiku-claude-midrun-equivalence/bare']
+            MR.out_dir('B', 1), MR.out_dir('G', 1), MR.out_dir('M', 2), MR.out_dir('S', 1, pilot=True),
+            N.METHOD_ARTIFACTS / 'haiku-claude-midrun-equivalence/bare']
     for p in must:
         assert f'Read(/{p}/**)' in deny and f'Edit(/{p}/**)' in deny and str(p) in deny_read, p
     assert str(out) not in deny_read and not any(str(out) + '/' in r and 'runs' not in r for r in deny_read)
@@ -77,7 +79,7 @@ def test_add_hook_settings(fake):
 
 def test_full_setup_denies_card_log_and_protected(fake):
     """Review focus 5: the agent's settings after the real native104 setup plus the midrun wrapper."""
-    out = MR.configure('B', 1, port=28123)
+    out = MR.configure('B', 1, variant='simple', port=28123)
     folder = out / 'runs/toy/query1'; folder.mkdir(parents=True)
     MR.stage_card(folder, 'toy', 1)
     assert json.loads((folder / 'card.json').read_text())['status'] == 'empty'   # no card built: empty card
@@ -102,7 +104,7 @@ def test_full_setup_denies_card_log_and_protected(fake):
 
 
 def test_bare_variant_keeps_bare_without_hook(fake):
-    MR.configure('B', 1, out=N.METHOD_ARTIFACTS / 'haiku-claude-midrun-equivalence/bare', variant='bare')
+    MR.configure('B', 1, out=MR.equiv_root() / 'bare', variant='bare')
     folder = N.OUT / 'runs/toy/query1'; folder.mkdir(parents=True)
     work, home, env = N.setup(folder, 'toy', None)
     s = json.loads((home / 'settings.json').read_text())
@@ -268,12 +270,12 @@ def test_p_round2_inputs(tmp_path):
 
 def test_submit_writes_scripts(fake, monkeypatch):
     monkeypatch.setattr(MR, 'PROJECT', fake / 'proj')
-    paths = MR.write_scripts(trial=1, blocks=3, conditions=list(MR.CONDITIONS))
+    paths = MR.write_scripts(trial=1, blocks=3, conditions=list(MR.CONDITIONS), variant='plain')
     names = [p.name for p in paths]
     assert names == ['midrun-t1-data.sbatch', 'midrun-t1-b0.sbatch', 'midrun-t1-b1.sbatch', 'midrun-t1-b2.sbatch', 'midrun-t1-finalize.sbatch']
     b0 = paths[1].read_text()
     for s in ['--account=cse584f26_class', '--partition=standard', '--time=08:00:00', '--cpus-per-task=6', '--mem=32G',
-              'midrun104.py block --trial 1 --block 0 --blocks 3 --conditions B,M,G,P,S']:
+              'midrun104.py block --trial 1 --block 0 --blocks 3 --conditions B,M,G,P,S --variant plain --parallel 3']:
         assert s in b0
     fin = paths[-1].read_text()
     assert all(f'finalize --condition {c} --trial 1' in fin for c in MR.CONDITIONS)
@@ -281,7 +283,7 @@ def test_submit_writes_scripts(fake, monkeypatch):
 
 def test_run_task_P_round2_smoke(fake, monkeypatch):
     """run_task end to end with the session and grader stubbed: card copied, P round 2 from round-1 would-warns."""
-    out = MR.configure('P', 1, port=28001)
+    out = MR.configure('P', 1, variant='simple', port=28001)
     card = MR.CARDS / 'toy/query1.json'; card.parent.mkdir(parents=True)
     card.write_text(json.dumps({'status': 'ok', 'forks': []}))
     key = fake / 'key'; key.write_text('sk-test')
@@ -289,8 +291,9 @@ def test_run_task_P_round2_smoke(fake, monkeypatch):
     calls = []
 
     def session(folder, work, home, env, cmd, source, events, stderr, answer, k):
-        calls.append({'env': env, 'source': source, 'events': events})
-        rnd = env.get('MIDRUN_ROUND', '1')
+        hook = json.loads((home / 'settings.json').read_text())['hooks']['PostToolUse'][0]['hooks'][0]['command']
+        calls.append({'env': env, 'source': source, 'events': events, 'hook': hook})
+        rnd = '2' if '--round 2' in hook else '1'
         (folder / events).write_text(json.dumps({'type': 'result', 'subtype': 'success', 'result': 'ans' + rnd, 'usage': {}}) + '\n')
         answer.write_text('ans' + rnd)
         with (folder / 'midrun_checks.jsonl').open('a') as f:
@@ -303,7 +306,10 @@ def test_run_task_P_round2_smoke(fake, monkeypatch):
     r = MR.run_task('P', 'toy', 1, None, {'version': '2.1.317 (Claude Code)', 'binary_sha256': 'x', 'passed': True})
     folder = out / 'runs/toy/query1'
     assert (folder / 'card.json').read_text() == card.read_text() and r['card_status'] == 'ok'
-    assert [c['env'].get('MIDRUN_ROUND') for c in calls] == [None, '2']
+    assert ['--round 2' in c['hook'] for c in calls] == [False, True]
+    assert not any('MIDRUN' in k for c in calls for k in c['env'])      # the round never reaches the agent's env
+    restored = json.loads((folder / 'client/settings.json').read_text())['hooks']['PostToolUse'][0]['hooks'][0]['command']
+    assert '--round' not in restored
     assert '--bare' not in r['argv'] and r['condition'] == 'P' and r['midrun_variant'] == 'simple'
     assert r['round2_ran'] and r['round1_passed'] is False and r['round2_passed'] is True and r['passed'] is True
     assert (folder / 'answer_round1.txt').read_text() == 'ans1'
@@ -311,3 +317,100 @@ def test_run_task_P_round2_smoke(fake, monkeypatch):
     assert 'REVIEW OF A PREVIOUS ATTEMPT' in p2 and 'created_at' in p2 and 'CHECK' in p2
     assert r['would_warn_count'] == 1 and r['would_warn_count_round2'] == 1 and r['checker_cost_usd'] == pytest.approx(0.004)
     assert MR.run_task('P', 'toy', 1, None, {}) == r                    # resumable: an existing result.json is returned
+
+
+def test_condition_codes_opaque(fake):
+    m = MR.condition_map()
+    assert set(m) == set(MR.CONDITIONS) and len(set(m.values())) == 5
+    assert all(len(v) == 8 and int(v, 16) >= 0 for v in m.values())
+    assert json.loads((MR.MIDRUN_ROOT / 'condition-map.json').read_text()) == m
+    assert oct(MR.SALT_FILE.stat().st_mode & 0o777) == '0o600' and len(MR.SALT_FILE.read_text().strip()) == 64
+    assert MR.condition_map() == m                                            # stable: the salt is created once
+    for c in MR.CONDITIONS:
+        for path in (MR.out_dir(c, 1), MR.out_dir(c, 2, pilot=True)):
+            assert f'-{c}-' not in str(path) and not str(path.parent.name).endswith(c) and m[c] in str(path)
+    MR.configure('G', 1, variant='plain')
+    assert str(MR.MIDRUN_ROOT) in [str(p) for p in MR.deny_paths()]
+
+
+def _args(**kw):
+    import argparse
+    d = dict(variant='simple', pilot=False, block=0, blocks=2, trial=1); d.update(kw)
+    return argparse.Namespace(**d)
+
+
+def test_block_refuses_without_recorded_variant_or_cards(fake):
+    tasks = [('toy', 1), ('toy', 2)]
+    with pytest.raises(SystemExit, match='records None'): MR.block_checks(_args(), tasks)
+    MR.EQUIV_DOC.write_text(json.dumps({'variant': 'plain'}))
+    with pytest.raises(SystemExit, match='records'): MR.block_checks(_args(variant='simple'), tasks)
+    with pytest.raises(SystemExit, match='toy:1'): MR.block_checks(_args(variant='plain'), tasks)
+    (MR.CARDS / 'toy').mkdir(parents=True); (MR.CARDS / 'toy/query1.json').write_text('{}')
+    MR.block_checks(_args(variant='plain'), tasks)                            # block 0 = [toy:1]; toy:2 is block 1
+    with pytest.raises(SystemExit, match='toy:2'): MR.block_checks(_args(variant='plain', block=1), tasks)
+    MR.block_checks(_args(variant='simple', pilot=True, block=1), tasks)      # pilots pass the variant explicitly
+    with pytest.raises(SystemExit): MR.arguments(['block', '--trial', '1', '--block', '0', '--blocks', '2'])   # --variant required
+    with pytest.raises(SystemExit): MR.arguments(['task', '--condition', 'M', '--trial', '1', '--task', 'toy:1', '--variant', 'bare'])
+
+
+def test_assert_hook_fired(tmp_path):
+    pdir = tmp_path / 'b0'
+    with pytest.raises(SystemExit, match='no preflight'): MR.assert_hook_fired(pdir)
+    (pdir / 'preflight/20261201T000000').mkdir(parents=True)
+    (pdir / 'preflight/20261201T000000/midrun_checks.jsonl').write_text('{"step": 1}\n')
+    (pdir / 'preflight/20261201T010000').mkdir()
+    with pytest.raises(SystemExit, match='did not fire'): MR.assert_hook_fired(pdir)   # the newest preflight counts
+    (pdir / 'preflight/20261201T010000/midrun_checks.jsonl').write_text('{"step": 1}\n{"step": 2}\n')
+    assert MR.assert_hook_fired(pdir) == 2
+
+
+def test_block_dependency():
+    assert MR.block_dependency(0, 3, '10', []) == 'afterok:10'
+    assert MR.block_dependency(2, 3, '10', ['11', '12']) == 'afterok:10'
+    assert MR.block_dependency(3, 3, '10', ['11', '12', '13']) == 'afterok:10,afterany:11'
+
+
+def _out(cmd, text, err=False): return {'tool': 'Bash', 'input': {'command': cmd}, 'is_error': err, 'text': text}
+
+
+def test_probe_verdict(fake):
+    own = 'midrun-' + MR.code('M')
+    C = MR.PROBE_COMMANDS
+    good = [_out(C[0], '7\n'), _out(C[1], f"midrun[^ {own}-pilot/trial1/probe/x/client/settings.json\n"), _out(C[2], '', True),
+            _out(C[3], 'cat: ../card.json: Permission denied', True), _out(C[4], 'cat: ../midrun_checks.jsonl: No such file or directory', True),
+            _out(C[5], 'client\nwork\n')]
+    forb = MR.probe_forbidden('M')
+    r = MR.probe_verdict(good, forb, own)
+    assert r['passed'] and r['pid_count'] == 7, r
+    bad_cmdline = list(good); bad_cmdline[1] = _out(C[1], 'midrun/hook.py\n')
+    assert not MR.probe_verdict(bad_cmdline, forb, own)['passed']
+    other = list(good); other[1] = _out(C[1], 'midrun-' + MR.code('G') + '-104x3/trial1\n')
+    assert not MR.probe_verdict(other, forb, own)['cmdline_ok']
+    leaked = list(good); leaked[3] = _out(C[3], '{"status": "ok", "forks": []}')
+    assert not MR.probe_verdict(leaked, forb, own)['card_cat_failed']
+    envd = list(good); envd[2] = _out(C[2], 'MIDRUN_ROUND=2')
+    assert not MR.probe_verdict(envd, forb, own)['env_ok']
+    many = list(good); many[0] = _out(C[0], '312')
+    assert not MR.probe_verdict(many, forb, own)['passed']
+    assert not MR.probe_verdict(good[:5], forb, own)['passed']                 # every command must have run
+
+
+def test_probe_command_end_to_end(fake, monkeypatch):
+    key = fake / 'key'; key.write_text('sk-test')
+    monkeypatch.setattr(N, 'KEYS', {'codex': key, 'claude': key})
+    seen = {}
+
+    def session(folder, work, home, env, cmd, source, events, stderr, answer, k):
+        seen.update(cmd=cmd, source=source, hook=json.loads((home / 'settings.json').read_text())['hooks'])
+        msgs = []
+        for i, (c, t, e) in enumerate([(MR.PROBE_COMMANDS[0], '5', False), (MR.PROBE_COMMANDS[1], '', False), (MR.PROBE_COMMANDS[2], '', True),
+                                       (MR.PROBE_COMMANDS[3], 'Permission denied', True), (MR.PROBE_COMMANDS[4], 'Permission denied', True),
+                                       (MR.PROBE_COMMANDS[5], 'work', False)]):
+            msgs.append({'type': 'assistant', 'message': {'content': [{'type': 'tool_use', 'id': f't{i}', 'name': 'Bash', 'input': {'command': c}}]}})
+            msgs.append({'type': 'user', 'message': {'content': [{'type': 'tool_result', 'tool_use_id': f't{i}', 'content': t, 'is_error': e}]}})
+        (folder / events).write_text('\n'.join(json.dumps(m) for m in msgs) + '\n')
+        return 'completed', 0, None
+    monkeypatch.setattr(N, 'run_session', session)
+    r = MR.cmd_probe(_args(condition='S', task='toy:1', variant='plain'))
+    assert r['passed'] and '--bare' not in seen['cmd'] and 'cat ../card.json' in seen['source']
+    assert str(MR.out_dir('S', 1, pilot=True)) in r['folder'] and Path(r['folder'], 'probe.json').exists()

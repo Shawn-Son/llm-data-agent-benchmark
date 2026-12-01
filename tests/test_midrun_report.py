@@ -114,3 +114,25 @@ def test_exact_permutation_within_question():
 def test_chance_reference():
     rates = {('a', 1): 0.5, ('a', 2): 0.0, ('a', 3): 1.0}
     assert abs(mr.chance_reference(rates) - 0.125) < 1e-9
+
+
+def test_condition_map_opaque_dirs_and_scrub(tmp_path):
+    cmap = {'B': '1a2b3c4d', 'M': '5e6f7a8b', 'G': '9c0d1e2f', 'P': '3a4b5c6d', 'S': '7e8f9a0b'}
+    (tmp_path / 'map.json').write_text(json.dumps(cmap))
+    art = tmp_path / 'art'
+    mr.synthetic_trial(art, 1, mr.load_old(), cmap)
+    assert (art / 'haiku-claude-midrun-5e6f7a8b-104x3' / 'trial1' / 'runs').is_dir()
+    assert mr.load_condition_map(tmp_path / 'missing.json') == {}
+    assert mr.load_trial(art, 1)['M'] == {}            # without the map the opaque dirs are not found
+    out = tmp_path / 'report'
+    mr.main(['--trial', '1', '--artifacts', str(art), '--condition-map', str(tmp_path / 'map.json'),
+             '--dab-root', str(tmp_path / 'nodab'), '--out', str(out)])
+    s = json.loads((out / 'summary.json').read_text())
+    assert all(s['conditions'][c]['runs'] == 6 for c in 'BMGPS')
+    assert s['concurrency_per_block'] == 6 and s['parallel_blocks'] == 4
+    sheet = (out / 'first_warns.csv').read_text()
+    assert sheet.count('\n') > 1
+    for code in cmap.values():
+        assert code not in sheet, code
+    key = list(csv.DictReader((out / 'first_warns_key.csv').open()))
+    assert {k['condition'] for k in key} >= {'B', 'M', 'G'}

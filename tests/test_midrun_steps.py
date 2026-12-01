@@ -112,3 +112,49 @@ def test_step_text_replay_files_dict(tmp_path):
 def test_op_dataclass_defaults():
     o = Op(kind='filter', field='filters', columns=['a'], literals=[], snippet='x')
     assert o.bounds == []
+
+
+# ---- security: the hook runs outside the sandbox, so step_text must only read regular files inside work
+SECRET = "x = df[df.ts >= '2021-01-01']  # SECRET-CONTENT\n"
+
+
+def _cmd(name): return {'tool_name': 'Bash', 'tool_input': {'command': f'python3 {name}'}}
+
+
+def test_step_text_refuses_absolute_path(tmp_path):
+    work = tmp_path / 'work'; work.mkdir()
+    outside = tmp_path / 'outside.py'; outside.write_text(SECRET)
+    assert 'SECRET-CONTENT' not in step_text(_cmd(str(outside)), work)
+
+
+def test_step_text_refuses_dotdot(tmp_path):
+    work = tmp_path / 'work'; work.mkdir()
+    (tmp_path / 'outside.py').write_text(SECRET)
+    assert 'SECRET-CONTENT' not in step_text(_cmd('../outside.py'), work)
+    (work / 'sub').mkdir()
+    assert 'SECRET-CONTENT' not in step_text(_cmd('sub/../../outside.py'), work)
+
+
+def test_step_text_refuses_symlink(tmp_path):
+    work = tmp_path / 'work'; work.mkdir()
+    (tmp_path / 'outside.py').write_text(SECRET)
+    (work / 'link.py').symlink_to(tmp_path / 'outside.py')
+    assert 'SECRET-CONTENT' not in step_text(_cmd('link.py'), work)
+    (work / 'd').symlink_to(tmp_path, target_is_directory=True)        # symlinked directory component
+    assert 'SECRET-CONTENT' not in step_text(_cmd('d/outside.py'), work)
+
+
+def test_step_text_refuses_oversized_and_non_regular(tmp_path):
+    work = tmp_path / 'work'; work.mkdir()
+    (work / 'big.py').write_text('# SECRET-CONTENT\n' + 'x = 1\n' * 200_000)
+    leaked = 'SECRET-CONTENT' in step_text(_cmd('big.py'), work)   # (no large-string diff on failure)
+    assert not leaked
+    (work / 'dir.py').mkdir()
+    assert step_text(_cmd('dir.py'), work) == 'python3 dir.py'
+
+
+def test_step_text_reads_nested_file_inside_work(tmp_path):
+    work = tmp_path / 'work'; (work / 'sub').mkdir(parents=True)
+    (work / 'sub' / 'ok.py').write_text(SECRET)
+    assert 'SECRET-CONTENT' in step_text(_cmd('sub/ok.py'), work)
+    assert 'SECRET-CONTENT' in step_text(_cmd(str(work / 'sub' / 'ok.py')), work)   # absolute but inside work

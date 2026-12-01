@@ -107,3 +107,19 @@ def test_mongo_fields_reads_bson(tmp_path):
     (d / 'db_config.yaml').write_text('db_clients:\n  m:\n    db_type: mongo\n    db_name: toydb\n    dump_folder: dump\n')
     fields = mongo_fields(tmp_path, 'toy')
     assert fields == {'events': sorted(['_id', 'ts', 'user', 'user.name', 'user.tags', 'user.tags.k', 'extra'])}
+
+
+def test_build_all_merges_manifest(tmp_path):
+    root = tmp_path / 'root'
+    _dataset(root, 'dev', 1); _dataset(root, 'held', 1)
+    out = tmp_path / 'cards'
+    build_all(root, out, MockLLM(responses=[json.dumps(GOOD)]), [('dev', 1)])
+    first = json.loads((out / 'MANIFEST.json').read_text())
+    llm = MockLLM(responses=[json.dumps(GOOD)])
+    m = build_all(root, out, llm, [('dev', 1), ('held', 1)])          # dev is kept, not rebuilt
+    assert llm.usage.calls == 1 and set(m['cards']) == {'dev/1', 'held/1'}
+    assert m['cards']['dev/1'] == first['cards']['dev/1']
+    assert json.loads((out / 'MANIFEST.json').read_text()) == m
+    llm = MockLLM(responses=['not json'] * 3)
+    m = build_all(root, out, llm, [('dev', 1)], force=True)           # force rebuilds
+    assert llm.usage.calls == 3 and m['cards']['dev/1']['status'] == 'empty' and 'held/1' in m['cards']

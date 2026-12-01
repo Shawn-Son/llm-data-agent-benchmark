@@ -176,3 +176,72 @@ def test_replay_cli(tmp_path):
     rows = [json.loads(l) for l in out.read_text().splitlines()]
     assert rows and all(x['dataset'] == 'toy' and x['query'] == 1 for x in rows)
     assert sum(1 for x in rows if x.get('would_warn')) == 1
+
+
+def test_hook_round_argument(tmp_path):
+    f = folder(tmp_path)
+    run_hook(['--folder', str(f), '--condition', 'B', '--model', MODEL, '--round', '2'], json.dumps(bash(WRONG)), {'MIDRUN_ROUND': '7'})
+    assert {r['round'] for r in log(f)} == {2}
+    f2 = folder(tmp_path / 'env')
+    run_hook(['--folder', str(f2), '--condition', 'B', '--model', MODEL], json.dumps(bash(WRONG)), {'MIDRUN_ROUND': '3'})
+    assert {r['round'] for r in log(f2)} == {3}                    # env var kept as a fallback
+
+
+def test_hook_llm_short_timeout(monkeypatch):
+    from dabcheck.midrun import hook
+    monkeypatch.delenv('DABCHECK_MIDRUN_FAKE_LLM', raising=False)
+    monkeypatch.setenv('ANTHROPIC_API_KEY', 'test-placeholder')
+    llm = hook._llm(MODEL, 0.15)
+    assert llm._client.max_retries == 1 and float(llm._client.timeout) == 15.0
+    assert llm.cache is False and llm.budget_usd == 0.15 and llm.allowed_models == {MODEL}
+
+
+def test_hook_rows_appended_as_produced(tmp_path, monkeypatch):
+    """A kill mid-step (here: an interrupt on the second LLM call) keeps the rows already produced."""
+    from dabcheck.midrun import hook
+    calls = []
+    def handler(u, s, t):
+        calls.append(1)
+        if len(calls) == 2: raise KeyboardInterrupt
+        return '{"verdict": "unclear"}'
+    monkeypatch.setattr(hook, '_llm', lambda model, budget: MockLLM(handler=handler))
+    f = folder(tmp_path)
+    cmd = "sqlite3 x.db \"SELECT region, SUM(total) FROM orders WHERE kind = 'a' GROUP BY region\""
+    out = io.StringIO()
+    assert hook.main(['--folder', str(f), '--condition', 'M', '--model', MODEL], io.StringIO(json.dumps(bash(cmd))), out) == 0
+    rows = log(f)
+    assert out.getvalue() == ''
+    assert sum(1 for r in rows if 'verdict' in r) == 1 and any('KeyboardInterrupt' in str(r.get('error')) for r in rows)
+
+
+# ---- regression: hook lifecycle events must not change stats() or the SQL that verify_run sees
+def _cc_events(with_hooks: bool):
+    ev = [{'type': 'system', 'subtype': 'init', 'model': MODEL}]
+    sql = "SELECT region, COUNT(*) FROM orders WHERE shipped_at >= '2022-01-01' GROUP BY region"
+    for i, cmd in enumerate([f'sqlite3 x.db "{sql}"', 'ls -la'], 1):
+        ev.append({'type': 'assistant', 'message': {'content': [{'type': 'tool_use', 'id': f't{i}', 'name': 'Bash', 'input': {'command': cmd}}],
+                                                    'usage': {'input_tokens': 10, 'output_tokens': 5}}})
+        if with_hooks:
+            ev.append({'type': 'system', 'subtype': 'hook_started', 'hook_name': 'PostToolUse:Bash', 'hook_event': 'PostToolUse'})
+            ev.append({'type': 'system', 'subtype': 'hook_response', 'hook_name': 'PostToolUse:Bash', 'hook_event': 'PostToolUse',
+                       'output': '{"hookSpecificOutput": {"additionalContext": "CHECK (step 1): SELECT x FROM y"}}', 'exit_code': 0})
+        ev.append({'type': 'user', 'message': {'content': [{'type': 'tool_result', 'tool_use_id': f't{i}', 'content': '3', 'is_error': False}]}})
+    ev.append({'type': 'result', 'subtype': 'success', 'usage': {'input_tokens': 20, 'output_tokens': 10, 'cache_read_input_tokens': 4},
+               'total_cost_usd': 0.01, 'num_turns': 3})
+    return ev
+
+
+def test_stats_and_sql_extraction_ignore_hook_events(tmp_path):
+    from dabcheck.harness import sql_from_events
+    sys.path.insert(0, str(ROOT / 'codex104'))
+    try:
+        import run as codex_run
+    finally:
+        sys.path.pop(0)
+    paths = {}
+    for k in (False, True):
+        p = tmp_path / f'events_{k}.jsonl'
+        p.write_text('\n'.join(json.dumps(e) for e in _cc_events(k)) + '\n'); paths[k] = p
+    assert codex_run.stats(paths[False]) == codex_run.stats(paths[True])
+    assert codex_run.stats(paths[True])[0]['tool_calls'] == 2
+    assert sql_from_events(paths[False]) == sql_from_events(paths[True]) and len(sql_from_events(paths[True])) == 1

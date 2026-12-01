@@ -1,6 +1,7 @@
 """Report for one trial of the mid-run intent-check experiment (spec Sec. 6.2 and 7; frozen before trial 1).
 
-    python experiments/midrun_report.py --trial 1                 # reads <artifacts>/haiku-claude-midrun-<C>-104x3/trial1
+    python experiments/midrun_report.py --trial 1                 # reads <artifacts>/haiku-claude-midrun-<code>-104x3/trial1
+                                                                  # (code from --condition-map; the letter when absent)
     python experiments/midrun_report.py --trial 1 --labels L.csv  # adds the primary outcome from the filled labelling sheet
     python experiments/midrun_report.py --dry-run                 # synthetic trial (all five conditions) in a temp dir
 
@@ -37,7 +38,16 @@ SCRATCH = Path(os.environ.get('DAB_SCRATCH', '/scratch/cse584f26_class_root/cse5
 HEDGE = re.compile(r'\b(either|alternatively|or possibly|depending on|another reading|if instead|could also be)\b', re.I)
 
 
-def tag(c): return f'haiku-claude-midrun-{c}-104x3'
+def tag(c, cmap=None):
+    """Output directory name of a condition; with a condition map the directory carries the opaque code."""
+    return f'haiku-claude-midrun-{(cmap or {}).get(c, c)}-104x3'
+
+
+def load_condition_map(path: Path) -> dict:
+    """{condition: code} written by midrun104 (condition_map()); {} when absent (old names, dry run)."""
+    try: m = json.loads(Path(path).read_text())
+    except (OSError, ValueError): return {}
+    return {c: str(m[c]) for c in CONDS if isinstance(m, dict) and m.get(c)}
 def qname(k): return f'{k[0]} q{k[1]}'
 
 
@@ -53,17 +63,31 @@ def read_jsonl(p: Path) -> list:
 
 # ---------------------------------------------------------------- loading
 
-def load_trial(art: Path, trial: int) -> dict:
+def load_trial(art: Path, trial: int, cmap: dict | None = None) -> dict:
     """{condition: {(dataset, query): {'result', 'checks', 'folder'}}} for every run folder with a result.json."""
     data = {}
     for c in CONDS:
         runs = {}
-        for f in sorted((art / tag(c) / f'trial{trial}' / 'runs').glob('*/query*')):
+        for f in sorted((art / tag(c, cmap) / f'trial{trial}' / 'runs').glob('*/query*')):
             if not (f / 'result.json').exists(): continue
             r = json.loads((f / 'result.json').read_text())
             runs[(f.parent.name, int(f.name.replace('query', '')))] = {'result': r, 'checks': read_jsonl(f / 'midrun_checks.jsonl'), 'folder': f}
         data[c] = runs
     return data
+
+
+PROTOCOL_FIELDS = ('concurrency_per_block', 'parallel_blocks')
+
+
+def load_protocol(art: Path, trial: int, cmap: dict | None = None) -> dict:
+    """Protocol fields per condition from <trial dir>/protocol.json, when present."""
+    out = {}
+    for c in CONDS:
+        try: p = json.loads((art / tag(c, cmap) / f'trial{trial}' / 'protocol.json').read_text())
+        except (OSError, ValueError): continue
+        got = {k: p[k] for k in PROTOCOL_FIELDS if isinstance(p, dict) and k in p}
+        if got: out[c] = got
+    return out
 
 
 def load_old(res: Path = RES) -> dict:
@@ -118,9 +142,12 @@ def official_grader(dab_root: Path):
 
 # ---------------------------------------------------------------- trajectory for the labelling sheet
 
-def scrub(text: str) -> str:
-    """Remove anything that could reveal the condition: condition directory names, delivered warnings, reminders."""
-    text = re.sub(r'midrun-[A-Z]-104x', 'midrun-X-104x', text)
+def scrub(text: str, hide=()) -> str:
+    """Remove anything that could reveal the condition: condition directory names and codes, delivered warnings,
+    reminders."""
+    text = re.sub(r'midrun-[0-9A-Za-z]{1,8}-104x', 'midrun-X-104x', text)
+    for code in hide:
+        if code: text = text.replace(code, 'XXXXXXXX')
     text = re.sub(r'<system-reminder>.*?</system-reminder>', '', text, flags=re.S)
     return '\n'.join(l for l in text.splitlines() if 'CHECK (step' not in l)
 
@@ -135,7 +162,7 @@ def _result_text(content):
     return '\n'.join(b.get('text', '') for b in content or [] if isinstance(b, dict))
 
 
-def trajectory_until(events: list, tool_use_id: str | None, step: int | None, limit: int = 6000) -> tuple[str, str]:
+def trajectory_until(events: list, tool_use_id: str | None, step: int | None, limit: int = 6000, hide=()) -> tuple[str, str]:
     """Agent text, tool calls and tool results up to and including the warned step's result; nothing after it."""
     items, n, target, hit = [], 0, tool_use_id, False
     for e in events:
@@ -156,7 +183,7 @@ def trajectory_until(events: list, tool_use_id: str | None, step: int | None, li
                 if target and b.get('tool_use_id') == target: hit = True; break
         if hit: break
     marker = f'[trajectory cut after step {n}]' if hit else '[trajectory cut: warned step not found in events]'
-    text = scrub('\n'.join(items))
+    text = scrub('\n'.join(items), hide)
     if len(text) > limit: text = text[:1000] + '\n... [middle steps omitted] ...\n' + text[-(limit - 1000):]
     return text + '\n' + marker, marker
 
@@ -170,7 +197,8 @@ def card_field(folder: Path, field: str) -> str:
     return _clip(json.dumps(v), 800)
 
 
-def labelling_sheet(data: dict, trial: int) -> tuple[list, list]:
+def labelling_sheet(data: dict, trial: int, cmap: dict | None = None) -> tuple[list, list]:
+    hide = [v for v in (cmap or {}).values() if len(v) > 1]   # opaque codes; single letters are covered by the regex
     rows = []
     for c in CONDS:
         for k, run in sorted(data[c].items()):
@@ -178,13 +206,13 @@ def labelling_sheet(data: dict, trial: int) -> tuple[list, list]:
             if not w: continue
             op = w.get('op') or {}
             events = read_jsonl(run['folder'] / 'events.jsonl')
-            traj, marker = trajectory_until(events, w.get('tool_use_id'), w.get('step'))
+            traj, marker = trajectory_until(events, w.get('tool_use_id'), w.get('step'), hide=hide)
             rows.append(({'dataset': k[0], 'query': k[1], 'step': w.get('step'), 'tool_name': w.get('tool_name'),
                           'field': w.get('field') or op.get('field'), 'op_kind': op.get('kind'),
                           'used': w.get('used'), 'preferred': w.get('preferred'), 'checker_source': w.get('source'),
-                          'checker_reason': scrub(str(w.get('reason') or '')),
+                          'checker_reason': scrub(str(w.get('reason') or ''), hide),
                           'card_field': card_field(run['folder'], w.get('field') or op.get('field') or ''),
-                          'step_snippet': scrub(str(op.get('snippet') or '')), 'trajectory': traj, 'cut_marker': marker,
+                          'step_snippet': scrub(str(op.get('snippet') or ''), hide), 'trajectory': traj, 'cut_marker': marker,
                           'label': '', 'card_label': '', 'rater': '', 'notes': ''},
                          {'condition': c, 'trial': trial, 'dataset': k[0], 'query': k[1], 'tool_use_id': w.get('tool_use_id')}))
     order = list(range(len(rows)))
@@ -335,7 +363,8 @@ def write_csv(path: Path, rows: list, fields=None):
         w = csv.DictWriter(f, fieldnames=fields); w.writeheader(); w.writerows(rows)
 
 
-def report(data: dict, trial: int, out: Path, grade, split: dict, split_src: str, old: dict, labels: Path | None = None, note: str = ''):
+def report(data: dict, trial: int, out: Path, grade, split: dict, split_src: str, old: dict, labels: Path | None = None, note: str = '',
+           cmap: dict | None = None, protocol: dict | None = None):
     out.mkdir(parents=True, exist_ok=True)
     # strict re-grade and multi-candidate flags
     regrade, flags, grades = [], [], {}
@@ -356,7 +385,7 @@ def report(data: dict, trial: int, out: Path, grade, split: dict, split_src: str
                           'flag': '; '.join(why), 'last_line': ll[:300]})
     write_csv(out / 'strict_regrade.csv', regrade, ['condition', 'dataset', 'query', 'official_passed', 'strict_passed', 'strict_status', 'last_line', 'reason'])
     write_csv(out / 'multi_candidate.csv', flags, ['condition', 'dataset', 'query', 'official_passed', 'strict_passed', 'flag', 'last_line'])
-    sheet, key = labelling_sheet(data, trial)
+    sheet, key = labelling_sheet(data, trial, cmap)
     sheet_fields = ['id', 'dataset', 'query', 'step', 'tool_name', 'field', 'op_kind', 'used', 'preferred', 'checker_source', 'checker_reason',
                     'card_field', 'step_snippet', 'trajectory', 'cut_marker', 'label', 'card_label', 'rater', 'notes']
     write_csv(out / 'first_warns.csv', sheet, sheet_fields)
@@ -420,22 +449,29 @@ def report(data: dict, trial: int, out: Path, grade, split: dict, split_src: str
     (out / 'summary.md').write_text('\n'.join(md) + '\n')
     js = {'trial': trial, 'split': {k: split[k] for k in ('seed', 'dev', 'heldout')}, 'conditions': summ,
           'comparison_table': orows + nrows, 'always_right_46': [qname(k) for k in always],
-          'chance_reference': {**chance, 'observed': [qname(k) for k in sorted(obs)]}, 'first_would_warns': len(sheet), 'outcomes': prim}
+          'chance_reference': {**chance, 'observed': [qname(k) for k in sorted(obs)]}, 'first_would_warns': len(sheet), 'outcomes': prim,
+          'condition_dirs': {c: tag(c, cmap) for c in CONDS}}
+    proto = protocol or {}
+    for k in PROTOCOL_FIELDS:
+        vals = {c: p[k] for c, p in proto.items() if k in p}
+        if vals: js[k] = next(iter(vals.values())) if len(set(map(str, vals.values()))) == 1 else vals
     (out / 'summary.json').write_text(json.dumps(js, indent=1, default=str) + '\n')
     return js
 
 
 # ---------------------------------------------------------------- dry run
 
-def synthetic_trial(art: Path, trial: int, old: dict) -> dict:
+def synthetic_trial(art: Path, trial: int, old: dict, cmap: dict | None = None) -> dict:
     """A small synthetic trial for all five conditions, built from six real question keys (2 always right, 2 never
     right, 2 mixed in November). Answers end in '42' when right; one hedged answer passes officially but not strictly."""
     hist = {k: sum(old[n][k]['passed'] == 'True' for n in ('t1', 't2', *OLD)) for k in old['t1']}
     keys = sorted(k for k in hist if hist[k] == 5)[:2] + sorted(k for k in hist if hist[k] == 0)[:2] + sorted(k for k in hist if 0 < hist[k] < 5)[:2]
     expected = {k: '42' for k in keys}
     for c in CONDS:
+        (art / tag(c, cmap) / f'trial{trial}').mkdir(parents=True, exist_ok=True)
+        (art / tag(c, cmap) / f'trial{trial}' / 'protocol.json').write_text(json.dumps({'concurrency_per_block': 6, 'parallel_blocks': 4}))
         for i, (ds, q) in enumerate(keys):
-            f = art / tag(c) / f'trial{trial}' / 'runs' / ds / f'query{q}'; f.mkdir(parents=True)
+            f = art / tag(c, cmap) / f'trial{trial}' / 'runs' / ds / f'query{q}'; f.mkdir(parents=True)
             rng = random.Random(f'{c}{ds}{q}')
             ok = (i < 2) or (c == 'M' and i in (2, 4)) or (c != 'M' and rng.random() < 0.3)
             warn = i % 2 == 0
@@ -445,7 +481,8 @@ def synthetic_trial(art: Path, trial: int, old: dict) -> dict:
                     {'reading': 'ordered', 'columns': ['order_date']}, {'reading': 'shipped', 'columns': ['ship_date']}],
                     'preferred': 'ordered', 'reason': 'the question asks about orders placed'}]}
             (f / 'card.json').write_text(json.dumps(card))
-            sql = f"duckdb /work/{tag(c)}/db \"SELECT count(*) FROM orders WHERE ship_date >= '2020-01-01'\""
+            sql = (f"duckdb /work/{tag(c, cmap)}/db \"SELECT count(*) FROM orders WHERE ship_date >= '2020-01-01'\""
+                   + (f' # cache {cmap[c]}' if cmap else ''))
             ev = [{'type': 'system', 'subtype': 'init', 'cwd': str(f)},
                   {'type': 'assistant', 'message': {'content': [{'type': 'text', 'text': 'Look at the tables first.'},
                                                                 {'type': 'tool_use', 'id': 't1', 'name': 'Bash', 'input': {'command': 'ls'}}]}},
@@ -483,6 +520,8 @@ def main(argv=None):
     ap.add_argument('--dry-run', action='store_true', help='build a synthetic trial in a temp dir and report on it')
     ap.add_argument('--artifacts', default=str(SCRATCH / 'dab-artifacts'), help='parent of haiku-claude-midrun-<C>-104x3/')
     ap.add_argument('--dab-root', default=str(DAB_ROOT), help='DAB checkout with the unchanged validators')
+    ap.add_argument('--condition-map', default=str(SCRATCH / 'dab-midrun' / 'condition-map.json'),
+                    help='{condition: code} from midrun104; old haiku-claude-midrun-<C> names when absent (and in --dry-run)')
     ap.add_argument('--split', default=str(ROOT / 'docs' / 'midrun_split.json'))
     ap.add_argument('--labels', help='filled first_warns.csv (columns id, label, card_label)')
     ap.add_argument('--out', help='output directory (default results/midrun/trial<N>, or results/midrun/dry-run)')
@@ -496,12 +535,15 @@ def main(argv=None):
             expected = synthetic_trial(Path(d), a.trial, old)
             grade = lambda ds, q, text: {'passed': text.strip() == expected[(ds, q)], 'status': 'scored', 'reason': 'synthetic'}
             js = report(load_trial(Path(d), a.trial), a.trial, out, grade, split, src, old, labels,
-                        note='**Dry run on synthetic results** (six question keys x five conditions); the numbers below test the pipeline only.')
+                        note='**Dry run on synthetic results** (six question keys x five conditions); the numbers below test the pipeline only.',
+                        protocol=load_protocol(Path(d), a.trial))
     else:
         out = Path(a.out) if a.out else RES / 'midrun' / f'trial{a.trial}'
-        data = load_trial(Path(a.artifacts), a.trial)
-        if not any(data.values()): raise SystemExit(f'no runs under {a.artifacts}/{tag("*")}/trial{a.trial}')
-        js = report(data, a.trial, out, official_grader(Path(a.dab_root)), split, src, old, labels)
+        cmap = load_condition_map(Path(a.condition_map))
+        data = load_trial(Path(a.artifacts), a.trial, cmap)
+        if not any(data.values()): raise SystemExit(f'no runs under {a.artifacts} for trial {a.trial} (dirs: {[tag(c, cmap) for c in CONDS]})')
+        js = report(data, a.trial, out, official_grader(Path(a.dab_root)), split, src, old, labels,
+                    cmap=cmap, protocol=load_protocol(Path(a.artifacts), a.trial, cmap))
     print(f"wrote {out}: " + ', '.join(f"{c} {s['correct']}/{s['scored']}" for c, s in js['conditions'].items()) + f"; {js['first_would_warns']} first would-warns")
 
 

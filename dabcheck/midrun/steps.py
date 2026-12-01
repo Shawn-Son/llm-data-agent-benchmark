@@ -7,7 +7,7 @@ Peeks (`SELECT * ... LIMIT n`, `.head()`, PRAGMA, information_schema) are not op
 `extract_ops` never raises.
 """
 from __future__ import annotations
-import ast, datetime as dt, re, shlex
+import ast, datetime as dt, os, re, shlex, stat
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
@@ -46,6 +46,36 @@ def _lookup(files: Dict[str, str], name: str) -> Optional[str]:
     return None
 
 
+MAX_FILE_BYTES = 1_000_000
+
+
+def safe_read(work: Path, name: str) -> Optional[str]:
+    """Content of `name` only if it is a regular, non-symlink file of at most MAX_FILE_BYTES that resolves inside
+    `work`. The hook runs outside the agent's sandbox, so an agent-chosen path must never reach other host files
+    (absolute paths, `..`, symlinked files or directories). Opened with O_NOFOLLOW and checked by inode against the
+    resolved path, so a swap between the checks is refused too."""
+    try:
+        root = Path(work).resolve(strict=True)
+        cand = Path(work) / name                       # an absolute `name` replaces work; checked below
+        if cand.is_symlink(): return None
+        rp = cand.resolve(strict=True)
+        if not rp.is_relative_to(root) or rp == root: return None
+        st = os.stat(rp, follow_symlinks=False)
+        if not stat.S_ISREG(st.st_mode) or st.st_size > MAX_FILE_BYTES: return None
+        fd = os.open(rp, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0))
+        try:
+            fst = os.fstat(fd)
+            if (fst.st_ino, fst.st_dev) != (st.st_ino, st.st_dev) or not stat.S_ISREG(fst.st_mode) or fst.st_size > MAX_FILE_BYTES:
+                return None
+            data = os.read(fd, MAX_FILE_BYTES + 1)
+        finally:
+            os.close(fd)
+        if len(data) > MAX_FILE_BYTES: return None
+        return data.decode('utf-8', errors='replace')
+    except (OSError, ValueError, RuntimeError):
+        return None
+
+
 def step_text(hook_input: dict, work: Path, files: Optional[Dict[str, str]] = None) -> Optional[str]:
     """Bash: the command plus the content of every `python X.py` target (from `files` when given, otherwise
     read from `work`). Any other tool (Write/Edit included): None."""
@@ -56,11 +86,7 @@ def step_text(hook_input: dict, work: Path, files: Optional[Dict[str, str]] = No
     for name in dict.fromkeys(m.group(1) for m in _PY_RUN.finditer(cmd)):
         content = None
         if files is not None: content = _lookup(files, name)
-        else:
-            try:
-                p = Path(work) / name
-                if p.is_file(): content = p.read_text(errors='replace')
-            except OSError: content = None
+        else: content = safe_read(work, name)
         if content is not None: parts.append(f'# --- file {name} ---\n{content}')
     return '\n\n'.join(parts)
 

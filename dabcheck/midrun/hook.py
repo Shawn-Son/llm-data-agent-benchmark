@@ -5,7 +5,7 @@
 Contract: the process always exits 0 (exit 2 would feed stderr to the model). On any failure it prints nothing to
 stdout and logs the error to F/midrun_checks.jsonl when it can. Output, when there is any, is one JSON object:
 {"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": text}}.
-Env: MIDRUN_ROUND (default 1); DABCHECK_MIDRUN_FAKE_LLM=1 uses a MockLLM that answers 'unclear' (tests).
+`--round N` (default 1; env MIDRUN_ROUND is read only as a fallback). Env DABCHECK_MIDRUN_FAKE_LLM=1 uses a MockLLM that answers 'unclear' (tests).
 """
 import sys
 from pathlib import Path
@@ -18,6 +18,8 @@ CONDITIONS = ('B', 'M', 'G', 'P', 'S')
 DELIVER = ('M', 'G')
 RECORDED = ('Write', 'Edit', 'MultiEdit', 'NotebookEdit')
 CONTEXT_LIMIT = 9500
+LLM_TIMEOUT_S = 15.0       # per API request; with check_ops' 40 s deadline the hook ends well inside its 60 s timeout
+LLM_MAX_RETRIES = 1
 
 
 class _ArgError(Exception):
@@ -37,6 +39,7 @@ def _parse(argv):
     p.add_argument('--condition', required=True, choices=CONDITIONS)
     p.add_argument('--model', required=True)
     p.add_argument('--noop', action='store_true')
+    p.add_argument('--round', type=int, default=None)
     return p.parse_args(argv)
 
 
@@ -49,8 +52,12 @@ def _llm(model: str, budget: float):
     if os.environ.get('DABCHECK_MIDRUN_FAKE_LLM') == '1':
         from dabcheck.llm import MockLLM
         return MockLLM(handler=lambda u, s, t: json.dumps({'verdict': 'unclear', 'used': '', 'preferred': '', 'reason': 'fake'}))
+    import anthropic
     from dabcheck.llm import LLM
-    return LLM(model=model, cheap_model=model, allowed_models={model}, cache=False, budget_usd=budget)
+    llm = LLM(model=model, cheap_model=model, allowed_models={model}, cache=False, budget_usd=budget, max_retries=LLM_MAX_RETRIES)
+    # dabcheck.llm.LLM has no timeout parameter: replace its client with a short-timeout one
+    llm._client = anthropic.Anthropic(api_key=llm.api_key, max_retries=LLM_MAX_RETRIES, timeout=LLM_TIMEOUT_S)
+    return llm
 
 
 def _load_card(folder: Path):
@@ -80,8 +87,10 @@ def _run(argv, stdin):
     tool_use_id, tool_name = data.get('tool_use_id'), data.get('tool_name')
     if args.noop:
         _append(folder, [{'step': step, 'tool_use_id': tool_use_id, 'tool_name': tool_name, 'noop': True}]); return None
-    try: rnd = int(os.environ.get('MIDRUN_ROUND', '1'))
-    except ValueError: rnd = 1
+    rnd = args.round
+    if rnd is None:
+        try: rnd = int(os.environ.get('MIDRUN_ROUND', '1'))
+        except ValueError: rnd = 1
     base = {'step': step, 'tool_use_id': tool_use_id, 'tool_name': tool_name, 'condition': args.condition}
     tail = {'round': rnd, 'ts': time.time()}
 
@@ -113,11 +122,12 @@ def _run(argv, stdin):
     if remaining > 0:
         try: llm = _llm(args.model, remaining)
         except Exception as e: llm_error = f'{type(e).__name__}: {str(e)[:200]}'
-    verdicts = check_ops(card, ops, llm, budget_exhausted=remaining <= 0)
-    spent = sum(v.cost_usd for v in verdicts)
-    if spent: ledger.charge(qkey, spent)
-    rows, texts = [], []
-    for op, v in zip(ops, verdicts):
+    from dabcheck.midrun import ledger as ledger_mod
+    texts = []
+
+    def on_verdict(op, v):
+        # charged and logged as each verdict is produced: a kill at the hook timeout loses at most one row
+        if v.cost_usd: ledger.charge(qkey, v.cost_usd)
         if llm_error and v.error == 'no_llm': v.error = llm_error
         would = v.verdict == 'mismatch' and not v.error
         delivered = False
@@ -125,8 +135,11 @@ def _run(argv, stdin):
             text_v = render(args.condition, step, v)
             if sum(len(t) + 2 for t in texts) + len(text_v) <= CONTEXT_LIMIT:
                 state.mark(v); texts.append(text_v); delivered = True
-        rows.append({**base, 'op': asdict(op), **asdict(v), 'would_warn': would, 'delivered': delivered, **tail})
-    _append(folder, rows)
+        row = {**base, 'op': asdict(op), **asdict(v), 'would_warn': would, 'delivered': delivered, 'round': rnd, 'ts': time.time()}
+        if ledger_mod.LOCK_FALLBACK: row['lock_fallback'] = True
+        _append(folder, [row])
+
+    check_ops(card, ops, llm, budget_exhausted=remaining <= 0, on_verdict=on_verdict)
     if not texts: return None
     return json.dumps({'hookSpecificOutput': {'hookEventName': 'PostToolUse', 'additionalContext': '\n\n'.join(texts)}})
 

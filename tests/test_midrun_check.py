@@ -150,3 +150,46 @@ def test_ledger_concurrent_processes(tmp_path):
     procs = [subprocess.Popen([sys.executable, '-c', code, root, str(path)]) for _ in range(2)]
     assert all(p.wait(timeout=60) == 0 for p in procs)
     assert Ledger(path, per_question=100, job_cap=100).remaining('ds/q1') == pytest.approx(99.0)
+
+
+# ---- deadline, op cap, per-verdict callback
+def test_check_ops_deadline():
+    import time as _t
+    def slow(u, s, t): _t.sleep(0.2); return '{"verdict": "unclear"}'
+    ops = [Op('filter', 'filters', [f'c{i}'], [], 'x') for i in range(4)]
+    vs = check_ops(CARD, ops, MockLLM(handler=slow), deadline_s=0.1)
+    assert vs[0].error is None and [v.error for v in vs[1:]] == ['deadline'] * 3
+    assert all(v.verdict == 'unclear' for v in vs)
+
+
+def test_check_ops_op_cap_and_callback():
+    ops = [Op('filter', 'filters', [f'c{i}'], [], 'x') for i in range(15)]
+    seen = []
+    vs = check_ops(CARD, ops, MockLLM(handler=lambda u, s, t: '{"verdict": "unclear"}'), on_verdict=lambda o, v: seen.append((o, v)))
+    assert len(vs) == 15 and [v.error for v in vs[12:]] == ['op_cap'] * 3 and all(v.error is None for v in vs[:12])
+    assert [v for _, v in seen] == vs and seen[0][0] is ops[0]
+
+
+# ---- lock fallback when flock is unavailable
+def test_lock_fallback_when_flock_fails(tmp_path, monkeypatch, capsys):
+    from dabcheck.midrun import ledger as ledger_mod
+    def no_flock(*a, **k): raise OSError(38, 'flock not supported')
+    monkeypatch.setattr(ledger_mod.fcntl, 'flock', no_flock)
+    monkeypatch.setattr(ledger_mod, 'LOCK_FALLBACK', False)
+    led = Ledger(tmp_path / 'l.json')
+    led.charge('a/q', 0.05); led.charge('a/q', 0.05)
+    assert led.remaining('a/q') == pytest.approx(0.05)
+    st = WarnState(tmp_path / 'state.json')
+    assert st.next_step() == 1 and st.next_step() == 2
+    assert not list(tmp_path.glob('*.lock'))                       # lock files released
+    assert ledger_mod.LOCK_FALLBACK is True
+    assert capsys.readouterr().err.count('"event": "lock_fallback"') == 1      # logged once
+
+
+def test_lock_fallback_times_out_on_held_lock(tmp_path, monkeypatch):
+    from dabcheck.midrun import ledger as ledger_mod
+    monkeypatch.setattr(ledger_mod.fcntl, 'flock', lambda *a, **k: (_ for _ in ()).throw(OSError('no flock')))
+    monkeypatch.setattr(ledger_mod, 'LOCK_TIMEOUT_S', 0.3)
+    (tmp_path / 'l.json.lock').write_text('held')
+    with pytest.raises(TimeoutError):
+        Ledger(tmp_path / 'l.json').charge('a/q', 0.01)

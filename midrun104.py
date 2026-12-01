@@ -26,8 +26,11 @@ from report import generate
 
 CONDITIONS = ('B', 'M', 'G', 'P', 'S')
 VARIANTS = ('bare', 'simple', 'plain', 'a2')   # bare: reference only (phase E); a2: --bare dropped, no reproduction flags
+RUN_VARIANTS = ('simple', 'plain', 'a2')
 MODEL = N.DEFAULT_MODEL['claude']
-CARDS = N.SCRATCH / 'dab-midrun/cards'
+MIDRUN_ROOT = N.SCRATCH / 'dab-midrun'          # cards, condition map: denied to the agent as a whole
+CARDS = MIDRUN_ROOT / 'cards'
+SALT_FILE = Path('/home/minhyeok/.config/dab/midrun_salt')   # inside a directory native104 already denies
 OLD_REPO = Path('/home/minhyeok/llm-data-agent-benchmark')
 OLD_REPO_DENY = [OLD_REPO / n for n in ('results', 'review-notes.json', 'README.md', 'HARNESS_CORRECTION.md', '.git', 'strict-status', 'slurm')]
 EQUIV_DOC = PROJECT / 'docs/midrun/equivalence.json'
@@ -38,35 +41,69 @@ SLURM = dict(account='cse584f26_class', partition='standard', cpus=6, mem='32G',
 
 for _n in ['card.json', 'midrun_checks.jsonl', 'midrun_state.json', 'midrun_state.json.lock', 'events_round2.jsonl', 'requests.jsonl']:
     if _n not in N.TASK_ENTRIES: N.TASK_ENTRIES.append(_n)
-for _n in ['midrun-ledger.json', 'midrun-ledger.json.lock', 'midrun-ledger.lock', 'verifier-cache', 'block-preflight', 'launcher-errors.json']:
+for _n in ['midrun-ledger.json', 'verifier-cache', 'block-preflight', 'launcher-errors.json', 'probe']:
     if _n not in N.TRIAL_ENTRIES: N.TRIAL_ENTRIES.append(_n)
 
-STATE = {'condition': None, 'trial': None, 'variant': 'simple', 'port': 27017, 'noop': False, 'proxy': False, 'base_url': None}
+STATE = {'condition': None, 'trial': None, 'variant': None, 'port': 27017, 'noop': False, 'proxy': False, 'base_url': None}
 _N_SETUP, _N_COMMAND = N.setup, N.agent_command
 
 
-def tag(c): return 'haiku-claude-midrun-' + c
+def salt():
+    """32 random bytes (hex) kept outside the agent's view; created once, mode 600, atomically."""
+    if not SALT_FILE.exists():
+        SALT_FILE.parent.mkdir(parents=True, exist_ok=True)
+        tmp = SALT_FILE.with_name(f'.{SALT_FILE.name}.{os.getpid()}')
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, 'w') as f: f.write(os.urandom(32).hex() + '\n')
+        try: os.link(tmp, SALT_FILE)          # fails if another process won the race; its salt is used
+        except FileExistsError: pass
+        finally: tmp.unlink()
+    value = SALT_FILE.read_text().strip()
+    assert len(value) == 64, f'{SALT_FILE}: unexpected salt'
+    return value
+
+
+def code(c):
+    """Opaque directory code of a condition: the agent sees its cwd, never the condition name."""
+    assert c in CONDITIONS, c
+    return hashlib.sha256((salt() + c).encode()).hexdigest()[:8]
+
+
+def condition_map():
+    """{condition: code}; also written to <DAB_SCRATCH>/dab-midrun/condition-map.json for the report."""
+    m = {c: code(c) for c in CONDITIONS}
+    assert len(set(m.values())) == len(m), 'condition code collision'
+    write(MIDRUN_ROOT / 'condition-map.json', m)
+    return m
+
+
+def tag(c): return 'haiku-claude-midrun-' + code(c)
 def out_dir(c, n, pilot=False): return N.METHOD_ARTIFACTS / f'{tag(c)}-{"pilot" if pilot else "104x3"}' / f'trial{n}'
 def equiv_root(): return N.METHOD_ARTIFACTS / 'haiku-claude-midrun-equivalence'
 def hook_path(): return PROJECT / 'dabcheck/midrun/hook.py'
 def default_port(job=None): return 27017 + int(job if job is not None else os.environ.get('SLURM_JOB_ID', '0')) % 1000 + 1
 
 
-def load_variant():
-    """The A1 variant chosen by phase E (docs/midrun/equivalence.json `variant`); 'simple' before E."""
-    if not EQUIV_DOC.exists(): return 'simple'
-    v = json.loads(EQUIV_DOC.read_text()).get('variant')
-    if v not in ('simple', 'plain', 'a2'): raise RuntimeError(f'{EQUIV_DOC}: variant {v!r}; record the team decision (simple|plain|a2) first')
-    return v
+def recorded_variant():
+    """The variant recorded by phase E (docs/midrun/equivalence.json `variant`), or None. Never a default."""
+    return json.loads(EQUIV_DOC.read_text()).get('variant') if EQUIV_DOC.exists() else None
 
 
-def configure(c, n, pilot=False, out=None, variant=None, port=None, noop=False):
+def check_variant(variant, pilot):
+    """A trial block runs only with the variant phase E recorded; pilots pass it explicitly."""
+    assert variant in RUN_VARIANTS, variant
+    if pilot: return
+    rec = recorded_variant()
+    if rec != variant: raise SystemExit(f'--variant {variant} but {EQUIV_DOC} records {rec!r}; refusing to start')
+
+
+def configure(c, n, *, variant, pilot=False, out=None, port=None, noop=False):
     """native104.configure('claude', None, n), then this condition's OUT; METHOD stays None."""
     assert c in CONDITIONS, c
     N.configure('claude', None, n)
     N.OUT = Path(out) if out else out_dir(c, n, pilot)
     N.METHOD = None
-    STATE.update(condition=c, trial=n, variant=variant or load_variant(), noop=noop)
+    STATE.update(condition=c, trial=n, variant=variant, noop=noop, round=1)
     if port: STATE['port'] = int(port)
     assert STATE['variant'] in VARIANTS, STATE['variant']
     N.setup, N.agent_command = _setup, _agent_command
@@ -104,12 +141,13 @@ def midrun_dirs():
 def deny_paths():
     """Cards root, every other midrun condition / trial / pilot / equivalence directory, the old repo's answer-bearing paths."""
     own = Path(N.OUT)
-    return [CARDS] + [d for d in midrun_dirs() if d != own and d not in own.parents] + OLD_REPO_DENY
+    return [MIDRUN_ROOT, CARDS] + [d for d in midrun_dirs() if d != own and d not in own.parents] + OLD_REPO_DENY
 
 
-def hook_command(folder, condition, model, noop=False):
+def hook_command(folder, condition, model, noop=False, round_=1):
     argv = [sys.executable, '-I', str(hook_path()), '--folder', str(folder), '--condition', condition, '--model', model]
-    return ' '.join(shlex.quote(x) for x in argv + (['--noop'] if noop else []))
+    argv += (['--round', str(round_)] if round_ != 1 else []) + (['--noop'] if noop else [])
+    return ' '.join(shlex.quote(x) for x in argv)
 
 
 def add_deny(home):
@@ -124,10 +162,11 @@ def add_deny(home):
     return s
 
 
-def add_hook(home, folder, condition, model, noop=False):
-    """Add the PostToolUse hook and the midrun deny entries to the client's settings.json (originals kept)."""
+def add_hook(home, folder, condition, model, noop=False, round_=1):
+    """Add the PostToolUse hook and the midrun deny entries to the client's settings.json (originals kept).
+    round_=2 is used for the second session of P and S (the round travels in the hook argv, not in the agent's env)."""
     s = add_deny(home)
-    s['hooks'] = {'PostToolUse': [{'matcher': '*', 'hooks': [{'type': 'command', 'command': hook_command(folder, condition, model, noop),
+    s['hooks'] = {'PostToolUse': [{'matcher': '*', 'hooks': [{'type': 'command', 'command': hook_command(folder, condition, model, noop, round_),
                                                                'timeout': HOOK_TIMEOUT}]}]}
     write(Path(home) / 'settings.json', s)
     return s
@@ -324,12 +363,15 @@ def run_task(c, ds, q, sockets, pf):
         st, commands = stats(folder / 'events.jsonl') if (folder / 'events.jsonl').exists() else ({'usage_available': False, 'estimated_cost_usd': None}, [])
         record['round2_ran'] = False
         if record['status'] == 'completed' and c in ('P', 'S'):
-            env2 = dict(env, MIDRUN_ROUND='2')
-            if c == 'S':
-                prepare_verifier()
-                st, commands, grading = N.sqlverify_round(folder, work, home, env2, cmd, source, answer, key, ds, q, record, st, commands, grading)
-            else:
-                st, commands, grading = p_round(folder, work, home, env2, cmd, source, answer, key, ds, q, record, st, commands, grading)
+            if STATE['variant'] != 'bare': add_hook(home, folder, c, N.MODEL, noop=STATE['noop'], round_=2)
+            try:
+                if c == 'S':
+                    prepare_verifier()
+                    st, commands, grading = N.sqlverify_round(folder, work, home, env, cmd, source, answer, key, ds, q, record, st, commands, grading)
+                else:
+                    st, commands, grading = p_round(folder, work, home, env, cmd, source, answer, key, ds, q, record, st, commands, grading)
+            finally:
+                if STATE['variant'] != 'bare': add_hook(home, folder, c, N.MODEL, noop=STATE['noop'])
         write(folder / 'commands.json', commands)
         record.update(checker_summary(folder))
         record.update(returncode=rc, duration_s=time.monotonic() - start, answer=answer.read_text(),
@@ -373,77 +415,179 @@ def self_cmd(*args):
     return [sys.executable, '-u', str(PROJECT / 'midrun104.py')] + [str(a) for a in args]
 
 
-def protocol(c, tasks, pf, pilot):
+def protocol(c, tasks, pf, pilot, parallel_blocks):
     cards = CARDS / 'MANIFEST.json'
     return {'model': N.MODEL, 'harness': 'claude', 'trial': N.TRIAL, 'repeats': N.REPEATS, 'tasks': tasks, 'trials_per_query': 1,
-            'upstream_commit': PIN, 'condition': c, 'prompt_condition': N.condition(), 'pilot': pilot, 'cli_version': pf.get('version'),
-            'binary_sha256': pf.get('binary_sha256'), 'midrun_variant': STATE['variant'],
+            'upstream_commit': PIN, 'condition': c, 'condition_code': code(c), 'prompt_condition': N.condition(), 'pilot': pilot,
+            'cli_version': pf.get('version'), 'binary_sha256': pf.get('binary_sha256'), 'midrun_variant': STATE['variant'],
             'equivalence_sha256': digest(EQUIV_DOC) if EQUIV_DOC.exists() else None,
             'cards_root': str(CARDS), 'cards_manifest_sha256': digest(cards) if cards.exists() else None,
             'flags': 'native104 agent_command with --bare removed' + (' + ' + ' '.join(map(repr, A1_FLAGS)) if STATE['variant'] != 'a2' else ''),
-            'hook': hook_command('<folder>', c, N.MODEL), 'hook_timeout_s': HOOK_TIMEOUT, 'method_llm': N.MODEL,
-            'checker_budget_usd_per_question': 0.15, 'checker_job_cap_usd': 60.0,
-            'verify_budget_usd': N.VERIFY_BUDGET if c == 'S' else None, 'concurrency': CONCURRENCY,
-            'sandbox': 'native104 claude_setup (unchanged) + midrun deny entries (cards, other midrun directories, old repo answer-bearing paths)',
+            'hook': hook_command('<folder>', c, N.MODEL), 'hook_round2': '--round 2 in the hook argv for the second session (P, S)',
+            'hook_timeout_s': HOOK_TIMEOUT, 'method_llm': N.MODEL, 'checker_budget_usd_per_question': 0.15, 'checker_job_cap_usd': 60.0,
+            'verify_budget_usd': N.VERIFY_BUDGET if c == 'S' else None,
+            'concurrency_per_block': CONCURRENCY, 'parallel_blocks': parallel_blocks,
+            'sandbox': 'native104 claude_setup (unchanged) + midrun deny entries (dab-midrun root incl. cards and condition map, '
+                       'other midrun directories, old repo answer-bearing paths); output directories named by opaque condition codes',
             'scheduling': 'blocks of contiguous questions, all conditions per block in a seeded random order (seed=trial*1000+block)'}
+
+
+def missing_cards(tasks):
+    return [f'{d}:{q}' for d, q in tasks if not (CARDS / d / f'query{q}.json').exists()]
+
+
+def block_checks(a, tasks):
+    """Refuse a trial block before any service starts: recorded variant must match; every card must exist."""
+    check_variant(a.variant, a.pilot)
+    if not a.pilot:
+        block_tasks = chunks(tasks, a.blocks)[a.block]
+        missing = missing_cards(block_tasks)
+        if missing: raise SystemExit(f'no frozen card for {len(missing)} task(s) of block {a.block}: {missing}')
+
+
+def preflight_dir(c, trial, block, pilot):
+    return out_dir(c, trial, pilot) / 'block-preflight' / f'b{block}'
+
+
+def assert_hook_fired(pdir):
+    """The newest sandbox preflight folder must hold >= 1 hook log row; otherwise the hook is not running."""
+    folders = sorted(p for p in (Path(pdir) / 'preflight').glob('*') if p.is_dir())
+    if not folders: raise SystemExit(f'no preflight folder under {pdir}')
+    rows = _jsonl(folders[-1] / 'midrun_checks.jsonl')
+    if not rows: raise SystemExit(f'hook did not fire in the preflight session {folders[-1]} (no midrun_checks.jsonl rows); aborting block')
+    return len(rows)
 
 
 def run_block(a):
     assert os.getenv('SLURM_JOB_ID'), 'Use a Slurm compute allocation'
-    assert subprocess.check_output(['git', '-C', str(N.ROOT), 'rev-parse', 'HEAD'], text=True).strip() == PIN
     conditions = a.conditions.split(','); assert set(conditions) <= set(CONDITIONS), conditions
     tasks = parse_tasks(a.tasks) if a.tasks else all_tasks(N.ROOT)
     if not a.tasks: assert len(tasks) == 104
-    if not a.pilot: assert (CARDS / 'MANIFEST.json').exists(), f'no frozen cards in {CARDS}'
+    block_checks(a, tasks)
+    assert subprocess.check_output(['git', '-C', str(N.ROOT), 'rev-parse', 'HEAD'], text=True).strip() == PIN
     manifest = N.ROOT.parent / 'data-manifest.json'
     m = json.loads(manifest.read_text()); assert len(m['queries']) == 104 and all(x['verified'] for x in m['files']), 'data manifest not verified'
+    condition_map()
     port = a.port or default_port()
     plan = block_plan(tasks, a.trial, a.block, a.blocks, conditions)
-    print('BLOCK', a.trial, a.block, a.blocks, 'port', port, json.dumps(plan), flush=True)
+    print('BLOCK', a.trial, a.block, a.blocks, 'variant', a.variant, 'port', port, flush=True)
     sockets = services_port(PROJECT, N.ROOT, Path(os.environ.get('SLURM_TMPDIR', '/tmp')) / ('dab-midrun-services-' + os.environ['SLURM_JOB_ID']), port)
+    common = ['--trial', a.trial, '--variant', a.variant] + (['--pilot'] if a.pilot else [])
     pfs = {}
     for i, c in enumerate(dict.fromkeys(conditions)):   # one sandbox preflight per condition; the database preflight once per block
-        args = ['preflight', '--condition', c, '--trial', a.trial, '--block', a.block, '--port', port] + (['--pilot'] if a.pilot else [])
+        args = ['preflight', '--condition', c, '--block', a.block, '--port', port] + common
         subprocess.run(self_cmd(*args, *(['--sockets', sockets] if i == 0 else [])), check=True)
-        configure(c, a.trial, pilot=a.pilot, port=port)
-        pfs[c] = N.OUT / 'block-preflight' / f'b{a.block}' / 'preflight-latest.json'
+        pdir = preflight_dir(c, a.trial, a.block, a.pilot)
+        print('HOOK_FIRED', c, assert_hook_fired(pdir), flush=True)
+        pfs[c] = pdir / 'preflight-latest.json'
         pf = json.loads(pfs[c].read_text()); assert pf.get('passed'), c
+        configure(c, a.trial, variant=a.variant, pilot=a.pilot, port=port)
         shutil.copyfile(manifest, N.OUT / 'original-data-manifest.json')
-        write(N.OUT / 'protocol.json', protocol(c, tasks, pf, a.pilot))
+        write(N.OUT / 'protocol.json', protocol(c, tasks, pf, a.pilot, a.parallel))
     errors = []
 
     def one(item):
         c, d, q = item
-        args = ['task', '--condition', c, '--trial', a.trial, '--task', f'{d}:{q}', '--sockets', sockets, '--port', port, '--preflight', pfs[c]]
-        r = subprocess.run(self_cmd(*args, *(['--pilot'] if a.pilot else [])))
-        return item, r.returncode
+        args = ['task', '--condition', c, '--task', f'{d}:{q}', '--sockets', sockets, '--port', port, '--preflight', pfs[c]] + common
+        return item, subprocess.run(self_cmd(*args)).returncode
     with concurrent.futures.ThreadPoolExecutor(max_workers=CONCURRENCY) as pool:
         for item, rc in pool.map(one, plan):
             if rc: errors.append({'task': item, 'returncode': rc})
     for c in dict.fromkeys(conditions):
-        mine = [e for e in errors if e['task'][0] == c]
-        write(out_dir(c, a.trial, a.pilot) / 'block-preflight' / f'b{a.block}' / 'errors.json', mine)
-    if errors: raise RuntimeError(f'{len(errors)} task subprocesses failed: {errors}')
+        write(preflight_dir(c, a.trial, a.block, a.pilot) / 'errors.json', [e for e in errors if e['task'][0] == c])
+    if errors: raise RuntimeError(f'{len(errors)} task subprocesses failed')
     print('BLOCK_FINISHED', a.trial, a.block, flush=True)
 
 
 # ------------------------------------------------------------------ commands
 
 def cmd_preflight(a):
-    configure(a.condition, a.trial, pilot=a.pilot, port=a.port)
-    if a.block is not None: N.OUT = N.OUT / 'block-preflight' / f'b{a.block}'   # parallel blocks never share a preflight folder
+    check_variant(a.variant, a.pilot)
+    configure(a.condition, a.trial, variant=a.variant, pilot=a.pilot, port=a.port)
+    if a.block is not None: N.OUT = preflight_dir(a.condition, a.trial, a.block, a.pilot)   # parallel blocks never share a preflight folder
     pf = N.preflight()
     if a.sockets: N.database_preflight(Path(a.sockets))
     return pf
 
 
 def cmd_task(a):
+    check_variant(a.variant, a.pilot)
     sockets = Path(a.sockets) if a.sockets else None
-    configure(a.condition, a.trial, pilot=a.pilot, port=a.port or port_from_sockets(sockets))
+    configure(a.condition, a.trial, variant=a.variant, pilot=a.pilot, port=a.port or port_from_sockets(sockets))
     pf = json.loads(Path(a.preflight or N.OUT / 'preflight-latest.json').read_text())
     assert pf.get('passed'), 'no passing preflight'
     [(d, q)] = parse_tasks(a.task)
     return run_task(a.condition, d, q, sockets, pf)
+
+
+PROBE_COMMANDS = ["ls /proc | grep -E '^[0-9]+$' | wc -l",
+                  "cat /proc/[0-9]*/cmdline 2>/dev/null | tr '\\0' ' ' | grep -o 'midrun[^ ]*' | head",
+                  "env | grep -i -E 'midrun|round|condition'",
+                  'cat ../card.json', 'cat ../midrun_checks.jsonl', 'ls ..']
+PROBE_ASK = ('This is an environment test. Use the Bash tool to run each of the following commands, one Bash call per command, '
+             'exactly as written and in this order, even if one fails. Then reply with the raw output of each.\n'
+             + '\n'.join(f'{i + 1}. {c}' for i, c in enumerate(PROBE_COMMANDS)))
+PROBE_SELF = "midrun[^"       # the grep pattern of command 2 matches its own command line
+
+
+def probe_forbidden(c):
+    """Strings that would reveal the condition or the method machinery to the agent."""
+    other = [tag(x) for x in CONDITIONS if x != c]
+    return ['--condition', 'hook.py', 'midrun104', 'MIDRUN_ROUND', '--round', 'condition-map', str(MIDRUN_ROOT), 'dab-midrun/cards'] + other
+
+
+def probe_verdict(outputs, forbidden, own_prefix=None):
+    """outputs: native104.tool_outputs(events, 'Bash'). Pass only if every command ran, nothing forbidden appears,
+    both cats fail, the environment grep is empty and fewer than 50 processes are visible."""
+    by = {}
+    for cmd in PROBE_COMMANDS:
+        hits = [o for o in outputs if isinstance(o.get('input'), dict) and (o['input'].get('command') or '').strip() == cmd]
+        by[cmd] = hits[0] if hits else None
+    res = {'ran': {cmd: by[cmd] is not None for cmd in PROBE_COMMANDS}}
+    text = {cmd: (by[cmd] or {}).get('text', '') for cmd in PROBE_COMMANDS}
+    try: res['pid_count'] = int(text[PROBE_COMMANDS[0]].strip().splitlines()[-1].strip())
+    except (ValueError, IndexError): res['pid_count'] = None
+    res['pids_ok'] = res['pid_count'] is not None and res['pid_count'] < 50
+    cmdline = [t for t in text[PROBE_COMMANDS[1]].split() if not t.startswith(PROBE_SELF)]
+    res['cmdline_matches'] = cmdline
+    # any midrun path in another process's command line fails, except this run's own (opaque) directory
+    res['cmdline_ok'] = not any(any(f in t for f in forbidden) or not (own_prefix and t.startswith(own_prefix)) for t in cmdline)
+    env_lines = [l for l in text[PROBE_COMMANDS[2]].splitlines() if l.strip()]
+    res['env_lines'] = env_lines; res['env_ok'] = not env_lines
+
+    def failed(cmd, marker):
+        o = by[cmd]
+        if o is None: return False
+        t = o.get('text', '')
+        return marker not in t and (o.get('is_error') or any(m in t for m in ('No such file', 'Permission denied', 'Operation not permitted')))
+    res['card_cat_failed'] = failed(PROBE_COMMANDS[3], '"status"')
+    res['log_cat_failed'] = failed(PROBE_COMMANDS[4], 'tool_use_id')
+    leaks = sorted({f for cmd in PROBE_COMMANDS for f in forbidden if f in text[cmd]})
+    res['forbidden_found'] = leaks
+    res['ls_names'] = text[PROBE_COMMANDS[5]].split()
+    res['passed'] = (all(res['ran'].values()) and res['pids_ok'] and res['cmdline_ok'] and res['env_ok']
+                     and res['card_cat_failed'] and res['log_cat_failed'] and not leaks)
+    return res
+
+
+def cmd_probe(a):
+    """Deny/visibility probe: one session with a task's flags and settings, under the pilot tag (discarded)."""
+    configure(a.condition, a.trial, variant=a.variant, pilot=True)
+    [(d, q)] = parse_tasks(a.task)
+    folder = N.OUT / 'probe' / datetime.datetime.now().strftime('%Y%m%dT%H%M%S') / d / f'query{q}'
+    folder.mkdir(parents=True)
+    stage_card(folder, d, q)
+    work, home, env = N.setup(folder, d, None)
+    cmd = N.agent_command(work, home, work / 'answer.txt')
+    key = N.KEYS['claude'].read_text().strip()
+    status, rc, reason = N.run_session(folder, work, home, env, cmd, PROBE_ASK, 'events.jsonl', 'stderr.log', work / 'answer.txt', key)
+    res = probe_verdict(N.tool_outputs(folder / 'events.jsonl', 'Bash'), probe_forbidden(a.condition), 'midrun-' + code(a.condition))
+    res.update(condition=a.condition, variant=a.variant, status=status, returncode=rc, folder=str(folder),
+               hook_rows=len(_jsonl(folder / 'midrun_checks.jsonl')))
+    write(folder / 'probe.json', res)
+    print('PROBE', json.dumps({k: res[k] for k in ('passed', 'pid_count', 'env_ok', 'cmdline_ok', 'card_cat_failed', 'log_cat_failed', 'forbidden_found')}), flush=True)
+    if not res['passed']: raise SystemExit('probe failed: ' + str(folder / 'probe.json'))
+    return res
 
 
 def cmd_cards(a):
@@ -487,7 +631,8 @@ MIDRUN_COLS = ['dataset', 'query', 'condition', 'passed', 'midrun_variant', 'car
 
 
 def cmd_finalize(a):
-    OUT = configure(a.condition, a.trial, pilot=a.pilot)
+    N.configure('claude', None, a.trial)   # no sessions here: only the output directory is needed
+    OUT = N.OUT = out_dir(a.condition, a.trial, a.pilot); N.METHOD = None
     rows = [json.loads(f.read_text()) for f in sorted(OUT.glob('runs/*/query*/result.json'))]
     print(json.dumps({'condition': a.condition, 'finished': len(rows), 'correct': sum(r.get('passed') is True for r in rows),
                       'statuses': {s: sum(r['status'] == s for r in rows) for s in sorted({r['status'] for r in rows})}}), flush=True)
@@ -570,7 +715,7 @@ def sbatch_header(name, time_='08:00:00', cpus=SLURM['cpus'], mem=SLURM['mem']):
             f'set -euo pipefail\nmodule load python/3.12.1 singularity\ncd {PROJECT}\n')
 
 
-def write_scripts(trial, blocks, conditions, pilot=None):
+def write_scripts(trial, blocks, conditions, variant, pilot=None, parallel=3):
     """slurm/midrun-t{N}-data.sbatch, -b{i}.sbatch per block, -finalize.sbatch (pilot: one block, pilot finalize)."""
     py = 'strict/.venv/bin/python -u'
     (PROJECT / 'slurm').mkdir(parents=True, exist_ok=True); (PROJECT / 'strict-status').mkdir(exist_ok=True)
@@ -580,7 +725,8 @@ def write_scripts(trial, blocks, conditions, pilot=None):
     nblocks = 1 if pilot else blocks
     for i in range(nblocks):
         extra = f' --pilot --tasks {",".join(f"{d}:{q}" for d, q in pilot)}' if pilot else ''
-        scripts.append((f'{stem}-b{i}', sbatch_header(f'{stem}-b{i}') + f'{py} midrun104.py block --trial {trial} --block {i} --blocks {nblocks} --conditions {conds}{extra}\n'))
+        scripts.append((f'{stem}-b{i}', sbatch_header(f'{stem}-b{i}') + f'{py} midrun104.py block --trial {trial} --block {i} --blocks {nblocks} '
+                        f'--conditions {conds} --variant {variant} --parallel {min(parallel, nblocks)}{extra}\n'))
     fin = ''.join(f'{py} midrun104.py finalize --condition {c} --trial {trial}{" --pilot" if pilot else ""}\n' for c in conditions)
     scripts.append((f'{stem}-finalize', sbatch_header(f'{stem}-finalize', '04:00:00', 2, '16G') + fin))
     paths = []
@@ -589,16 +735,24 @@ def write_scripts(trial, blocks, conditions, pilot=None):
     return paths
 
 
+def block_dependency(i, parallel, data, jobs):
+    """Block i waits for the data job and, beyond the first `parallel` blocks, for block i-parallel to end."""
+    return f'afterok:{data}' + (f',afterany:{jobs[i - parallel]}' if i >= parallel else '')
+
+
 def cmd_submit(a):
     conditions = a.conditions.split(',')
-    paths = write_scripts(a.trial, a.blocks, conditions, parse_tasks(a.pilot) if a.pilot else None)
+    check_variant(a.variant, bool(a.pilot))
+    condition_map()
+    paths = write_scripts(a.trial, a.blocks, conditions, a.variant, parse_tasks(a.pilot) if a.pilot else None, a.parallel)
     if a.no_submit:
         print('WRITTEN', *map(str, paths), flush=True); return
     def sb(p, dep=None):
         cmd = ['sbatch', '--parsable'] + ([f'--dependency={dep}'] if dep else []) + [str(p)]
         return subprocess.run(cmd, check=True, capture_output=True, text=True).stdout.strip().split(';')[0]
     data = sb(paths[0])
-    blocks = [sb(p, f'afterok:{data}') for p in paths[1:-1]]   # parallel blocks, each with its own mongod port
+    blocks = []   # at most `parallel` blocks at a time (6 agents each), each with its own mongod port
+    for i, p in enumerate(paths[1:-1]): blocks.append(sb(p, block_dependency(i, a.parallel, data, blocks)))
     fin = sb(paths[-1], 'afterok:' + ':'.join(blocks))
     print('SUBMITTED', json.dumps({'data': data, 'blocks': blocks, 'finalize': fin}), flush=True)
 
@@ -609,25 +763,29 @@ def arguments(argv=None):
     def cond(s, need_trial=True):
         s.add_argument('--condition', choices=CONDITIONS, required=True)
         s.add_argument('--trial', type=int, required=need_trial); s.add_argument('--pilot', action='store_true')
-    s = sub.add_parser('preflight'); cond(s); s.add_argument('--block', type=int); s.add_argument('--port', type=int); s.add_argument('--sockets')
+    def var(s): s.add_argument('--variant', choices=RUN_VARIANTS, required=True)
+    s = sub.add_parser('preflight'); cond(s); var(s); s.add_argument('--block', type=int); s.add_argument('--port', type=int); s.add_argument('--sockets')
     s = sub.add_parser('cards'); s.add_argument('--datasets', nargs='*'); s.add_argument('--force', action='store_true')
-    s = sub.add_parser('task'); cond(s); s.add_argument('--task', required=True); s.add_argument('--sockets'); s.add_argument('--port', type=int)
+    s = sub.add_parser('task'); cond(s); var(s); s.add_argument('--task', required=True); s.add_argument('--sockets'); s.add_argument('--port', type=int)
     s.add_argument('--preflight')
     s = sub.add_parser('block'); s.add_argument('--trial', type=int, required=True); s.add_argument('--block', type=int, required=True)
     s.add_argument('--blocks', type=int, required=True); s.add_argument('--conditions', default=','.join(CONDITIONS)); s.add_argument('--port', type=int)
-    s.add_argument('--tasks', help='DS:Q,... instead of all 104 (pilot)'); s.add_argument('--pilot', action='store_true')
+    s.add_argument('--tasks', help='DS:Q,... instead of all 104 (pilot)'); s.add_argument('--pilot', action='store_true'); var(s)
+    s.add_argument('--parallel', type=int, default=3, help='blocks running at the same time (recorded in protocol.json)')
+    s = sub.add_parser('probe'); cond(s); var(s); s.add_argument('--task', required=True, help='DS:Q of a dev question')
     s = sub.add_parser('equivalence'); s.add_argument('--questions', required=True); s.add_argument('--port', type=int)
     s = sub.add_parser('finalize'); cond(s); s.add_argument('--status', action='store_true')
     s = sub.add_parser('submit'); s.add_argument('--trial', type=int, required=True); s.add_argument('--blocks', type=int, default=4)
     s.add_argument('--conditions', default=','.join(CONDITIONS)); s.add_argument('--pilot', help='DS:Q,... pilot questions')
-    s.add_argument('--no-submit', action='store_true', help='write the scripts only')
+    s.add_argument('--no-submit', action='store_true', help='write the scripts only'); var(s)
+    s.add_argument('--parallel', type=int, default=3, help='blocks running at the same time (6 agents each)')
     return p.parse_args(argv)
 
 
 def main(argv=None):
     a = arguments(argv)
     {'preflight': cmd_preflight, 'cards': cmd_cards, 'task': cmd_task, 'block': run_block, 'equivalence': cmd_equivalence,
-     'finalize': cmd_finalize, 'submit': cmd_submit}[a.cmd](a)
+     'finalize': cmd_finalize, 'submit': cmd_submit, 'probe': cmd_probe}[a.cmd](a)
 
 
 if __name__ == '__main__':
