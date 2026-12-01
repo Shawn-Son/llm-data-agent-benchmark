@@ -426,3 +426,11 @@ def test_proxy_upstream_uses_https_proxy_tunnel(monkeypatch):
     monkeypatch.setenv('NO_PROXY', '127.0.0.1,localhost')
     c = proxy._upstream_connection(urllib.parse.urlsplit('http://127.0.0.1:9'))
     assert c.host == '127.0.0.1' and c._tunnel_host is None
+
+
+def test_sp_variant_pins_prompt_and_tools():
+    import midrun104 as M
+    cmd = ['claude', '-p', '--bare', '--tools', 'Bash,Read,Edit,Write,Glob,Grep', '--model', 'm']
+    out = M.midrun_command(cmd, simple=False, sp=True)
+    assert '--bare' not in out and out[out.index('--tools') + 1] == 'Bash,Read,Edit'
+    assert out[out.index('--system-prompt') + 1] == M.SP_SYSTEM

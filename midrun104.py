@@ -25,8 +25,12 @@ from run import prompt, official_grade, stats, all_tasks, write, digest, PIN   #
 from report import generate
 
 CONDITIONS = ('B', 'M', 'G', 'P', 'S')
-VARIANTS = ('bare', 'simple', 'plain', 'a2')   # bare: reference only (phase E); a2: --bare dropped, no reproduction flags
-RUN_VARIANTS = ('simple', 'plain', 'a2')
+VARIANTS = ('bare', 'simple', 'plain', 'a2', 'sp')   # bare: reference only (phase E); a2: --bare dropped, no reproduction flags
+RUN_VARIANTS = ('simple', 'plain', 'a2', 'sp')
+# sp: plain + the minimal-mode system prompt and tool set that --bare produced (phase E found that
+# CLAUDE_CODE_SIMPLE=1 disables hooks, and that without it Claude Code sends its full prompt and 7 tools)
+SP_SYSTEM = "You are a Claude agent, built on Anthropic's Claude Agent SDK."
+SP_TOOLS = 'Bash,Read,Edit'
 MODEL = N.DEFAULT_MODEL['claude']
 MIDRUN_ROOT = N.SCRATCH / 'dab-midrun'          # cards, condition map: denied to the agent as a whole
 CARDS = MIDRUN_ROOT / 'cards'
@@ -112,10 +116,14 @@ def configure(c, n, *, variant, pilot=False, out=None, port=None, noop=False):
 
 # ------------------------------------------------------------------ command, environment, settings
 
-def midrun_command(cmd, simple, reproduce=True):
+def midrun_command(cmd, simple, reproduce=True, sp=False):
     """Drop --bare and append the flags that reproduce it (A1). `simple` (CLAUDE_CODE_SIMPLE=1) is an
-    environment setting (midrun_env); the argv is the same for both A1 variants."""
+    environment setting (midrun_env); the argv is the same for both A1 variants. `sp` additionally pins
+    the minimal-mode system prompt and the Bash/Read/Edit tool set."""
     out = [x for x in cmd if x != '--bare']
+    if sp:
+        if '--tools' in out: out[out.index('--tools') + 1] = SP_TOOLS
+        out += ['--system-prompt', SP_SYSTEM]
     return out + (A1_FLAGS if reproduce else [])
 
 
@@ -130,7 +138,7 @@ def _agent_command(work, home, answer):
     cmd = _N_COMMAND(work, home, answer)
     v = STATE['variant']
     if N.HARNESS != 'claude' or v == 'bare': return cmd
-    return midrun_command(cmd, v == 'simple', reproduce=v != 'a2')
+    return midrun_command(cmd, v == 'simple', reproduce=v != 'a2', sp=v == 'sp')
 
 
 def midrun_dirs():
@@ -613,7 +621,7 @@ def cmd_equivalence(a):
     env = dict(os.environ, DISABLE_AUTOUPDATER='1')
     pf = {'passed': True, 'binary_sha256': digest(N.CLAUDE.resolve()),
           'version': subprocess.check_output([str(N.CLAUDE), '--version'], text=True, env=env).strip()}
-    dirs = {v: [] for v in ('bare', 'simple', 'plain')}
+    dirs = {v: [] for v in ['bare'] + [x for x in (a.variants or 'simple,plain').split(',') if x != 'bare']}
     for d, q in questions:
         for v in dirs:   # interleaved per question so time drift hits every variant alike
             configure('B', 1, out=equiv_root() / v, variant=v, port=port)
@@ -775,7 +783,7 @@ def arguments(argv=None):
     s.add_argument('--tasks', help='DS:Q,... instead of all 104 (pilot)'); s.add_argument('--pilot', action='store_true'); var(s)
     s.add_argument('--parallel', type=int, default=3, help='blocks running at the same time (recorded in protocol.json)')
     s = sub.add_parser('probe'); cond(s); var(s); s.add_argument('--task', required=True, help='DS:Q of a dev question')
-    s = sub.add_parser('equivalence'); s.add_argument('--questions', required=True); s.add_argument('--port', type=int)
+    s = sub.add_parser('equivalence'); s.add_argument('--questions', required=True); s.add_argument('--port', type=int); s.add_argument('--variants', default=None)
     s = sub.add_parser('finalize'); cond(s); s.add_argument('--status', action='store_true')
     s = sub.add_parser('submit'); s.add_argument('--trial', type=int, required=True); s.add_argument('--blocks', type=int, default=4)
     s.add_argument('--conditions', default=','.join(CONDITIONS)); s.add_argument('--pilot', help='DS:Q,... pilot questions')

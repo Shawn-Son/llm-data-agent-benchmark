@@ -18,7 +18,7 @@ import json, re
 from pathlib import Path
 from typing import Dict, List, Sequence, Union
 
-VARIANTS = ('bare', 'simple', 'plain')
+VARIANTS = ('bare', 'simple', 'plain', 'sp')
 INIT_IGNORED = {'session_id', 'uuid', 'cwd', 'timestamp'}
 _ID = [(re.compile(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'), '<UUID>'),
        (re.compile(r'cc-[0-9a-f]{10}'), 'cc-<H>'), (re.compile(r'(?<![0-9a-zA-Z])[0-9a-f]{12,}(?![0-9a-zA-Z])'), '<HEX>'),
@@ -143,7 +143,9 @@ def compare_pair(ref: Path, var: Path, hooked: bool, variants: Sequence[str] = V
     out['added_ok'] = all((x['kind'], x['detail']) in ref_kinds for x in av['extras'])
     ir, iv = init_event(ref), init_event(var)
     diff = sorted(k for k in set(ir) | set(iv) if _norm_json(ir.get(k), nr) != _norm_json(iv.get(k), nv))
-    out['init_diff'] = diff; out['init_equal'] = bool(ir) and bool(iv) and not diff
+    # skills / slash command registries are client-side menus, never sent to the model (request-level checks cover context)
+    CLIENT_ONLY = {'skills', 'slash_commands', 'terminal_slash_commands'}
+    out['init_diff'] = diff; out['init_equal'] = bool(ir) and bool(iv) and not (set(diff) - CLIENT_ONLY)
     fr, fv = client_files(ref, nr), client_files(var, nv)
     out['client_only_reference'] = sorted(set(fr) - set(fv)); out['client_only_variant'] = sorted(set(fv) - set(fr))
     out['client_equal'] = not out['client_only_reference'] and not out['client_only_variant']
@@ -172,6 +174,7 @@ def compare(dirs: Dict[str, Union[Path, Sequence[Path]]], reference: str = 'bare
         assert len(folders) == len(ref), f'{v}: {len(folders)} folders vs {len(ref)} in {reference}'
         qs = [compare_pair(r, f, hooked=True, variants=variants) for r, f in zip(ref, folders)]
         res[v] = {'pass': all(q['pass'] for q in qs), 'questions': qs}
-    chosen = 'simple' if res.get('simple', {}).get('pass') else 'plain' if res.get('plain', {}).get('pass') else None
+    chosen = next((v for v in ('simple', 'sp', 'plain') if res.get(v, {}).get('pass')), None)
     return {'reference': reference, 'variants': res, 'variant': chosen,
-            'verdict': {'simple': 'A1(b)', 'plain': 'A1(c)', None: 'no A1 variant passed: decide A2 (variant "a2") with the diff recorded'}[chosen]}
+            'verdict': {'simple': 'A1(b)', 'sp': 'A1(sp): minimal-mode prompt and tools pinned', 'plain': 'A1(c)',
+                        None: 'no A1 variant passed: decide A2 (variant "a2") with the diff recorded'}[chosen]}
