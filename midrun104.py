@@ -193,6 +193,8 @@ def _setup(folder, dataset, sockets):
     env = midrun_env(env, STATE['variant'])
     if sockets: env = rewrite_mongo(work, env, sockets, STATE['port'])
     if STATE.get('base_url'): env['ANTHROPIC_BASE_URL'] = STATE['base_url']
+    if STATE.get('base_url'):   # phase E only: the local logging proxy must not be sent through the site proxy
+        env['NO_PROXY'] = env['no_proxy'] = '127.0.0.1,localhost'
     return work, home, env
 
 

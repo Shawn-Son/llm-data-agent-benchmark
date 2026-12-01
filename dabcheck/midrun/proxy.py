@@ -44,8 +44,7 @@ def make_handler(log: Path, upstream: str, lock: threading.Lock):
                      'body_sha256': hashlib.sha256(body).hexdigest(), 'body_bytes': len(body)}
             try: entry['body'] = json.loads(body) if body else None
             except ValueError: entry['body'] = None; entry['body_not_json'] = True
-            conn_cls = http.client.HTTPSConnection if up.scheme == 'https' else http.client.HTTPConnection
-            conn = conn_cls(up.hostname, up.port, timeout=900)
+            conn = _upstream_connection(up)
             headers = {k: v for k, v in self.headers.items() if k.lower() not in HOP}
             headers['Host'] = up.netloc
             if body or self.command in ('POST', 'PUT', 'PATCH'): headers['Content-Length'] = str(len(body))
@@ -105,3 +104,18 @@ if __name__ == '__main__':
     srv, url = start_proxy(a.log, a.upstream, port=a.port); print('PROXY', url, flush=True)
     try: threading.Event().wait()
     except KeyboardInterrupt: stop_proxy(srv)
+
+
+def _upstream_connection(up):
+    """Connection to the upstream API. http.client ignores proxy env vars, so honour HTTPS_PROXY (CONNECT tunnel)
+    unless the host is in NO_PROXY; cluster compute nodes reach the internet only through the site proxy."""
+    import os
+    proxy = os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy') if up.scheme == 'https' else None
+    no = [h.strip().lstrip('.') for h in (os.environ.get('NO_PROXY') or os.environ.get('no_proxy') or '').split(',') if h.strip()]
+    if proxy and not any(up.hostname == h or up.hostname.endswith('.' + h) for h in no):
+        pu = urllib.parse.urlsplit(proxy)
+        conn = http.client.HTTPSConnection(pu.hostname, pu.port or 3128, timeout=900)
+        conn.set_tunnel(up.hostname, up.port or 443)
+        return conn
+    cls = http.client.HTTPSConnection if up.scheme == 'https' else http.client.HTTPConnection
+    return cls(up.hostname, up.port, timeout=900)

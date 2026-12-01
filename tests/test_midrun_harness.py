@@ -414,3 +414,15 @@ def test_probe_command_end_to_end(fake, monkeypatch):
     r = MR.cmd_probe(_args(condition='S', task='toy:1', variant='plain'))
     assert r['passed'] and '--bare' not in seen['cmd'] and 'cat ../card.json' in seen['source']
     assert str(MR.out_dir('S', 1, pilot=True)) in r['folder'] and Path(r['folder'], 'probe.json').exists()
+
+
+def test_proxy_upstream_uses_https_proxy_tunnel(monkeypatch):
+    import urllib.parse
+    from dabcheck.midrun import proxy
+    monkeypatch.setenv('HTTPS_PROXY', 'http://proxy.example:3128/')
+    monkeypatch.setenv('NO_PROXY', '')
+    c = proxy._upstream_connection(urllib.parse.urlsplit('https://api.anthropic.com'))
+    assert c.host == 'proxy.example' and c.port == 3128 and c._tunnel_host == 'api.anthropic.com'
+    monkeypatch.setenv('NO_PROXY', '127.0.0.1,localhost')
+    c = proxy._upstream_connection(urllib.parse.urlsplit('http://127.0.0.1:9'))
+    assert c.host == '127.0.0.1' and c._tunnel_host is None
