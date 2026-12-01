@@ -1,0 +1,47 @@
+{
+ "seed": 0,
+ "dev": [
+  "GITHUB_REPOS",
+  "PANCANCER_ATLAS",
+  "PATENTS",
+  "bookreview",
+  "googlelocal",
+  "imdb",
+  "stockmarket",
+  "yelp"
+ ],
+ "heldout": [
+  "DEPS_DEV_V1",
+  "agnews",
+  "civic_unstructured",
+  "crmarenapro",
+  "cve",
+  "krama",
+  "music_brainz_20k",
+  "stockindex",
+  "usaspending"
+ ],
+ "targets": {
+  "dev": [
+   "GITHUB_REPOS q1",
+   "imdb q9",
+   "stockmarket q4"
+  ],
+  "heldout": [
+   "civic_unstructured q2",
+   "civic_unstructured q3",
+   "crmarenapro q12",
+   "crmarenapro q13",
+   "krama q4"
+  ]
+ },
+ "rule": "first seed >= 0 where random.Random(seed).shuffle(sorted datasets) gives dev = first half (rounded down) and held-out = the rest, each with >= 3 cohort/temporal Haiku both-runs-wrong questions that are right in fewer than 5 of the 5 November runs",
+ "inputs": {
+  "haiku-claude-104x3/trial1/runs.csv": "529782b9ce461297f733a265c8b854343c55bbe7a3ed80a7f619b5cef3e72983",
+  "haiku-claude-104x3/trial2/runs.csv": "3c3ae902064657743e76cdfb668a0ab9da11679820f7bde15cda68c60f015d94",
+  "haiku-claude-fdj-104x3/trial1/method_runs.csv": "41fce4ec64bed4e8658625a28767d7e66f88fec48693c9713f04338176a75e42",
+  "haiku-claude-docetl-104x3/trial1/method_runs.csv": "41e1f3bcda1284260b6db0fc16ba66b98e9d6aec73fec50a2de93b296db47428",
+  "haiku-claude-sqlverify-104x3/trial1/method_runs.csv": "5f4c874cfba56e206e20a392e1aa7260be264ce8b9feb84a484af3739ee21ca2",
+  "failure-review/both_runs_wrong.csv": "5bdc0d8521a0b4b77c7b04cb7d407e4dbd6aeccc812e03168478fda170a9893e"
+ }
+}
