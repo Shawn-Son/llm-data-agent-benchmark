@@ -56,8 +56,10 @@ def test_consistent_needs_no_llm():
 
 
 def test_rule_rank_limit_and_as_of():
-    v = check_op(CARD, Op('rank', 'ranking', ['total'], ['5'], 'ORDER BY total DESC LIMIT 5'), no_llm())
+    v = check_op(CARD, Op('rank', 'ranking', ['total'], ['1'], 'ORDER BY total DESC LIMIT 1'), no_llm())
     assert v.verdict == 'mismatch' and v.source == 'rule' and v.field == 'ranking'
+    v = check_op(CARD, Op('rank', 'ranking', ['total'], ['10'], 'ORDER BY total DESC LIMIT 10'), no_llm())
+    assert v.source != 'rule' or v.verdict != 'mismatch'   # more rows than asked = inspection; metric goes to the LLM
     card = dict(CARD, as_of_logic='latest status on or before the report date')
     v = check_op(card, Op('join', 'population', ['id', 'order_id'], [], 'JOIN s ON o.id = s.order_id'), no_llm())
     assert v.verdict == 'mismatch' and v.field == 'as_of_logic'

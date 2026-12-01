@@ -112,7 +112,7 @@ def _rules(card: Dict[str, Any], op: Op) -> Optional[Verdict]:
         try: lim = int(lim) if lim not in (None, '', 'null') else None
         except (TypeError, ValueError): lim = None
         got = next((int(x) for x in op.literals if str(x).strip().isdigit()), None)
-        if lim is not None and got is not None and got != lim:
+        if lim is not None and got is not None and got < lim:   # showing more rows than asked is inspection, not a wrong answer
             metric = rk.get('metric') if isinstance(rk, dict) else None
             return Verdict('ranking', op.kind, 'mismatch', 'rule', f'top {got}', f'top {lim}',
                            f'the question asks for {lim} result{"s" if lim != 1 else ""}' + (f' by {metric}' if metric else ''))
@@ -133,7 +133,8 @@ def _prompt(card: Dict[str, Any], op: Op) -> str:
             f'\nDoes the step\'s value for {op.field} match the card\'s preferred reading? A step that computes, orders, limits or '
             'filters the final ranking, aggregate or population IS about that field, even when columns are positional (r[1], '
             'row[2]): use the surrounding code (e.g. the SELECT that produced the rows) to tell what they are. Answer "mismatch" '
-            'only when it clearly differs; "consistent" when it matches; "unclear" only for exploration, peeks, lookups or steps '
+            'only when it clearly differs (listing more rows than the requested limit to inspect them is not a mismatch; judge '
+            'the ordering metric and the population instead); "consistent" when it matches; "unclear" only for exploration, peeks, lookups or steps '
             f'not about this field.\n{EXAMPLE}\nReply with JSON: {{"verdict": "consistent|mismatch|unclear", "used": "the step\'s '
             'value, a few words", "preferred": "the card\'s reading, a few words", "reason": "one short clause citing the question"}')
 
