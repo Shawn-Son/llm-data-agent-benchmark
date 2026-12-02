@@ -1,0 +1,14 @@
+{
+ "dataset": "stockmarket",
+ "columns": 31,
+ "key_like": [
+  "AAAU.Volume",
+  "AADR.Volume",
+  "AAME.Volume"
+ ],
+ "joins": [],
+ "mined": [],
+ "held_out": true,
+ "review_join_failures": [],
+ "seconds": 81.9
+}

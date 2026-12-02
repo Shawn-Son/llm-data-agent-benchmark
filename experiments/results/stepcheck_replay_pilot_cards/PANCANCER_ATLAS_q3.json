@@ -1,0 +1,62 @@
+{
+  "population": {
+    "text": "Female BRCA patients in the PanCancer Atlas with a known histological type, whose reliable (PASS) mutation entries are considered for CDH1 gene mutation presence, grouped by histological type.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "Cancer type acronym is BRCA (Breast Invasive Carcinoma)",
+    "Patient gender is female",
+    "Histological type is known (not missing or unknown)",
+    "Mutation entries considered are reliable (FILTER = PASS)",
+    "Gene of interest is CDH1 (Hugo_Symbol = CDH1) for determining mutation presence per patient",
+    "Exclude histological type categories whose marginal totals are less than or equal to 10"
+  ],
+  "date_field": {
+    "field": null,
+    "alternatives": [],
+    "reason": "",
+    "columns": []
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "basis": null
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "none",
+    "of": "chi-square statistic over the contingency table of histological type (rows) by CDH1 mutation presence (columns), using expected counts Eij = row_total * col_total / grand_total",
+    "per": [
+      "histological type",
+      "CDH1 mutation presence (mutated / not mutated)"
+    ]
+  },
+  "denominator": null,
+  "rank": {
+    "by": null,
+    "direction": null,
+    "limit": null
+  },
+  "output": "A single chi-square statistic value (sum over cells of (Oij - Eij)^2 / Eij) for the histological type by CDH1 mutation status table, after excluding histological categories with marginal totals <= 10; optionally the contingency table and degrees of freedom.",
+  "forks": [
+    {
+      "field": "population",
+      "options": [
+        "Patients with a CDH1 mutation are counted as mutated; all other female BRCA patients with known histology are not mutated",
+        "Only patients with at least one mutation record (any gene) in the reliable mutation table are included"
+      ],
+      "chosen": "Patients with a CDH1 mutation are counted as mutated; all other female BRCA patients with known histology are not mutated",
+      "reason": "The question asks about the association with the presence of CDH1 mutations, so every eligible patient must be classified as mutated or not, not restricted to mutated-gene carriers."
+    },
+    {
+      "field": "filters",
+      "options": [
+        "Marginal-total exclusion applied to histological type categories only",
+        "Marginal-total exclusion applied to both histological type rows and mutation status columns"
+      ],
+      "chosen": "Marginal-total exclusion applied to histological type categories only",
+      "reason": "The question says excluding categories with marginal totals less than or equal to 10, and the categories being associated are histological types."
+    }
+  ],
+  "question": "Calculate the chi-square statistic to assess the association between histological types and the presence of CDH1 gene mutations in female BRCA patients from the PanCancer Atlas, excluding categories with marginal totals less than or equal to 10, and only focusing on patients with known histological types and consider only reliable mutation entries."
+}

@@ -1,0 +1,5779 @@
+[
+ {
+  "model": "haiku",
+  "dataset": "googlelocal",
+  "query": 1,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "googlelocal",
+  "query": 1,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "googlelocal",
+  "query": 1,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "googlelocal",
+  "query": 2,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "googlelocal",
+  "query": 2,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "googlelocal",
+  "query": 2,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "googlelocal",
+  "query": 3,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "googlelocal",
+  "query": 3,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "googlelocal",
+  "query": 3,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "googlelocal",
+  "query": 4,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "googlelocal",
+  "query": 4,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "googlelocal",
+  "query": 4,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "googlelocal",
+  "query": 1,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "googlelocal",
+  "query": 1,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "googlelocal",
+  "query": 1,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "googlelocal",
+  "query": 2,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "googlelocal",
+  "query": 2,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "googlelocal",
+  "query": 2,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "googlelocal",
+  "query": 3,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "googlelocal",
+  "query": 3,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "googlelocal",
+  "query": 3,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "googlelocal",
+  "query": 4,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "googlelocal",
+  "query": 4,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "googlelocal",
+  "query": 4,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "civic_unstructured",
+  "query": 1,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "civic_unstructured",
+  "query": 1,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "civic_unstructured",
+  "query": 1,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "civic_unstructured",
+  "query": 10,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "civic_unstructured",
+  "query": 10,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "civic_unstructured",
+  "query": 10,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "civic_unstructured",
+  "query": 2,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "civic_unstructured",
+  "query": 2,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "civic_unstructured",
+  "query": 2,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "civic_unstructured",
+  "query": 3,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "civic_unstructured",
+  "query": 3,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "civic_unstructured",
+  "query": 3,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "civic_unstructured",
+  "query": 4,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "civic_unstructured",
+  "query": 4,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "civic_unstructured",
+  "query": 4,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "civic_unstructured",
+  "query": 5,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "civic_unstructured",
+  "query": 5,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "civic_unstructured",
+  "query": 5,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "civic_unstructured",
+  "query": 6,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "civic_unstructured",
+  "query": 6,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "civic_unstructured",
+  "query": 6,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "civic_unstructured",
+  "query": 7,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "civic_unstructured",
+  "query": 7,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "civic_unstructured",
+  "query": 7,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "civic_unstructured",
+  "query": 8,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "civic_unstructured",
+  "query": 8,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "civic_unstructured",
+  "query": 8,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "civic_unstructured",
+  "query": 9,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "civic_unstructured",
+  "query": 9,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "civic_unstructured",
+  "query": 9,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "civic_unstructured",
+  "query": 1,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "civic_unstructured",
+  "query": 1,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "civic_unstructured",
+  "query": 1,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "civic_unstructured",
+  "query": 10,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "civic_unstructured",
+  "query": 10,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "civic_unstructured",
+  "query": 10,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "civic_unstructured",
+  "query": 2,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "civic_unstructured",
+  "query": 2,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "civic_unstructured",
+  "query": 2,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "civic_unstructured",
+  "query": 3,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "civic_unstructured",
+  "query": 3,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "civic_unstructured",
+  "query": 3,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "civic_unstructured",
+  "query": 4,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "civic_unstructured",
+  "query": 4,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "civic_unstructured",
+  "query": 4,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "civic_unstructured",
+  "query": 5,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "civic_unstructured",
+  "query": 5,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "civic_unstructured",
+  "query": 5,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "civic_unstructured",
+  "query": 6,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "civic_unstructured",
+  "query": 6,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "civic_unstructured",
+  "query": 6,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "civic_unstructured",
+  "query": 7,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "civic_unstructured",
+  "query": 7,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "civic_unstructured",
+  "query": 7,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "civic_unstructured",
+  "query": 8,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "civic_unstructured",
+  "query": 8,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "civic_unstructured",
+  "query": 8,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "civic_unstructured",
+  "query": 9,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "civic_unstructured",
+  "query": 9,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "civic_unstructured",
+  "query": 9,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "agnews",
+  "query": 1,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "agnews",
+  "query": 1,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "agnews",
+  "query": 1,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "agnews",
+  "query": 2,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "agnews",
+  "query": 2,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "agnews",
+  "query": 2,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "agnews",
+  "query": 3,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "agnews",
+  "query": 3,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "agnews",
+  "query": 3,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "agnews",
+  "query": 4,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "agnews",
+  "query": 4,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "agnews",
+  "query": 4,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "agnews",
+  "query": 1,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "agnews",
+  "query": 1,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "agnews",
+  "query": 1,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "agnews",
+  "query": 2,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "agnews",
+  "query": 2,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "agnews",
+  "query": 2,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "agnews",
+  "query": 3,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "agnews",
+  "query": 3,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "agnews",
+  "query": 3,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "agnews",
+  "query": 4,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "agnews",
+  "query": 4,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "agnews",
+  "query": 4,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "bookreview",
+  "query": 1,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "bookreview",
+  "query": 1,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "bookreview",
+  "query": 1,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "bookreview",
+  "query": 2,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "bookreview",
+  "query": 2,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "bookreview",
+  "query": 2,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "bookreview",
+  "query": 3,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "bookreview",
+  "query": 3,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "bookreview",
+  "query": 3,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "bookreview",
+  "query": 1,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "bookreview",
+  "query": 1,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "bookreview",
+  "query": 1,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "bookreview",
+  "query": 2,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "bookreview",
+  "query": 2,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "bookreview",
+  "query": 2,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "bookreview",
+  "query": 3,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "bookreview",
+  "query": 3,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "bookreview",
+  "query": 3,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "stockindex",
+  "query": 1,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "stockindex",
+  "query": 1,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "stockindex",
+  "query": 1,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "stockindex",
+  "query": 2,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "stockindex",
+  "query": 2,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "stockindex",
+  "query": 2,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "stockindex",
+  "query": 3,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "stockindex",
+  "query": 3,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "stockindex",
+  "query": 3,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "stockindex",
+  "query": 1,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "stockindex",
+  "query": 1,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "stockindex",
+  "query": 1,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "stockindex",
+  "query": 2,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "stockindex",
+  "query": 2,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "stockindex",
+  "query": 2,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "stockindex",
+  "query": 3,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "stockindex",
+  "query": 3,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "stockindex",
+  "query": 3,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "music_brainz_20k",
+  "query": 1,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "music_brainz_20k",
+  "query": 1,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "music_brainz_20k",
+  "query": 1,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "music_brainz_20k",
+  "query": 2,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "music_brainz_20k",
+  "query": 2,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "music_brainz_20k",
+  "query": 2,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "music_brainz_20k",
+  "query": 3,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "music_brainz_20k",
+  "query": 3,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "music_brainz_20k",
+  "query": 3,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "music_brainz_20k",
+  "query": 1,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "music_brainz_20k",
+  "query": 1,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "music_brainz_20k",
+  "query": 1,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "music_brainz_20k",
+  "query": 2,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "music_brainz_20k",
+  "query": 2,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "music_brainz_20k",
+  "query": 2,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "music_brainz_20k",
+  "query": 3,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "music_brainz_20k",
+  "query": 3,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "music_brainz_20k",
+  "query": 3,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "yelp",
+  "query": 1,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "yelp",
+  "query": 1,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "yelp",
+  "query": 1,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "yelp",
+  "query": 2,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "yelp",
+  "query": 2,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "yelp",
+  "query": 2,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "yelp",
+  "query": 3,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "yelp",
+  "query": 3,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "yelp",
+  "query": 3,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "yelp",
+  "query": 4,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "yelp",
+  "query": 4,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "yelp",
+  "query": 4,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "yelp",
+  "query": 5,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "yelp",
+  "query": 5,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "yelp",
+  "query": 5,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "yelp",
+  "query": 6,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "yelp",
+  "query": 6,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "yelp",
+  "query": 6,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "yelp",
+  "query": 7,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "yelp",
+  "query": 7,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "yelp",
+  "query": 7,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "yelp",
+  "query": 1,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "yelp",
+  "query": 1,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "yelp",
+  "query": 1,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "yelp",
+  "query": 2,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "yelp",
+  "query": 2,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "yelp",
+  "query": 2,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "yelp",
+  "query": 3,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "yelp",
+  "query": 3,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "yelp",
+  "query": 3,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "yelp",
+  "query": 4,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "yelp",
+  "query": 4,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "yelp",
+  "query": 4,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "yelp",
+  "query": 5,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "yelp",
+  "query": 5,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "yelp",
+  "query": 5,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "yelp",
+  "query": 6,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "yelp",
+  "query": 6,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "yelp",
+  "query": 6,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "yelp",
+  "query": 7,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "yelp",
+  "query": 7,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "yelp",
+  "query": 7,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "krama",
+  "query": 1,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "krama",
+  "query": 1,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "krama",
+  "query": 1,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "krama",
+  "query": 10,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "krama",
+  "query": 10,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "krama",
+  "query": 10,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "krama",
+  "query": 2,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "krama",
+  "query": 2,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "krama",
+  "query": 2,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "krama",
+  "query": 3,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "krama",
+  "query": 3,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "krama",
+  "query": 3,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "krama",
+  "query": 4,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "krama",
+  "query": 4,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "krama",
+  "query": 4,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "krama",
+  "query": 5,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "krama",
+  "query": 5,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "krama",
+  "query": 5,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "krama",
+  "query": 6,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "krama",
+  "query": 6,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "krama",
+  "query": 6,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "krama",
+  "query": 7,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "krama",
+  "query": 7,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "krama",
+  "query": 7,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "krama",
+  "query": 8,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "krama",
+  "query": 8,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "krama",
+  "query": 8,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "krama",
+  "query": 9,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "krama",
+  "query": 9,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "krama",
+  "query": 9,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "krama",
+  "query": 1,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "krama",
+  "query": 1,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "krama",
+  "query": 1,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "krama",
+  "query": 10,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "krama",
+  "query": 10,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "krama",
+  "query": 10,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "krama",
+  "query": 2,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "krama",
+  "query": 2,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "krama",
+  "query": 2,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "krama",
+  "query": 3,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "krama",
+  "query": 3,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "krama",
+  "query": 3,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "krama",
+  "query": 4,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "krama",
+  "query": 4,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "krama",
+  "query": 4,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "krama",
+  "query": 5,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "krama",
+  "query": 5,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "krama",
+  "query": 5,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "krama",
+  "query": 6,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "krama",
+  "query": 6,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "krama",
+  "query": 6,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "krama",
+  "query": 7,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "krama",
+  "query": 7,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "krama",
+  "query": 7,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "krama",
+  "query": 8,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "krama",
+  "query": 8,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "krama",
+  "query": 8,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "krama",
+  "query": 9,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "krama",
+  "query": 9,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "krama",
+  "query": 9,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "usaspending",
+  "query": 1,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "usaspending",
+  "query": 1,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "usaspending",
+  "query": 1,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "usaspending",
+  "query": 10,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "usaspending",
+  "query": 10,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "usaspending",
+  "query": 10,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "usaspending",
+  "query": 2,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "usaspending",
+  "query": 2,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "usaspending",
+  "query": 2,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "usaspending",
+  "query": 3,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "usaspending",
+  "query": 3,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "usaspending",
+  "query": 3,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "usaspending",
+  "query": 4,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "usaspending",
+  "query": 4,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "usaspending",
+  "query": 4,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "usaspending",
+  "query": 5,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "usaspending",
+  "query": 5,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "usaspending",
+  "query": 5,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "usaspending",
+  "query": 6,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "usaspending",
+  "query": 6,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "usaspending",
+  "query": 6,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "usaspending",
+  "query": 7,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "usaspending",
+  "query": 7,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "usaspending",
+  "query": 7,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "usaspending",
+  "query": 8,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "usaspending",
+  "query": 8,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "usaspending",
+  "query": 8,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "usaspending",
+  "query": 9,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "usaspending",
+  "query": 9,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "usaspending",
+  "query": 9,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "usaspending",
+  "query": 1,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "usaspending",
+  "query": 1,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "usaspending",
+  "query": 1,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "usaspending",
+  "query": 10,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "usaspending",
+  "query": 10,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "usaspending",
+  "query": 10,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "usaspending",
+  "query": 2,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "usaspending",
+  "query": 2,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "usaspending",
+  "query": 2,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "usaspending",
+  "query": 3,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "usaspending",
+  "query": 3,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "usaspending",
+  "query": 3,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "usaspending",
+  "query": 4,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "usaspending",
+  "query": 4,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "usaspending",
+  "query": 4,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "usaspending",
+  "query": 5,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "usaspending",
+  "query": 5,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "usaspending",
+  "query": 5,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "usaspending",
+  "query": 6,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "usaspending",
+  "query": 6,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "usaspending",
+  "query": 6,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "usaspending",
+  "query": 7,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "usaspending",
+  "query": 7,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "usaspending",
+  "query": 7,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "usaspending",
+  "query": 8,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "usaspending",
+  "query": 8,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "usaspending",
+  "query": 8,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "usaspending",
+  "query": 9,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "usaspending",
+  "query": 9,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "usaspending",
+  "query": 9,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "GITHUB_REPOS",
+  "query": 1,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.5
+ },
+ {
+  "model": "haiku",
+  "dataset": "GITHUB_REPOS",
+  "query": 1,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "GITHUB_REPOS",
+  "query": 1,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "GITHUB_REPOS",
+  "query": 1,
+  "trial": "trial5",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "GITHUB_REPOS",
+  "query": 2,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "GITHUB_REPOS",
+  "query": 2,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "GITHUB_REPOS",
+  "query": 2,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "GITHUB_REPOS",
+  "query": 2,
+  "trial": "trial4",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "GITHUB_REPOS",
+  "query": 3,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "GITHUB_REPOS",
+  "query": 3,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "GITHUB_REPOS",
+  "query": 3,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "GITHUB_REPOS",
+  "query": 4,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "GITHUB_REPOS",
+  "query": 4,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "GITHUB_REPOS",
+  "query": 4,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "sonnet",
+  "dataset": "GITHUB_REPOS",
+  "query": 1,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "sonnet",
+  "dataset": "GITHUB_REPOS",
+  "query": 1,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "sonnet",
+  "dataset": "GITHUB_REPOS",
+  "query": 1,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "sonnet",
+  "dataset": "GITHUB_REPOS",
+  "query": 2,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "GITHUB_REPOS",
+  "query": 2,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "sonnet",
+  "dataset": "GITHUB_REPOS",
+  "query": 2,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "sonnet",
+  "dataset": "GITHUB_REPOS",
+  "query": 3,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "GITHUB_REPOS",
+  "query": 3,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "sonnet",
+  "dataset": "GITHUB_REPOS",
+  "query": 3,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "sonnet",
+  "dataset": "GITHUB_REPOS",
+  "query": 4,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "sonnet",
+  "dataset": "GITHUB_REPOS",
+  "query": 4,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "sonnet",
+  "dataset": "GITHUB_REPOS",
+  "query": 4,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "cve",
+  "query": 1,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.5
+ },
+ {
+  "model": "haiku",
+  "dataset": "cve",
+  "query": 1,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "cve",
+  "query": 1,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "cve",
+  "query": 10,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "cve",
+  "query": 10,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "cve",
+  "query": 10,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "cve",
+  "query": 2,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "cve",
+  "query": 2,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "cve",
+  "query": 2,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "cve",
+  "query": 3,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "cve",
+  "query": 3,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "cve",
+  "query": 3,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "cve",
+  "query": 4,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "cve",
+  "query": 4,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "cve",
+  "query": 4,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "cve",
+  "query": 5,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "cve",
+  "query": 5,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "cve",
+  "query": 5,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "cve",
+  "query": 6,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "cve",
+  "query": 6,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "cve",
+  "query": 6,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "cve",
+  "query": 7,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "cve",
+  "query": 7,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "cve",
+  "query": 7,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "cve",
+  "query": 8,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "cve",
+  "query": 8,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "cve",
+  "query": 8,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "cve",
+  "query": 9,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "cve",
+  "query": 9,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "cve",
+  "query": 9,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "cve",
+  "query": 1,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "cve",
+  "query": 1,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "cve",
+  "query": 1,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "cve",
+  "query": 10,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "cve",
+  "query": 10,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "cve",
+  "query": 10,
+  "trial": "trial3",
+  "passed": null,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "cve",
+  "query": 2,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "cve",
+  "query": 2,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "cve",
+  "query": 2,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "cve",
+  "query": 3,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "cve",
+  "query": 3,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "cve",
+  "query": 3,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "cve",
+  "query": 4,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "cve",
+  "query": 4,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "cve",
+  "query": 4,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "cve",
+  "query": 5,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "cve",
+  "query": 5,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "sonnet",
+  "dataset": "cve",
+  "query": 5,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "cve",
+  "query": 6,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "cve",
+  "query": 6,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "cve",
+  "query": 6,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "cve",
+  "query": 7,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "cve",
+  "query": 7,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "sonnet",
+  "dataset": "cve",
+  "query": 7,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "cve",
+  "query": 8,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "cve",
+  "query": 8,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "cve",
+  "query": 8,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "cve",
+  "query": 9,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "cve",
+  "query": 9,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "cve",
+  "query": 9,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 1,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 1,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 1,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 10,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 10,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 10,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 11,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 11,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 11,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 12,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 12,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 12,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 13,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 13,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 13,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 2,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 2,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 2,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 3,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 3,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 3,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 4,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 4,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 4,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 5,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 5,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 5,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 6,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 6,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 6,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 7,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 7,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 7,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 8,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 8,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 8,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 9,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 9,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "crmarenapro",
+  "query": 9,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 1,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 1,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 1,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 10,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 10,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 10,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 11,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 11,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 11,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 12,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 12,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 12,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 13,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 13,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 13,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 2,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 2,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 2,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 3,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 3,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 3,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 4,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 4,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 4,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 5,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 5,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 5,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 6,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 6,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 6,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 7,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 7,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 7,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 8,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 8,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 8,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.2
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 9,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 9,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "sonnet",
+  "dataset": "crmarenapro",
+  "query": 9,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "PANCANCER_ATLAS",
+  "query": 1,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [
+   {
+    "probe": "group_column",
+    "column": "clinical_info.histological_type",
+    "other": "clinical_info.icd_o_3_histology",
+    "labels": [
+     "Oligodendroglioma",
+     "Oligoastrocytoma",
+     "Astrocytoma"
+    ],
+    "split": {
+     "Oligodendroglioma": [
+      "9450/3",
+      "9451/3",
+      "9382/3"
+     ],
+     "Oligoastrocytoma": [
+      "9382/3",
+      "9400/3",
+      "9450/3"
+     ],
+     "Astrocytoma": [
+      "9401/3",
+      "9400/3",
+      "9382/3"
+     ]
+    }
+   }
+  ],
+  "seconds": 2.0
+ },
+ {
+  "model": "haiku",
+  "dataset": "PANCANCER_ATLAS",
+  "query": 1,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [
+   {
+    "probe": "group_column",
+    "column": "clinical_info.histological_type",
+    "other": "clinical_info.icd_o_3_histology",
+    "labels": [
+     "Oligodendroglioma",
+     "Oligoastrocytoma",
+     "Astrocytoma"
+    ],
+    "split": {
+     "Oligodendroglioma": [
+      "9450/3",
+      "9451/3",
+      "9382/3"
+     ],
+     "Oligoastrocytoma": [
+      "9382/3",
+      "9400/3",
+      "9450/3"
+     ],
+     "Astrocytoma": [
+      "9401/3",
+      "9400/3",
+      "9382/3"
+     ]
+    }
+   }
+  ],
+  "seconds": 0.9
+ },
+ {
+  "model": "haiku",
+  "dataset": "PANCANCER_ATLAS",
+  "query": 1,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [
+   {
+    "probe": "group_column",
+    "column": "clinical_info.histological_type",
+    "other": "clinical_info.icd_o_3_histology",
+    "labels": [
+     "Oligodendroglioma",
+     "Oligoastrocytoma",
+     "Astrocytoma"
+    ],
+    "split": {
+     "Oligodendroglioma": [
+      "9450/3",
+      "9451/3",
+      "9382/3"
+     ],
+     "Oligoastrocytoma": [
+      "9382/3",
+      "9400/3",
+      "9450/3"
+     ],
+     "Astrocytoma": [
+      "9401/3",
+      "9400/3",
+      "9382/3"
+     ]
+    }
+   }
+  ],
+  "seconds": 0.7
+ },
+ {
+  "model": "haiku",
+  "dataset": "PANCANCER_ATLAS",
+  "query": 1,
+  "trial": "trial4",
+  "passed": false,
+  "fired": [
+   {
+    "probe": "group_column",
+    "column": "clinical_info.histological_type",
+    "other": "clinical_info.icd_o_3_histology",
+    "labels": [
+     "Oligodendroglioma",
+     "Oligoastrocytoma",
+     "Astrocytoma"
+    ],
+    "split": {
+     "Oligodendroglioma": [
+      "9450/3",
+      "9451/3",
+      "9382/3"
+     ],
+     "Oligoastrocytoma": [
+      "9382/3",
+      "9400/3",
+      "9450/3"
+     ],
+     "Astrocytoma": [
+      "9401/3",
+      "9400/3",
+      "9382/3"
+     ]
+    }
+   }
+  ],
+  "seconds": 0.7
+ },
+ {
+  "model": "haiku",
+  "dataset": "PANCANCER_ATLAS",
+  "query": 1,
+  "trial": "trial5",
+  "passed": false,
+  "fired": [
+   {
+    "probe": "group_column",
+    "column": "clinical_info.histological_type",
+    "other": "clinical_info.icd_o_3_histology",
+    "labels": [
+     "Oligodendroglioma",
+     "Oligoastrocytoma",
+     "Astrocytoma"
+    ],
+    "split": {
+     "Oligodendroglioma": [
+      "9450/3",
+      "9451/3",
+      "9382/3"
+     ],
+     "Oligoastrocytoma": [
+      "9382/3",
+      "9400/3",
+      "9450/3"
+     ],
+     "Astrocytoma": [
+      "9401/3",
+      "9400/3",
+      "9382/3"
+     ]
+    }
+   }
+  ],
+  "seconds": 0.6
+ },
+ {
+  "model": "haiku",
+  "dataset": "PANCANCER_ATLAS",
+  "query": 2,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.6
+ },
+ {
+  "model": "haiku",
+  "dataset": "PANCANCER_ATLAS",
+  "query": 2,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.6
+ },
+ {
+  "model": "haiku",
+  "dataset": "PANCANCER_ATLAS",
+  "query": 2,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.6
+ },
+ {
+  "model": "haiku",
+  "dataset": "PANCANCER_ATLAS",
+  "query": 2,
+  "trial": "trial4",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.6
+ },
+ {
+  "model": "haiku",
+  "dataset": "PANCANCER_ATLAS",
+  "query": 2,
+  "trial": "trial5",
+  "passed": true,
+  "fired": [],
+  "seconds": 1.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "PANCANCER_ATLAS",
+  "query": 3,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.8
+ },
+ {
+  "model": "haiku",
+  "dataset": "PANCANCER_ATLAS",
+  "query": 3,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.6
+ },
+ {
+  "model": "haiku",
+  "dataset": "PANCANCER_ATLAS",
+  "query": 3,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.6
+ },
+ {
+  "model": "haiku",
+  "dataset": "PANCANCER_ATLAS",
+  "query": 3,
+  "trial": "trial4",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.6
+ },
+ {
+  "model": "sonnet",
+  "dataset": "PANCANCER_ATLAS",
+  "query": 1,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [
+   {
+    "probe": "group_column",
+    "column": "clinical_info.histological_type",
+    "other": "clinical_info.icd_o_3_histology",
+    "labels": [
+     "Oligodendroglioma",
+     "Oligoastrocytoma",
+     "Astrocytoma"
+    ],
+    "split": {
+     "Oligodendroglioma": [
+      "9450/3",
+      "9451/3",
+      "9382/3"
+     ],
+     "Oligoastrocytoma": [
+      "9382/3",
+      "9400/3",
+      "9450/3"
+     ],
+     "Astrocytoma": [
+      "9401/3",
+      "9400/3",
+      "9382/3"
+     ]
+    }
+   }
+  ],
+  "seconds": 0.6
+ },
+ {
+  "model": "sonnet",
+  "dataset": "PANCANCER_ATLAS",
+  "query": 1,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [
+   {
+    "probe": "group_column",
+    "column": "clinical_info.histological_type",
+    "other": "clinical_info.icd_o_3_histology",
+    "labels": [
+     "Oligodendroglioma",
+     "Oligoastrocytoma",
+     "Astrocytoma"
+    ],
+    "split": {
+     "Oligodendroglioma": [
+      "9450/3",
+      "9451/3",
+      "9382/3"
+     ],
+     "Oligoastrocytoma": [
+      "9382/3",
+      "9400/3",
+      "9450/3"
+     ],
+     "Astrocytoma": [
+      "9401/3",
+      "9400/3",
+      "9382/3"
+     ]
+    }
+   }
+  ],
+  "seconds": 0.6
+ },
+ {
+  "model": "sonnet",
+  "dataset": "PANCANCER_ATLAS",
+  "query": 1,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [
+   {
+    "probe": "group_column",
+    "column": "clinical_info.histological_type",
+    "other": "clinical_info.icd_o_3_histology",
+    "labels": [
+     "Oligodendroglioma",
+     "Oligoastrocytoma",
+     "Astrocytoma"
+    ],
+    "split": {
+     "Oligodendroglioma": [
+      "9450/3",
+      "9451/3",
+      "9382/3"
+     ],
+     "Oligoastrocytoma": [
+      "9382/3",
+      "9400/3",
+      "9450/3"
+     ],
+     "Astrocytoma": [
+      "9401/3",
+      "9400/3",
+      "9382/3"
+     ]
+    }
+   }
+  ],
+  "seconds": 0.6
+ },
+ {
+  "model": "sonnet",
+  "dataset": "PANCANCER_ATLAS",
+  "query": 2,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.6
+ },
+ {
+  "model": "sonnet",
+  "dataset": "PANCANCER_ATLAS",
+  "query": 2,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.6
+ },
+ {
+  "model": "sonnet",
+  "dataset": "PANCANCER_ATLAS",
+  "query": 2,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.6
+ },
+ {
+  "model": "sonnet",
+  "dataset": "PANCANCER_ATLAS",
+  "query": 3,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.6
+ },
+ {
+  "model": "sonnet",
+  "dataset": "PANCANCER_ATLAS",
+  "query": 3,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.7
+ },
+ {
+  "model": "sonnet",
+  "dataset": "PANCANCER_ATLAS",
+  "query": 3,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.6
+ },
+ {
+  "model": "haiku",
+  "dataset": "imdb",
+  "query": 1,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 1.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "imdb",
+  "query": 1,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.4
+ },
+ {
+  "model": "haiku",
+  "dataset": "imdb",
+  "query": 1,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "imdb",
+  "query": 10,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "imdb",
+  "query": 10,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "imdb",
+  "query": 10,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "imdb",
+  "query": 2,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.4
+ },
+ {
+  "model": "haiku",
+  "dataset": "imdb",
+  "query": 2,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.4
+ },
+ {
+  "model": "haiku",
+  "dataset": "imdb",
+  "query": 2,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "imdb",
+  "query": 3,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "imdb",
+  "query": 3,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.4
+ },
+ {
+  "model": "haiku",
+  "dataset": "imdb",
+  "query": 3,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "imdb",
+  "query": 4,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.6
+ },
+ {
+  "model": "haiku",
+  "dataset": "imdb",
+  "query": 4,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.7
+ },
+ {
+  "model": "haiku",
+  "dataset": "imdb",
+  "query": 4,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "imdb",
+  "query": 5,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "imdb",
+  "query": 5,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "imdb",
+  "query": 5,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "imdb",
+  "query": 6,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "imdb",
+  "query": 6,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.4
+ },
+ {
+  "model": "haiku",
+  "dataset": "imdb",
+  "query": 6,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "imdb",
+  "query": 7,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "imdb",
+  "query": 7,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "imdb",
+  "query": 7,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "imdb",
+  "query": 8,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "imdb",
+  "query": 8,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "imdb",
+  "query": 8,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "imdb",
+  "query": 9,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "imdb",
+  "query": 9,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.4
+ },
+ {
+  "model": "haiku",
+  "dataset": "imdb",
+  "query": 9,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "imdb",
+  "query": 1,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "imdb",
+  "query": 1,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "imdb",
+  "query": 1,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "imdb",
+  "query": 10,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "imdb",
+  "query": 10,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "imdb",
+  "query": 10,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "imdb",
+  "query": 2,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "imdb",
+  "query": 2,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "imdb",
+  "query": 2,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "imdb",
+  "query": 3,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.5
+ },
+ {
+  "model": "sonnet",
+  "dataset": "imdb",
+  "query": 3,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.4
+ },
+ {
+  "model": "sonnet",
+  "dataset": "imdb",
+  "query": 3,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "imdb",
+  "query": 4,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "imdb",
+  "query": 4,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "imdb",
+  "query": 4,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "imdb",
+  "query": 5,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "imdb",
+  "query": 5,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "imdb",
+  "query": 5,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "imdb",
+  "query": 6,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "imdb",
+  "query": 6,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "imdb",
+  "query": 6,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "imdb",
+  "query": 7,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "imdb",
+  "query": 7,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "imdb",
+  "query": 7,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "imdb",
+  "query": 8,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "imdb",
+  "query": 8,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "imdb",
+  "query": 8,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "imdb",
+  "query": 9,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "imdb",
+  "query": 9,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "imdb",
+  "query": 9,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "DEPS_DEV_V1",
+  "query": 1,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 3.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "DEPS_DEV_V1",
+  "query": 1,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 2.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "DEPS_DEV_V1",
+  "query": 1,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 1.9
+ },
+ {
+  "model": "haiku",
+  "dataset": "DEPS_DEV_V1",
+  "query": 1,
+  "trial": "trial4",
+  "passed": false,
+  "fired": [],
+  "seconds": 2.4
+ },
+ {
+  "model": "haiku",
+  "dataset": "DEPS_DEV_V1",
+  "query": 1,
+  "trial": "trial5",
+  "passed": false,
+  "fired": [],
+  "seconds": 3.2
+ },
+ {
+  "model": "haiku",
+  "dataset": "DEPS_DEV_V1",
+  "query": 2,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 2.6
+ },
+ {
+  "model": "haiku",
+  "dataset": "DEPS_DEV_V1",
+  "query": 2,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 2.1
+ },
+ {
+  "model": "haiku",
+  "dataset": "DEPS_DEV_V1",
+  "query": 2,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 1.8
+ },
+ {
+  "model": "haiku",
+  "dataset": "DEPS_DEV_V1",
+  "query": 2,
+  "trial": "trial4",
+  "passed": false,
+  "fired": [],
+  "seconds": 1.6
+ },
+ {
+  "model": "haiku",
+  "dataset": "DEPS_DEV_V1",
+  "query": 2,
+  "trial": "trial5",
+  "passed": false,
+  "fired": [],
+  "seconds": 1.9
+ },
+ {
+  "model": "sonnet",
+  "dataset": "DEPS_DEV_V1",
+  "query": 1,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 1.6
+ },
+ {
+  "model": "sonnet",
+  "dataset": "DEPS_DEV_V1",
+  "query": 1,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 1.6
+ },
+ {
+  "model": "sonnet",
+  "dataset": "DEPS_DEV_V1",
+  "query": 1,
+  "trial": "trial3",
+  "passed": false,
+  "fired": [],
+  "seconds": 1.6
+ },
+ {
+  "model": "sonnet",
+  "dataset": "DEPS_DEV_V1",
+  "query": 2,
+  "trial": "trial1",
+  "passed": false,
+  "fired": [],
+  "seconds": 1.5
+ },
+ {
+  "model": "sonnet",
+  "dataset": "DEPS_DEV_V1",
+  "query": 2,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 1.5
+ },
+ {
+  "model": "sonnet",
+  "dataset": "DEPS_DEV_V1",
+  "query": 2,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 1.5
+ },
+ {
+  "model": "haiku",
+  "dataset": "stockmarket",
+  "query": 1,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "stockmarket",
+  "query": 1,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "stockmarket",
+  "query": 1,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "stockmarket",
+  "query": 2,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "stockmarket",
+  "query": 2,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "stockmarket",
+  "query": 2,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "stockmarket",
+  "query": 3,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "stockmarket",
+  "query": 3,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "stockmarket",
+  "query": 3,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "stockmarket",
+  "query": 4,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "stockmarket",
+  "query": 4,
+  "trial": "trial2",
+  "passed": false,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "stockmarket",
+  "query": 4,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "stockmarket",
+  "query": 5,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "stockmarket",
+  "query": 5,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "haiku",
+  "dataset": "stockmarket",
+  "query": 5,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "stockmarket",
+  "query": 1,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "stockmarket",
+  "query": 1,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "stockmarket",
+  "query": 1,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "stockmarket",
+  "query": 2,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "stockmarket",
+  "query": 2,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "stockmarket",
+  "query": 2,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "stockmarket",
+  "query": 3,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "stockmarket",
+  "query": 3,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "stockmarket",
+  "query": 3,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "stockmarket",
+  "query": 4,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "stockmarket",
+  "query": 4,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "stockmarket",
+  "query": 4,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "stockmarket",
+  "query": 5,
+  "trial": "trial1",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "stockmarket",
+  "query": 5,
+  "trial": "trial2",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ },
+ {
+  "model": "sonnet",
+  "dataset": "stockmarket",
+  "query": 5,
+  "trial": "trial3",
+  "passed": true,
+  "fired": [],
+  "seconds": 0.3
+ }
+]

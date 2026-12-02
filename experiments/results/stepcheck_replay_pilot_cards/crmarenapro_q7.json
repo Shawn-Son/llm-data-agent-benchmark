@@ -1,0 +1,63 @@
+{
+  "population": {
+    "text": "The knowledge articles (knowledge__kav) that the support agent's handling of case 500Wt00000DDyznIAD could be checked against, to determine whether the agent breached a policy and, if so, which article was breached.",
+    "unmatched": "unknown"
+  },
+  "filters": [
+    "Restrict to the single case with Id 500Wt00000DDyznIAD (the Id may carry a leading # and text fields may have trailing whitespace or corruption)",
+    "Determine whether the agent's actions on that case violated a policy stated in a knowledge article",
+    "Return only the Id of the breached knowledge article, or None if no violation is found"
+  ],
+  "date_field": {
+    "field": null,
+    "alternatives": [],
+    "reason": "",
+    "columns": [
+      "Case.createddate",
+      "Case.closeddate",
+      "casehistory__c.createddate",
+      "emailmessage.messagedate",
+      "livechattranscript.endtime",
+      "knowledge__kav.id (no date field present; listed for completeness: none)"
+    ]
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "basis": null
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "none",
+    "of": "the Id of the breached knowledge article",
+    "per": []
+  },
+  "denominator": null,
+  "rank": {
+    "by": null,
+    "direction": null,
+    "limit": null
+  },
+  "output": "A single value: the Id of the knowledge article whose policy the agent breached on case 500Wt00000DDyznIAD, or None if no breach is found.",
+  "forks": [
+    {
+      "field": "population",
+      "options": [
+        "Only knowledge articles whose policy text is linked to the case's issue or product via Case.issueid__c or Case.orderitemid__c",
+        "All knowledge articles in knowledge__kav, checked against the agent's conduct on the case"
+      ],
+      "chosen": "All knowledge articles in knowledge__kav, checked against the agent's conduct on the case",
+      "reason": "The question asks which knowledge article was breached without naming a linking field, so no restriction by issue or product is stated."
+    },
+    {
+      "field": "filters",
+      "options": [
+        "Policy breach judged from the case's own records (Case, casehistory__c, emailmessage, livechattranscript)",
+        "Policy breach judged from the knowledge article text alone"
+      ],
+      "chosen": "Policy breach judged from the case's own records (Case, casehistory__c, emailmessage, livechattranscript)",
+      "reason": "The question asks whether the agent breached a policy, which requires evidence of the agent's actions on the specific case."
+    }
+  ],
+  "question": "Did the agent breach the policy, and if so, which knowledge article was breached? Return only the Id of the knowledge article or None if no violation is found.\n\n- Case Id to be considered is: 500Wt00000DDyznIAD"
+}

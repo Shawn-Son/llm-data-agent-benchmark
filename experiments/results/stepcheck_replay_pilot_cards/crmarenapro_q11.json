@@ -1,0 +1,74 @@
+{
+  "population": {
+    "text": "The AI processing unit product(s) purchased by the contact 003Wt00000Jqy8SIAR in the month before the reference date, identified through that contact's past transactions.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "Contact is 003Wt00000Jqy8SIAR (the contact interacting)",
+    "Product is an AI processing unit (matched by product name or description)",
+    "Transaction is a past purchase made by this contact in the period",
+    "Period is last month relative to today's date 2021-07-15"
+  ],
+  "date_field": {
+    "field": "Order.EffectiveDate",
+    "alternatives": [
+      "Opportunity.CreatedDate",
+      "Opportunity.CloseDate",
+      "Contract.StartDate",
+      "Contract.CustomerSignedDate",
+      "Quote.CreatedDate"
+    ],
+    "reason": "\"I purchased last month\" refers to the purchase transaction date; the Order table records customer orders with an EffectiveDate, which is the best fit for a purchase, while the other dates relate to sales pipeline stages rather than the purchase itself.",
+    "columns": [
+      "Order.EffectiveDate",
+      "Opportunity.CreatedDate",
+      "Opportunity.CloseDate",
+      "Contract.StartDate",
+      "Contract.CustomerSignedDate",
+      "Quote.CreatedDate",
+      "Contract.CompanySignedDate",
+      "Quote.ExpirationDate",
+      "Lead.CreatedDate",
+      "Lead.ConvertedDate"
+    ]
+  },
+  "window": {
+    "start": "2021-06-01",
+    "end": "2021-06-30",
+    "basis": "relative"
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "none",
+    "of": "Product2.Id of the AI processing unit product purchased",
+    "per": []
+  },
+  "denominator": null,
+  "rank": {
+    "by": null,
+    "direction": null,
+    "limit": null
+  },
+  "output": "Only the Id of the AI processing unit product from the contact's relevant past transaction in last month (Product2.Id, with any leading # stripped and whitespace trimmed).",
+  "forks": [
+    {
+      "field": "date_field",
+      "options": [
+        "Order.EffectiveDate (order/purchase date)",
+        "Opportunity.CloseDate (deal closing date)"
+      ],
+      "chosen": "Order.EffectiveDate",
+      "reason": "The question says \"purchased\", which matches a customer order transaction rather than a sales deal's close date."
+    },
+    {
+      "field": "window",
+      "options": [
+        "June 2021 (calendar month before 2021-07-15)",
+        "30 days back from 2021-07-15"
+      ],
+      "chosen": "June 2021 (2021-06-01 to 2021-06-30)",
+      "reason": "\"Last month\" relative to today's date 2021-07-15 denotes the previous calendar month."
+    }
+  ],
+  "question": "Can you show me the AI processing unit I purchased last month? Return only the Id of the product from the contact's relevant past transaction.\n\n- Contact Id interacting: 003Wt00000Jqy8SIAR\n- Today's date: 2021-07-15"
+}

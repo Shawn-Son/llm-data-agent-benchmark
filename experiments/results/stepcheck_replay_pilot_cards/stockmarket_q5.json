@@ -1,0 +1,60 @@
+{
+  "population": {
+    "text": "Stocks in stockinfo whose Market Category is S (NASDAQ Capital Market), each evaluated over its daily price rows in stocktrade_database for calendar year 2019.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "Market Category equals S (NASDAQ Capital Market)",
+    "Trading day falls in 2019",
+    "Intraday price range exceeds 20% of the low price on that day, i.e. (High - Low) > 0.20 * Low"
+  ],
+  "date_field": {
+    "field": "stocktrade_database.Date",
+    "alternatives": [],
+    "reason": "The question restricts the count to days in 2019, which refers to the trading date of each daily price row.",
+    "columns": [
+      "stocktrade_database.Date"
+    ]
+  },
+  "window": {
+    "start": "2019-01-01",
+    "end": "2019-12-31",
+    "basis": "stated"
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "count",
+    "of": "trading days in 2019 where (High - Low) / Low > 0.20",
+    "per": [
+      "stock symbol"
+    ]
+  },
+  "denominator": null,
+  "rank": {
+    "by": "count of qualifying trading days in 2019 per stock",
+    "direction": "desc",
+    "limit": 5
+  },
+  "output": "The company names (from stockinfo.Company Description, or the company name portion of it) of the 5 NASDAQ Capital Market stocks with the highest count of qualifying 2019 days, along with their counts.",
+  "forks": [
+    {
+      "field": "filters",
+      "options": [
+        "Range measured as (High - Low) / Low > 0.20",
+        "Range measured as (High - Low) > 0.20 * Close or some other base"
+      ],
+      "chosen": "Range measured as (High - Low) / Low > 0.20",
+      "reason": "The question states the range exceeds 20% of the low price, so Low is the base."
+    },
+    {
+      "field": "output",
+      "options": [
+        "Full Company Description text",
+        "Company name only, parsed from Company Description"
+      ],
+      "chosen": "Company name only, parsed from Company Description",
+      "reason": "The question asks for company names, not descriptions."
+    }
+  ],
+  "question": "Which 5 companies listed on the NASDAQ Capital Market had the highest number of days in 2019 where the intraday price range exceeded 20% of the low price, list the company names please?"
+}

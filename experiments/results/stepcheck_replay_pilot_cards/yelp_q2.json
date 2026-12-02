@@ -1,0 +1,62 @@
+{
+  "population": {
+    "text": "Reviews in user_database.review joined to businesses in businessinfo_database.business via business_ref/business_id, restricted to businesses located in U.S. states as stated in the business description.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "Business location must be a U.S. state, taken from the business description field",
+    "Only reviews whose business_ref matches a business record count toward the state totals"
+  ],
+  "date_field": {
+    "field": null,
+    "alternatives": [],
+    "reason": "",
+    "columns": [
+      "review.date",
+      "tip.date",
+      "user.yelping_since",
+      "checkin.date"
+    ]
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "basis": null
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "count",
+    "of": "reviews per U.S. state (to find the state with the most reviews); then mean of review.rating for businesses in that state",
+    "per": [
+      "state (from business.description)"
+    ]
+  },
+  "denominator": "All reviews of businesses located in the top state, for the average rating",
+  "rank": {
+    "by": "number of reviews per state",
+    "direction": "desc",
+    "limit": 1
+  },
+  "output": "The U.S. state with the highest review count, its review count, and the average review rating of businesses in that state.",
+  "forks": [
+    {
+      "field": "aggregate.of",
+      "options": [
+        "Average of review.rating over all reviews in the state",
+        "Average of per-business average ratings across businesses in the state"
+      ],
+      "chosen": "Average of review.rating over all reviews in the state",
+      "reason": "The question asks for the average rating of businesses, but the rating field exists only at review level; averaging reviews is the direct reading."
+    },
+    {
+      "field": "population",
+      "options": [
+        "Reviews only (review table, count per state)",
+        "Reviews plus tips counted as reviews"
+      ],
+      "chosen": "Reviews only (review table, count per state)",
+      "reason": "The question asks for the number of reviews, and tips are a separate table not called reviews."
+    }
+  ],
+  "question": "Which U.S. state has the highest number of reviews, and what is the average rating of businesses in that state?"
+}

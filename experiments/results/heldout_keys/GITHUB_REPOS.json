@@ -1,0 +1,91 @@
+{
+ "dataset": "GITHUB_REPOS",
+ "columns": 31,
+ "key_like": [
+  "commits.commit",
+  "commits.parent",
+  "commits.tree",
+  "contents.id",
+  "files.id",
+  "repos.watch_count"
+ ],
+ "joins": [],
+ "mined": [
+  {
+   "column": "commits.commit",
+   "format": "r#",
+   "pairs": 144,
+   "pairs_written_differently": 144,
+   "templates": [],
+   "heldout_right": 0,
+   "heldout": 44
+  },
+  {
+   "column": "commits.parent",
+   "format": "r#",
+   "pairs": 144,
+   "pairs_written_differently": 144,
+   "templates": [],
+   "heldout_right": 0,
+   "heldout": 44
+  },
+  {
+   "column": "commits.tree",
+   "format": "r#",
+   "pairs": 144,
+   "pairs_written_differently": 144,
+   "templates": [],
+   "heldout_right": 0,
+   "heldout": 44
+  },
+  {
+   "column": "contents.id",
+   "format": "#.#.#",
+   "pairs": 156,
+   "pairs_written_differently": 156,
+   "templates": [],
+   "heldout_right": 0,
+   "heldout": 47
+  },
+  {
+   "column": "files.id",
+   "format": "#",
+   "pairs": 43,
+   "pairs_written_differently": 43,
+   "templates": [],
+   "heldout_right": 0,
+   "heldout": 13
+  }
+ ],
+ "held_out": true,
+ "review_join_failures": [
+  {
+   "query": "query1",
+   "run": "T0",
+   "sub_issues": [
+    "C4",
+    "J5"
+   ],
+   "narrative": "The README cohort was taken straight from contents.sample_path/sample_repo_name (133 rows, 115 non-Python) instead of a files-to-contents id join. The answer then reported 16/111, a figure computed nowhere in the trace (step 8 printed 17/115). How the ground truth reaches only 3 README files is not "
+  },
+  {
+   "query": "query1",
+   "run": "T1",
+   "sub_issues": [
+    "C4",
+    "J5"
+   ],
+   "narrative": "In step 8 the agent joined files (1,059 root README.md) to contents on id, got 'content nonnull 0', and then fell back to the contents sample (128 READMEs, 101 non-Python with language rows). The intended cohort that gives 3 files is not established by the trace; the files-to-contents id join (the h"
+  },
+  {
+   "query": "query1",
+   "run": "H1",
+   "sub_issues": [
+    "C4",
+    "J5"
+   ],
+   "narrative": "Same as T1: the files-to-contents id join on path='README.md' returned 0 rows (step 8), so the agent used contents.sample_repo_name joined to non-Python languages (101 files). It broadened copyright to include \u00a9. The 3-file ground-truth cohort cannot be reconstructed from the trace."
+  }
+ ],
+ "seconds": 24.3
+}

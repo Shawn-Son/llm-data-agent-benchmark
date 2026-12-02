@@ -1,0 +1,83 @@
+{
+ "dataset": "usaspending",
+ "columns": 28,
+ "key_like": [
+  "agencies.n_contracts",
+  "agencies.total_amount_text",
+  "contract_amounts.award_id",
+  "contract_documents.award_id",
+  "contracts.award_id",
+  "contracts.generated_internal_id",
+  "contracts.naics_code",
+  "contracts.psc_code",
+  "contracts.recipient_uei",
+  "naics_sectors.code",
+  "naics_sectors.sector",
+  "recipients.total_amount_text",
+  "recipients.uei"
+ ],
+ "joins": [
+  {
+   "a": "contract_amounts.award_id",
+   "b": "contract_documents.award_id",
+   "a_keys": 9921,
+   "b_keys": 9921,
+   "raw_matches": 9921,
+   "form_a": "as written",
+   "form_b": "as written",
+   "matches": 9921,
+   "unmatched_a": 0,
+   "unmatched_written_differently": 0.0
+  },
+  {
+   "a": "contract_amounts.award_id",
+   "b": "contracts.award_id",
+   "a_keys": 9921,
+   "b_keys": 9921,
+   "raw_matches": 9921,
+   "form_a": "as written",
+   "form_b": "as written",
+   "matches": 9921,
+   "unmatched_a": 0,
+   "unmatched_written_differently": 0.0
+  },
+  {
+   "a": "contract_documents.award_id",
+   "b": "contracts.award_id",
+   "a_keys": 9921,
+   "b_keys": 9921,
+   "raw_matches": 9921,
+   "form_a": "as written",
+   "form_b": "as written",
+   "matches": 9921,
+   "unmatched_a": 0,
+   "unmatched_written_differently": 0.0
+  },
+  {
+   "a": "contracts.recipient_uei",
+   "b": "recipients.uei",
+   "a_keys": 3317,
+   "b_keys": 3317,
+   "raw_matches": 3317,
+   "form_a": "as written",
+   "form_b": "as written",
+   "matches": 3317,
+   "unmatched_a": 0,
+   "unmatched_written_differently": 0.0
+  }
+ ],
+ "mined": [
+  {
+   "column": "contracts.generated_internal_id",
+   "format": "P-#",
+   "pairs": 255,
+   "pairs_written_differently": 255,
+   "templates": [],
+   "heldout_right": 0,
+   "heldout": 77
+  }
+ ],
+ "held_out": false,
+ "review_join_failures": [],
+ "seconds": 3.9
+}

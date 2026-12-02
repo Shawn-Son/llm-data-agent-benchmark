@@ -1,0 +1,74 @@
+{
+  "population": {
+    "text": "Businesses that have at least 5 user reviews dated between January 1, 2016 and June 30, 2016, each evaluated by the average rating of those reviews in that window.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "Review date falls between 2016-01-01 and 2016-06-30 inclusive",
+    "Only businesses with at least 5 reviews (counted within the period)",
+    "Business must have matching review records (joined via business_ref to business_id)"
+  ],
+  "date_field": {
+    "field": "review.date",
+    "alternatives": [
+      "tip.date"
+    ],
+    "reason": "The question concerns the rating, which comes from reviews; ratings are attached to the review table's date, so the period applies to review.date rather than tip.date.",
+    "columns": [
+      "review.date",
+      "tip.date",
+      "user.yelping_since",
+      "checkin.date"
+    ]
+  },
+  "window": {
+    "start": "2016-01-01",
+    "end": "2016-06-30",
+    "basis": "stated"
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "mean",
+    "of": "review.rating",
+    "per": [
+      "business_ref (mapped to business.business_id / name)"
+    ]
+  },
+  "denominator": "Number of reviews for each business within the window (must be at least 5)",
+  "rank": {
+    "by": "average review.rating per business",
+    "direction": "desc",
+    "limit": 1
+  },
+  "output": "Name of the top business (business.name), its average rating, and its category; the category must be taken from the business description or attributes, as no explicit category field exists in the business collection.",
+  "forks": [
+    {
+      "field": "date_field",
+      "options": [
+        "review.date",
+        "tip.date"
+      ],
+      "chosen": "review.date",
+      "reason": "Rating is a review property, so the window applies to review dates."
+    },
+    {
+      "field": "filters",
+      "options": [
+        "At least 5 reviews counted within the window",
+        "At least 5 reviews counted across all time"
+      ],
+      "chosen": "At least 5 reviews counted within the window",
+      "reason": "The question says 'between January 1, 2016 and June 30, 2016' before 'consider only businesses with at least 5 reviews', so the count is read against the same period."
+    },
+    {
+      "field": "output",
+      "options": [
+        "Category taken from business.description",
+        "Category taken from business.attributes"
+      ],
+      "chosen": "Category taken from business.description",
+      "reason": "The hints point to description for location and attributes for services; category is not a stated field, so the description is the closest textual source, and this reading should be verified."
+    }
+  ],
+  "question": "Which business received the highest average rating between January 1, 2016 and June 30, 2016, and what category does it belong to? Consider only businesses with at least 5 reviews."
+}

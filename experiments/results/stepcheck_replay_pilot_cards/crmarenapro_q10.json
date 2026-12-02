@@ -1,0 +1,77 @@
+{
+  "population": {
+    "text": "Agents (case owners) who processed more than one case in the past four months, with the average handle time of their cases, where handle time is the time from case opening to case closing and cases transferred to another agent are excluded from handle time computation.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "Cases handled within the past four months relative to today's date 2023-09-02",
+    "Agent processed more than one case (case count threshold applies counting both initially assigned and transferred-to cases)",
+    "Exclude cases that were transferred to another agent (cases with more than one Owner Assignment) from handle time computation",
+    "Handle time is computed only for cases that have been closed"
+  ],
+  "date_field": {
+    "field": "Case.createddate",
+    "alternatives": [
+      "Case.closeddate"
+    ],
+    "reason": "The question says 'in the past four months' without naming a close or open event; the case creation date is the natural anchor for the period, while closeddate is needed for handle time itself.",
+    "columns": [
+      "Case.createddate",
+      "Case.closeddate",
+      "casehistory__c.createddate",
+      "emailmessage.messagedate",
+      "livechattranscript.endtime",
+      "knowledge__kav.id"
+    ]
+  },
+  "window": {
+    "start": "2023-05-02",
+    "end": "2023-09-02",
+    "basis": "relative"
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "mean",
+    "of": "handle time per case (closeddate minus createddate) for non-transferred cases",
+    "per": [
+      "agent (case owner Id)"
+    ]
+  },
+  "denominator": "number of non-transferred closed cases per agent",
+  "rank": {
+    "by": "average handle time per agent",
+    "direction": "asc",
+    "limit": 1
+  },
+  "output": "Id of the agent (ownerid) with the lowest average handle time",
+  "forks": [
+    {
+      "field": "window",
+      "options": [
+        "2023-05-02 to 2023-09-02 (four calendar months back from today)",
+        "2023-05-01 to 2023-08-31 (four full calendar months preceding the current month)"
+      ],
+      "chosen": "2023-05-02 to 2023-09-02 (four calendar months back from today)",
+      "reason": "The question says 'past four months' relative to today's date 2023-09-02, so the period is counted back from that reference date."
+    },
+    {
+      "field": "date_field",
+      "options": [
+        "Case.createddate (cases opened in the period)",
+        "Case.closeddate (cases closed in the period)"
+      ],
+      "chosen": "Case.createddate (cases opened in the period)",
+      "reason": "The wording 'in the past four months' is not tied to closing; the case creation date is the default anchor for a case population."
+    },
+    {
+      "field": "population",
+      "options": [
+        "Agents counting only cases they originally owned",
+        "Agents counting both initially assigned and transferred-to cases for the more-than-one-case threshold"
+      ],
+      "chosen": "Agents counting both initially assigned and transferred-to cases for the more-than-one-case threshold",
+      "reason": "The handle time policy states the case-count filter applies to both the first agent and the transferred-to agent."
+    }
+  ],
+  "question": "In the past four months, which agent had the lowest average handle time for those processing more than one case? Return only the Id of the agent.\n\n## Handle Time Policy\n- Definition: The duration taken to close a case. Specifically, it is the time from when a case is opened to when it is closed.\n- In the queries that specify 'agents managed/queries x cases' -- this filter applies to both the first agent that the case was first assigned to and the agent that the case was transferred to. This means that if an agent has 2 cases that was initially assigned to itself by admin and 1 case transferred from another agent, a filter like 'handled/managed at least 3 cases' would not filter this agent out.\n- When computing handle time, we do not compute handle time for cases that have been transferred to other agents.\n- For cases that have NOT been transferred to an other agent, there will be only ONE 'Owner Assignment', and for those that have been transferred, there will be MORE THAN ONE 'Owner Assignment'.\n\n## Today's date: 2023-09-02"
+}

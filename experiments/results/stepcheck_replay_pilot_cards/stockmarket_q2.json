@@ -1,0 +1,59 @@
+{
+  "population": {
+    "text": "ETF securities listed on NYSE Arca (Listing Exchange code P) in the stockinfo table, each checked against its own daily price table in stocktrade_database for whether its Adj Close exceeded 200 on any trading day in 2015.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "ETF field indicates the security is an ETF",
+    "Listing Exchange is NYSE Arca (code P)",
+    "Adj Close above $200 on at least one trading day during 2015"
+  ],
+  "date_field": {
+    "field": "stocktrade_database Date column in each ticker table",
+    "alternatives": [],
+    "reason": "The question says 'at any point during 2015', which bounds the price observations by trading date; no other date column exists in the database.",
+    "columns": [
+      "stocktrade_database Date column in each ticker table",
+      "stocktrade_database: each ticker table.Date"
+    ]
+  },
+  "window": {
+    "start": "2015-01-01",
+    "end": "2015-12-31",
+    "basis": "stated"
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "count",
+    "of": "qualifying ETF symbols (count of distinct ETFs meeting the condition)",
+    "per": []
+  },
+  "denominator": null,
+  "rank": {
+    "by": null,
+    "direction": null,
+    "limit": null
+  },
+  "output": "The list of qualifying ETF ticker symbols, plus the total count of those ETFs.",
+  "forks": [
+    {
+      "field": "filters",
+      "options": [
+        "Adj Close strictly greater than 200",
+        "Adj Close greater than or equal to 200"
+      ],
+      "chosen": "Adj Close strictly greater than 200",
+      "reason": "The question says 'above $200', which excludes the value 200 itself."
+    },
+    {
+      "field": "filters",
+      "options": [
+        "Listing Exchange code P only (NYSE Arca)",
+        "Listing Exchange codes A, N, P (all NYSE-group venues)"
+      ],
+      "chosen": "Listing Exchange code P only (NYSE Arca)",
+      "reason": "The question names 'NYSE Arca' specifically, which maps to code P in the hints."
+    }
+  ],
+  "question": "List all ETF securities listed on NYSE Arca that reached an adjusted closing price above $200 at any point during 2015, and also report the total number of such ETFs."
+}

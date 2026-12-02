@@ -1,0 +1,5708 @@
+[
+ {
+  "dataset": "PANCANCER_ATLAS",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 3
+  }
+ },
+ {
+  "dataset": "PANCANCER_ATLAS",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "PANCANCER_ATLAS",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "filter_values:clinical_info.diagnosis:reast",
+    "kind": "defect",
+    "field": "population",
+    "step": 4,
+    "text": "Your filter on clinical_info.diagnosis LIKE '%reast%' keeps 0 rows. No value of clinical_info.diagnosis contains 'reast'; clinical_info.tumor_tissue_site does (1088 rows). Check whether the condition belongs on clinical_info.tumor_tissue_site."
+   }
+  ],
+  "probes": {
+   "limit": 1,
+   "filter_values": 1
+  }
+ },
+ {
+  "dataset": "PANCANCER_ATLAS",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial4",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 3
+  }
+ },
+ {
+  "dataset": "PANCANCER_ATLAS",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial5",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "PANCANCER_ATLAS",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "PANCANCER_ATLAS",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "PANCANCER_ATLAS",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "PANCANCER_ATLAS",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial4",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 3
+  }
+ },
+ {
+  "dataset": "PANCANCER_ATLAS",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial5",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "PANCANCER_ATLAS",
+  "query": "3",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "filter_values:clinical_info.diagnosis:reast",
+    "kind": "defect",
+    "field": "population",
+    "step": 4,
+    "text": "Your filter on clinical_info.diagnosis LIKE '%reast%' keeps 0 rows. No value of clinical_info.diagnosis contains 'reast'; clinical_info.tumor_tissue_site does (1088 rows). Check whether the condition belongs on clinical_info.tumor_tissue_site."
+   }
+  ],
+  "probes": {
+   "limit": 3,
+   "filter_values": 1
+  }
+ },
+ {
+  "dataset": "PANCANCER_ATLAS",
+  "query": "3",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "PANCANCER_ATLAS",
+  "query": "3",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "PANCANCER_ATLAS",
+  "query": "3",
+  "condition": "probe-silent",
+  "trial": "trial4",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "PANCANCER_ATLAS",
+  "query": "3",
+  "condition": "probe-silent",
+  "trial": "trial5",
+  "passed": null,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "PANCANCER_ATLAS",
+  "query": "3",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "PANCANCER_ATLAS",
+  "query": "3",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "PANCANCER_ATLAS",
+  "query": "3",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "PANCANCER_ATLAS",
+  "query": "3",
+  "condition": "derived",
+  "trial": "trial4",
+  "passed": null,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "PANCANCER_ATLAS",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "PANCANCER_ATLAS",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "PANCANCER_ATLAS",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "PANCANCER_ATLAS",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial4",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "PANCANCER_ATLAS",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial5",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "PANCANCER_ATLAS",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "PANCANCER_ATLAS",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 3
+  }
+ },
+ {
+  "dataset": "PANCANCER_ATLAS",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "PANCANCER_ATLAS",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial4",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "PANCANCER_ATLAS",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial5",
+  "passed": null,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "DEPS_DEV_V1",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "extract:project_info.project_information:forks",
+    "kind": "defect",
+    "field": "extraction",
+    "step": 4,
+    "text": "Your pattern \\d[\\d,]*\\s+forks?\\b matches 548 of the 702 values of project_info.Project_Information that mention 'forks'. 154 mention 'forks' and do not match (for example '0, a stars count of 0, and a forks count of 1.'). A wider pattern, r'(\\d[\\d,]*(?:\\.\\d+)?)\\s+forks?\\b|\\bforks?\\b(?:\\s+(?:count|number|total))?(?:\\s+(?:of|is|was|:))?\\s*(\\d[\\d,]*(?:\\.\\d+)?)' (take the first group that is not empty"
+   }
+  ],
+  "probes": {
+   "limit": 3,
+   "extract": 1
+  }
+ },
+ {
+  "dataset": "DEPS_DEV_V1",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 4
+  }
+ },
+ {
+  "dataset": "DEPS_DEV_V1",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "extract:project_info.project_information:forks",
+    "kind": "defect",
+    "field": "extraction",
+    "step": 5,
+    "text": "Your pattern ([\\d,]+) forks matches 516 of the 670 values of project_info.Project_Information that mention 'forks'. 154 mention 'forks' and do not match (for example '0, a stars count of 0, and a forks count of 1.'). A wider pattern, r'(\\d[\\d,]*(?:\\.\\d+)?)\\s+forks?\\b|\\bforks?\\b(?:\\s+(?:count|number|total))?(?:\\s+(?:of|is|was|:))?\\s*(\\d[\\d,]*(?:\\.\\d+)?)' (take the first group that is not empty, rem"
+   }
+  ],
+  "probes": {
+   "limit": 3,
+   "extract": 3
+  }
+ },
+ {
+  "dataset": "DEPS_DEV_V1",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial4",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "extract:project_info.project_information:forks",
+    "kind": "defect",
+    "field": "extraction",
+    "step": 6,
+    "text": "Your pattern (\\d+) forks matches 516 of the 670 values of project_info.Project_Information that mention 'forks'. 154 mention 'forks' and do not match (for example '0, a stars count of 0, and a forks count of 1.'); in 18 the digits it captures are part of a longer number ('2,137' is read as 137). A wider pattern, r'(\\d[\\d,]*(?:\\.\\d+)?)\\s+forks?\\b|\\bforks?\\b(?:\\s+(?:count|number|total))?(?:\\s+(?:of|"
+   }
+  ],
+  "probes": {
+   "limit": 3,
+   "extract": 2
+  }
+ },
+ {
+  "dataset": "DEPS_DEV_V1",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial5",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 5
+  }
+ },
+ {
+  "dataset": "DEPS_DEV_V1",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "extract:project_info.project_information:forks",
+    "kind": "defect",
+    "field": "extraction",
+    "step": 5,
+    "text": "Your pattern ([\\d,]+)\\s+forks?\\b matches 548 of the 702 values of project_info.Project_Information that mention 'forks'. 154 mention 'forks' and do not match (for example '0, a stars count of 0, and a forks count of 1.'). A wider pattern, r'(\\d[\\d,]*(?:\\.\\d+)?)\\s+forks?\\b|\\bforks?\\b(?:\\s+(?:count|number|total))?(?:\\s+(?:of|is|was|:))?\\s*(\\d[\\d,]*(?:\\.\\d+)?)' (take the first group that is not empty"
+   }
+  ],
+  "probes": {
+   "limit": 2,
+   "extract": 1
+  }
+ },
+ {
+  "dataset": "DEPS_DEV_V1",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "extract:project_info.project_information:forks",
+    "kind": "defect",
+    "field": "extraction",
+    "step": 6,
+    "text": "Your pattern ([\\d,]+) forks? matches 548 of the 702 values of project_info.Project_Information that mention 'forks'. 154 mention 'forks' and do not match (for example '0, a stars count of 0, and a forks count of 1.'). A wider pattern, r'(\\d[\\d,]*(?:\\.\\d+)?)\\s+forks?\\b|\\bforks?\\b(?:\\s+(?:count|number|total))?(?:\\s+(?:of|is|was|:))?\\s*(\\d[\\d,]*(?:\\.\\d+)?)' (take the first group that is not empty, re"
+   }
+  ],
+  "probes": {
+   "limit": 1,
+   "extract": 1
+  }
+ },
+ {
+  "dataset": "DEPS_DEV_V1",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "DEPS_DEV_V1",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial4",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "DEPS_DEV_V1",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial5",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "bookreview",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "bookreview",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "bookreview",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": false,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "bookreview",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 3
+  }
+ },
+ {
+  "dataset": "bookreview",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "bookreview",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "bookreview",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "extract:books_info.details:published",
+    "kind": "defect",
+    "field": "extraction",
+    "step": 5,
+    "text": "Your pattern (?:published|release[d]?)[^.]*?(\\d{4}) matches 179 of the 189 values of books_info.details that mention 'published'. 10 mention 'published' and do not match (for example 'Published by Scholast'). Widen the pattern, or state why those values do not count."
+   }
+  ],
+  "probes": {
+   "limit": 2,
+   "extract": 3
+  }
+ },
+ {
+  "dataset": "bookreview",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "bookreview",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "bookreview",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "bookreview",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "filter_values:books_info.details:publicationdate",
+    "kind": "defect",
+    "field": "population",
+    "step": 3,
+    "text": "Your filter on books_info.details LIKE '%Publication date%' keeps 0 rows; LIKE '%Publisher%' keeps 5 rows. 1 more row holds a value that differs from 'Publisher' only in case (for example 'The book was published on January 1, 1986, by an unspecified publisher and is wr'); no value of books_info.details contains 'Publication date'; review.text does (2 rows). Whether they count is for the question a"
+   }
+  ],
+  "probes": {
+   "limit": 1,
+   "filter_values": 1
+  }
+ },
+ {
+  "dataset": "bookreview",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "bookreview",
+  "query": "3",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "bookreview",
+  "query": "3",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 3
+  }
+ },
+ {
+  "dataset": "bookreview",
+  "query": "3",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "bookreview",
+  "query": "3",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "bookreview",
+  "query": "3",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "bookreview",
+  "query": "3",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "GITHUB_REPOS",
+  "query": "4",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "GITHUB_REPOS",
+  "query": "4",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "GITHUB_REPOS",
+  "query": "4",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "GITHUB_REPOS",
+  "query": "4",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "GITHUB_REPOS",
+  "query": "4",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "GITHUB_REPOS",
+  "query": "4",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "10",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "10",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "date_field:fork",
+    "kind": "fork",
+    "field": "date_field",
+    "step": 5,
+    "text": "Your filter puts the period 2023-05-02 to 2023-09-02 on CreatedDate, which selects 16 Case records. With the same period, on Case.closeddate it selects 7, 7 of them the same. The readings answer different questions. Decide from the wording of the question and its definitions which event the period belongs to, compute that reading, and give one answer (do not list the other readings as alternatives"
+   }
+  ],
+  "probes": {}
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "10",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "10",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "10",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "date_field:fork",
+    "kind": "fork",
+    "field": "date_field",
+    "step": 7,
+    "text": "Your filter puts the period 2023-05-02 to 2023-09-02 on CreatedDate, which selects 16 Case records. With the same period, on Case.closeddate it selects 7, 7 of them the same. The readings answer different questions. Decide from the wording of the question and its definitions which event the period belongs to, compute that reading, and give one answer (do not list the other readings as alternatives"
+   }
+  ],
+  "probes": {
+   "limit": 4
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "10",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "date_field:fork",
+    "kind": "fork",
+    "field": "date_field",
+    "step": 11,
+    "text": "Your filter puts the period 2023-05-02 to 2023-09-02 on CreatedDate, which selects 16 Case records. With the same period, on Case.closeddate it selects 7, 7 of them the same. The readings answer different questions. Decide from the wording of the question and its definitions which event the period belongs to, compute that reading, and give one answer (do not list the other readings as alternatives"
+   }
+  ],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "13",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "13",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "13",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "13",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "13",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "13",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "12",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "date_field:fork",
+    "kind": "fork",
+    "field": "date_field",
+    "step": 5,
+    "text": "Your filter puts the period 2023-04-01 to 2023-04-30 on CreatedDate, which selects 30 Opportunity records. With the same period, on Opportunity.CloseDate it selects 11, 0 of them the same; on Contract.CompanySignedDate it selects 1, 0 of them the same; on Contract.StartDate it selects 1, 0 of them the same. The readings answer different questions. Decide from the wording of the question and its de"
+   },
+   {
+    "key": "answer:date_column:opportunity.createddate",
+    "kind": "fork",
+    "field": "date_field",
+    "step": 7,
+    "text": "Your answer rests on step 5, which puts the period on Opportunity.CreatedDate. With the period on Contract.CompanySignedDate, the same query returns 1 rows (for example '005Wt000003NDEBIA4'), and values your answer gives (005Wt000003NJgAIAW) are not among them. Check that reading with one query, decide from the wording of the question which reading it asks for, and answer with that one; say in one"
+   }
+  ],
+  "probes": {
+   "limit": 1,
+   "date_column": 1
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "12",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "date_field:fork",
+    "kind": "fork",
+    "field": "date_field",
+    "step": 4,
+    "text": "Your filter puts the period 2023-04-01 to 2023-04-30 on CreatedDate, which selects 30 Opportunity records. With the same period, on Opportunity.CloseDate it selects 11, 0 of them the same; on Contract.CompanySignedDate it selects 1, 0 of them the same; on Contract.StartDate it selects 1, 0 of them the same. The readings answer different questions. Decide from the wording of the question and its de"
+   },
+   {
+    "key": "answer:date_column:opportunity.createddate",
+    "kind": "fork",
+    "field": "date_field",
+    "step": 7,
+    "text": "Your answer rests on step 6, which puts the period on Opportunity.CreatedDate. With the period on Opportunity.CloseDate, the same query returns 3 rows (for example '005Wt000003NJjNIAW', '005Wt000003NJgAIAW'), and values your answer gives (49, 49.0, 49.00) are not among them. Check that reading with one query, decide from the wording of the question which reading it asks for, and answer with that o"
+   }
+  ],
+  "probes": {
+   "limit": 2,
+   "date_column": 4
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "12",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "date_field:fork",
+    "kind": "fork",
+    "field": "date_field",
+    "step": 5,
+    "text": "Your filter puts the period 2023-04-01 to 2023-04-30 on CreatedDate, which selects 30 Opportunity records. With the same period, on Opportunity.CloseDate it selects 11, 0 of them the same; on Contract.CompanySignedDate it selects 1, 0 of them the same; on Contract.StartDate it selects 1, 0 of them the same. The readings answer different questions. Decide from the wording of the question and its de"
+   },
+   {
+    "key": "answer:date_column:opportunity.createddate",
+    "kind": "fork",
+    "field": "date_field",
+    "step": 7,
+    "text": "Your answer rests on step 5, which puts the period on Opportunity.CreatedDate. With the period on Contract.CompanySignedDate, the same query returns 1 rows (for example '005Wt000003NDEBIA4'), and values your answer gives (005Wt000003NJgAIAW) are not among them. Check that reading with one query, decide from the wording of the question which reading it asks for, and answer with that one; say in one"
+   }
+  ],
+  "probes": {
+   "limit": 2,
+   "date_column": 2
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "12",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "date_field:fork",
+    "kind": "fork",
+    "field": "date_field",
+    "step": 4,
+    "text": "Your filter puts the period 2023-04-01 to 2023-04-30 on CreatedDate, which selects 30 Opportunity records. With the same period, on Opportunity.CloseDate it selects 11, 0 of them the same; on Contract.CompanySignedDate it selects 1, 0 of them the same; on Contract.StartDate it selects 1, 0 of them the same. The readings answer different questions. Decide from the wording of the question and its de"
+   }
+  ],
+  "probes": {
+   "limit": 3,
+   "date_column": 2
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "12",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "date_field:fork",
+    "kind": "fork",
+    "field": "date_field",
+    "step": 5,
+    "text": "Your filter puts the period 2023-04-01 to 2023-04-30 on CreatedDate, which selects 30 Opportunity records. With the same period, on Opportunity.CloseDate it selects 11, 0 of them the same; on Contract.CompanySignedDate it selects 1, 0 of them the same; on Contract.StartDate it selects 1, 0 of them the same. The readings answer different questions. Decide from the wording of the question and its de"
+   }
+  ],
+  "probes": {
+   "limit": 3,
+   "date_column": 3
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "12",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "date_field:fork",
+    "kind": "fork",
+    "field": "date_field",
+    "step": 5,
+    "text": "Your filter puts the period 2023-04-01 to 2023-04-30 on CloseDate, which selects 11 Opportunity records. With the same period, on Opportunity.CreatedDate it selects 30, 0 of them the same; on Contract.CompanySignedDate it selects 1, 0 of them the same; on Contract.StartDate it selects 1, 0 of them the same. The readings answer different questions. Decide from the wording of the question and its de"
+   }
+  ],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "GITHUB_REPOS",
+  "query": "3",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "GITHUB_REPOS",
+  "query": "3",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "GITHUB_REPOS",
+  "query": "3",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "GITHUB_REPOS",
+  "query": "3",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "GITHUB_REPOS",
+  "query": "3",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "GITHUB_REPOS",
+  "query": "3",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "filter_values:knowledge__kav.title:qualif",
+    "kind": "defect",
+    "field": "population",
+    "step": 6,
+    "text": "Your filter on Knowledge__kav.Title LIKE '%qualif%' keeps 0 rows. No value of Knowledge__kav.Title contains 'qualif'; Lead.Status does (53 rows). Check whether the condition belongs on Lead.Status."
+   },
+   {
+    "key": "filter_values:knowledge__kav.faq_answer__c:authority",
+    "kind": "defect",
+    "field": "population",
+    "step": 6,
+    "text": "Your filter on Knowledge__kav.FAQ_Answer__c LIKE '%authority%' keeps 0 rows. No value of Knowledge__kav.FAQ_Answer__c contains 'authority'; VoiceCallTranscript__c.Body__c does (280 rows). Check whether the condition belongs on VoiceCallTranscript__c.Body__c."
+   },
+   {
+    "key": "filter_values:knowledge__kav.title:budget",
+    "kind": "defect",
+    "field": "population",
+    "step": 7,
+    "text": "Your filter on Knowledge__kav.Title LIKE '%budget%' keeps 0 rows; LIKE '%authority%' keeps 0 rows; LIKE '%qualif%' keeps 0 rows. No value of Knowledge__kav.Title contains 'budget', 'authority'; VoiceCallTranscript__c.Body__c does (1269, 280 rows); no value of Knowledge__kav.Title contains 'qualif'; Lead.Status does (53 rows). Check whether the condition belongs on VoiceCallTranscript__c.Body__c; c"
+   }
+  ],
+  "probes": {
+   "filter_values": 3
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "filter_values:knowledge__kav.title:qualif",
+    "kind": "defect",
+    "field": "population",
+    "step": 5,
+    "text": "Your filter on Knowledge__kav.Title LIKE '%qualif%' keeps 0 rows. No value of Knowledge__kav.Title contains 'qualif'; Lead.Status does (53 rows). Check whether the condition belongs on Lead.Status."
+   }
+  ],
+  "probes": {
+   "filter_values": 1
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "filter_values:knowledge__kav.summary:pulsesim",
+    "kind": "defect",
+    "field": "population",
+    "step": 5,
+    "text": "Your filter on Knowledge__kav.Summary LIKE '%PulseSim%' keeps 0 rows. No value of Knowledge__kav.Summary contains 'PulseSim'; Product2.Name does (1 rows). Check whether the condition belongs on Product2.Name."
+   },
+   {
+    "key": "filter_values:knowledge__kav.title:pulsesim",
+    "kind": "defect",
+    "field": "population",
+    "step": 5,
+    "text": "Your filter on Knowledge__kav.Title LIKE '%PulseSim%' keeps 0 rows; LIKE '%qualif%' keeps 0 rows. No value of Knowledge__kav.Title contains 'PulseSim'; Product2.Name does (1 rows); no value of Knowledge__kav.Title contains 'qualif'; Lead.Status does (53 rows). Check whether the condition belongs on Product2.Name; check whether the condition belongs on Lead.Status."
+   }
+  ],
+  "probes": {
+   "filter_values": 2
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "filter_values:knowledge__kav.summary:qualif",
+    "kind": "defect",
+    "field": "population",
+    "step": 5,
+    "text": "Your filter on Knowledge__kav.Summary LIKE '%qualif%' keeps 0 rows. No value of Knowledge__kav.Summary contains 'qualif'; Lead.Status does (53 rows). Check whether the condition belongs on Lead.Status."
+   },
+   {
+    "key": "filter_values:knowledge__kav.title:qualif",
+    "kind": "defect",
+    "field": "population",
+    "step": 5,
+    "text": "Your filter on Knowledge__kav.Title LIKE '%qualif%' keeps 0 rows. No value of Knowledge__kav.Title contains 'qualif'; Lead.Status does (53 rows). Check whether the condition belongs on Lead.Status."
+   }
+  ],
+  "probes": {
+   "filter_values": 4
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "3",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "3",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "3",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "filter_values:quote.opportunityid:bggjiao",
+    "kind": "defect",
+    "field": "population",
+    "step": 4,
+    "text": "Your filter on Quote.OpportunityId LIKE '%BGGjIAO%' keeps 0 rows. No value of Quote.OpportunityId contains 'BGGjIAO'; Task.WhatId does (6 rows). Check whether the condition belongs on Task.WhatId."
+   },
+   {
+    "key": "filter_values:contract.accountid:pgrqjiah",
+    "kind": "defect",
+    "field": "population",
+    "step": 4,
+    "text": "Your filter on Contract.AccountId LIKE '%PGRqjIAH%' keeps 0 rows. No value of Contract.AccountId contains 'PGRqjIAH'; Account.Id does (1 rows). Check whether the condition belongs on Account.Id."
+   }
+  ],
+  "probes": {
+   "filter_values": 2
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "3",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "filter_values:quote.opportunityid:bggjiao",
+    "kind": "defect",
+    "field": "population",
+    "step": 5,
+    "text": "Your filter on Quote.OpportunityId LIKE '%BGGjIAO%' keeps 0 rows. No value of Quote.OpportunityId contains 'BGGjIAO'; Task.WhatId does (6 rows). Check whether the condition belongs on Task.WhatId."
+   }
+  ],
+  "probes": {
+   "filter_values": 1
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "3",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "3",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": false,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "5",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "5",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "date_field:fork",
+    "kind": "fork",
+    "field": "date_field",
+    "step": 8,
+    "text": "Your filter puts the period 2022-08-16 to 2023-01-16 on CreatedDate, which selects 10 Case records. With the same period, on Case.closeddate it selects 4, 4 of them the same; on emailmessage.messagedate it selects 7, 7 of them the same. The readings answer different questions. Decide from the wording of the question and its definitions which event the period belongs to, compute that reading, and g"
+   }
+  ],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "5",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "5",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "date_field:fork",
+    "kind": "fork",
+    "field": "date_field",
+    "step": 5,
+    "text": "Your filter puts the period 2022-08-16 to 2023-01-16 on createddate, which selects 10 Case records. With the same period, on Case.closeddate it selects 4, 4 of them the same; on emailmessage.messagedate it selects 7, 7 of them the same. The readings answer different questions. Decide from the wording of the question and its definitions which event the period belongs to, compute that reading, and g"
+   }
+  ],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "5",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "date_field:fork",
+    "kind": "fork",
+    "field": "date_field",
+    "step": 7,
+    "text": "Your filter puts the period 2022-08-16 to 2023-01-17 on CreatedDate, which selects 10 Case records. With the same period, on Case.closeddate it selects 4, 4 of them the same; on emailmessage.messagedate it selects 7, 7 of them the same. The readings answer different questions. Decide from the wording of the question and its definitions which event the period belongs to, compute that reading, and g"
+   },
+   {
+    "key": "answer:date_column:case.createddate",
+    "kind": "fork",
+    "field": "date_field",
+    "step": 9,
+    "text": "Your answer rests on step 7, which puts the period on Case.CreatedDate. With the period on Case.ClosedDate, the same query returns 0 rows, and values your answer gives (a03Wt00000JqnHwIAJ, 0.0, 0.00) are not among them. Check that reading with one query, decide from the wording of the question which reading it asks for, and answer with that one; say in one line why."
+   }
+  ],
+  "probes": {
+   "limit": 1,
+   "date_column": 1
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "5",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "GITHUB_REPOS",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1,
+   "join_match": 3
+  }
+ },
+ {
+  "dataset": "GITHUB_REPOS",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1,
+   "join_match": 2
+  }
+ },
+ {
+  "dataset": "GITHUB_REPOS",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 3,
+   "join_match": 4
+  }
+ },
+ {
+  "dataset": "GITHUB_REPOS",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial4",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 2,
+   "join_match": 2
+  }
+ },
+ {
+  "dataset": "GITHUB_REPOS",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial5",
+  "passed": null,
+  "warnings": [],
+  "probes": {
+   "limit": 2,
+   "join_match": 1
+  }
+ },
+ {
+  "dataset": "GITHUB_REPOS",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 2,
+   "join_match": 1
+  }
+ },
+ {
+  "dataset": "GITHUB_REPOS",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1,
+   "join_match": 1
+  }
+ },
+ {
+  "dataset": "GITHUB_REPOS",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1,
+   "join_match": 1
+  }
+ },
+ {
+  "dataset": "GITHUB_REPOS",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial4",
+  "passed": null,
+  "warnings": [],
+  "probes": {
+   "limit": 1,
+   "join_match": 2
+  }
+ },
+ {
+  "dataset": "GITHUB_REPOS",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial5",
+  "passed": null,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "filter_values:knowledge__kav.summary:discount",
+    "kind": "defect",
+    "field": "population",
+    "step": 5,
+    "text": "Your filter on Knowledge__kav.Summary LIKE '%discount%' keeps 0 rows. No value of Knowledge__kav.Summary contains 'discount'; VoiceCallTranscript__c.Body__c does (1219 rows). Check whether the condition belongs on VoiceCallTranscript__c.Body__c."
+   },
+   {
+    "key": "filter_values:knowledge__kav.faq_answer__c:quote",
+    "kind": "defect",
+    "field": "population",
+    "step": 5,
+    "text": "Your filter on Knowledge__kav.FAQ_Answer__c LIKE '%quote%' keeps 0 rows. No value of Knowledge__kav.FAQ_Answer__c contains 'quote'; Opportunity.StageName does (225 rows). Check whether the condition belongs on Opportunity.StageName."
+   },
+   {
+    "key": "filter_values:knowledge__kav.title:approv",
+    "kind": "defect",
+    "field": "population",
+    "step": 5,
+    "text": "Your filter on Knowledge__kav.Title LIKE '%approv%' keeps 0 rows; LIKE '%quote%' keeps 0 rows; LIKE '%discount%' keeps 0 rows. No value of Knowledge__kav.Title contains 'approv'; Quote.Status does (204 rows); no value of Knowledge__kav.Title contains 'quote'; Opportunity.StageName does (225 rows); no value of Knowledge__kav.Title contains 'discount'; VoiceCallTranscript__c.Body__c does (1219 rows)"
+   }
+  ],
+  "probes": {
+   "filter_values": 3
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "filter_values:knowledge__kav.title:guide",
+    "kind": "defect",
+    "field": "population",
+    "step": 5,
+    "text": "Your filter on Knowledge__kav.Title LIKE '%guide%' keeps 0 rows; LIKE '%approv%' keeps 0 rows. No value of Knowledge__kav.Title contains 'guide'; LiveChatTranscript.Body does (10 rows); no value of Knowledge__kav.Title contains 'approv'; Quote.Status does (204 rows). Check whether the condition belongs on LiveChatTranscript.Body; check whether the condition belongs on Quote.Status."
+   }
+  ],
+  "probes": {
+   "filter_values": 1
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "filter_values:knowledge__kav.title:guide",
+    "kind": "defect",
+    "field": "population",
+    "step": 7,
+    "text": "Your filter on Knowledge__kav.Title LIKE '%guide%' keeps 0 rows; LIKE '%approval%' keeps 0 rows; LIKE '%approv%' keeps 0 rows. No value of Knowledge__kav.Title contains 'guide'; LiveChatTranscript.Body does (10 rows); no value of Knowledge__kav.Title contains 'approval'; Event.Description does (4 rows); no value of Knowledge__kav.Title contains 'approv'; Quote.Status does (204 rows). Check whether"
+   }
+  ],
+  "probes": {
+   "limit": 1,
+   "filter_values": 1
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "filter_values:knowledge__kav.title:mandatory",
+    "kind": "defect",
+    "field": "population",
+    "step": 8,
+    "text": "Your filter on Knowledge__kav.Title LIKE '%mandatory%' keeps 0 rows; LIKE '%bundle%' keeps 0 rows. 1 more row holds a value that differs from 'mandatory' only in case (for example 'Mandatory Bundles for Quotes'); no value of Knowledge__kav.Title contains 'bundle'; VoiceCallTranscript__c.Body__c does (107 rows). Whether they count is for the question and the database description to say: if the desc"
+   }
+  ],
+  "probes": {
+   "filter_values": 1
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "8",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 3
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "8",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "date_field:fork",
+    "kind": "fork",
+    "field": "date_field",
+    "step": 7,
+    "text": "Your filter puts the period 2022-04-01 to 2023-03-31 on CreatedDate, which selects 40 Case records. With the same period, on Case.closeddate it selects 21, 21 of them the same. The readings answer different questions. Decide from the wording of the question and its definitions which event the period belongs to, compute that reading, and give one answer (do not list the other readings as alternativ"
+   }
+  ],
+  "probes": {}
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "8",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 3
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "8",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "date_field:fork",
+    "kind": "fork",
+    "field": "date_field",
+    "step": 8,
+    "text": "Your filter puts the period 2022-04-01 to 2023-04-10 on CreatedDate, which selects 40 Case records. With the same period, on Case.closeddate it selects 21, 21 of them the same. The readings answer different questions. Decide from the wording of the question and its definitions which event the period belongs to, compute that reading, and give one answer (do not list the other readings as alternativ"
+   }
+  ],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "8",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "8",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "4",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "4",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "4",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "filter_values:issue__c.description__c:secureanalytics",
+    "kind": "defect",
+    "field": "population",
+    "step": 7,
+    "text": "Your filter on Issue__c.Description__c LIKE '%SecureAnalytics%' keeps 0 rows. No value of Issue__c.Description__c contains 'SecureAnalytics'; Product2.Name does (1 rows). Check whether the condition belongs on Product2.Name."
+   },
+   {
+    "key": "filter_values:issue__c.name:secureanalytics",
+    "kind": "defect",
+    "field": "population",
+    "step": 7,
+    "text": "Your filter on Issue__c.Name LIKE '%SecureAnalytics%' keeps 0 rows. No value of Issue__c.Name contains 'SecureAnalytics'; Account.Description does (10 rows). Check whether the condition belongs on Account.Description."
+   }
+  ],
+  "probes": {
+   "filter_values": 2
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "4",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "filter_values:product2.external_id__c:hvjdiam",
+    "kind": "defect",
+    "field": "population",
+    "step": 3,
+    "text": "Your filter on Product2.External_ID__c LIKE '%hVJdIAM%' keeps 0 rows. No value of Product2.External_ID__c contains 'hVJdIAM'; OrderItem.Product2Id does (19 rows). Check whether the condition belongs on OrderItem.Product2Id."
+   }
+  ],
+  "probes": {
+   "filter_values": 1,
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "4",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "4",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "googlelocal",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "googlelocal",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "googlelocal",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "filter_values:business_description.misc:losangeles",
+    "kind": "defect",
+    "field": "population",
+    "step": 5,
+    "text": "Your filter on business_description.MISC LIKE '%Los Angeles%' keeps 0 rows. No value of business_description.MISC contains 'Los Angeles'; business_description.description does (7 rows). Check whether the condition belongs on business_description.description."
+   },
+   {
+    "key": "filter_values:business_description.name:losangeles",
+    "kind": "defect",
+    "field": "population",
+    "step": 5,
+    "text": "Your filter on business_description.name LIKE '%Los Angeles%' keeps 0 rows. No value of business_description.name contains 'Los Angeles'; business_description.description does (7 rows). Check whether the condition belongs on business_description.description."
+   },
+   {
+    "key": "answer:keyword_scope:business_description",
+    "kind": "fork",
+    "field": "population",
+    "step": 6,
+    "text": "Your answer lists business_description entities whose MISC/name mention 'los angeles'. 9 other entities mention 'los angeles' only in review.text (for example 'Paradise tattoo', 'Encino Dermatology & Laser: Alex Khadavi MD'); your answer does not include them. Check them with one query; include those that are what the question asks for, and say in one line why."
+   }
+  ],
+  "probes": {
+   "keyword_scope": 3,
+   "filter_values": 2
+  }
+ },
+ {
+  "dataset": "googlelocal",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "filter_values:business_description.misc:losangeles",
+    "kind": "defect",
+    "field": "population",
+    "step": 3,
+    "text": "Your filter on business_description.MISC LIKE '%Los Angeles%' keeps 0 rows. No value of business_description.MISC contains 'Los Angeles'; business_description.description does (7 rows). Check whether the condition belongs on business_description.description."
+   },
+   {
+    "key": "filter_values:business_description.hours:losangeles",
+    "kind": "defect",
+    "field": "population",
+    "step": 4,
+    "text": "Your filter on business_description.hours LIKE '%Los Angeles%' keeps 0 rows. No value of business_description.hours contains 'Los Angeles'; business_description.description does (7 rows). Check whether the condition belongs on business_description.description."
+   },
+   {
+    "key": "filter_values:business_description.description:california",
+    "kind": "defect",
+    "field": "population",
+    "step": 4,
+    "text": "Your filter on business_description.description LIKE '%California%' keeps 0 rows. No value of business_description.description contains 'California'; business_description.name does (1 rows). Check whether the condition belongs on business_description.name."
+   },
+   {
+    "key": "answer:keyword_scope:business_description",
+    "kind": "fork",
+    "field": "population",
+    "step": 6,
+    "text": "Your answer lists business_description entities whose hours mention 'los angeles'. 9 other entities mention 'los angeles' only in review.text (for example 'Paradise tattoo', 'Encino Dermatology & Laser: Alex Khadavi MD'); your answer does not include them. Check them with one query; include those that are what the question asks for, and say in one line why."
+   }
+  ],
+  "probes": {
+   "filter_values": 3,
+   "keyword_scope": 4
+  }
+ },
+ {
+  "dataset": "googlelocal",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "filter_values:business_description.name:losangeles",
+    "kind": "defect",
+    "field": "population",
+    "step": 4,
+    "text": "Your filter on business_description.name LIKE '%Los Angeles%' keeps 0 rows. No value of business_description.name contains 'Los Angeles'; business_description.description does (7 rows). Check whether the condition belongs on business_description.description."
+   },
+   {
+    "key": "filter_values:business_description.misc:california",
+    "kind": "defect",
+    "field": "population",
+    "step": 4,
+    "text": "Your filter on business_description.MISC LIKE '%California%' keeps 0 rows. No value of business_description.MISC contains 'California'; business_description.name does (1 rows). Check whether the condition belongs on business_description.name."
+   },
+   {
+    "key": "filter_values:business_description.hours:angeles",
+    "kind": "defect",
+    "field": "population",
+    "step": 4,
+    "text": "Your filter on business_description.hours LIKE '%Angeles%' keeps 0 rows. No value of business_description.hours contains 'Angeles'; business_description.description does (7 rows). Check whether the condition belongs on business_description.description."
+   },
+   {
+    "key": "filter_values:business_description.description:california",
+    "kind": "defect",
+    "field": "population",
+    "step": 4,
+    "text": "Your filter on business_description.description LIKE '%California%' keeps 0 rows. No value of business_description.description contains 'California'; business_description.name does (1 rows). Check whether the condition belongs on business_description.name."
+   },
+   {
+    "key": "answer:keyword_scope:business_description",
+    "kind": "fork",
+    "field": "population",
+    "step": 6,
+    "text": "Your answer lists business_description entities whose MISC/description mention 'california'. 8 other entities mention 'california' only in review.name/text (for example 'Northern Builders Supply', 'Paradise tattoo'); your answer does not include them. Check them with one query; include those that are what the question asks for, and say in one line why."
+   }
+  ],
+  "probes": {
+   "filter_values": 4,
+   "keyword_scope": 1
+  }
+ },
+ {
+  "dataset": "googlelocal",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "googlelocal",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "filter_values:business_description.description:massage",
+    "kind": "defect",
+    "field": "population",
+    "step": 4,
+    "text": "Your filter on business_description.description LIKE '%massage%' keeps 0 rows. No value of business_description.description contains 'massage'; business_description.name does (7 rows). Check whether the condition belongs on business_description.name."
+   },
+   {
+    "key": "filter_values:business_description.name:massage",
+    "kind": "fork",
+    "field": "population",
+    "step": 4,
+    "text": "Your filter on business_description.name LIKE '%massage%' keeps 1 rows. 6 more rows hold a value that differs from 'massage' only in case (for example 'Angel-A Massage'). Whether they count is for the question and the database description to say: if the description says such values are noisy or duplicated, compare on a normalised form (lower case, letters and digits only); if nothing says so, keep"
+   },
+   {
+    "key": "answer:keyword_scope:business_description",
+    "kind": "fork",
+    "field": "population",
+    "step": 7,
+    "text": "Your answer lists business_description entities whose description/name mention 'massage'. 2 other entities mention 'massage' only in review.text (for example 'J B Oriental Inc', 'LuXe Organic Nails Boutique'); your answer does not include them. Check them with one query; include those that are what the question asks for, and say in one line why."
+   }
+  ],
+  "probes": {
+   "filter_values": 2,
+   "keyword_scope": 1
+  }
+ },
+ {
+  "dataset": "googlelocal",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "googlelocal",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "filter_values:business_description.description:massag",
+    "kind": "defect",
+    "field": "population",
+    "step": 4,
+    "text": "Your filter on business_description.description LIKE '%massag%' keeps 0 rows. No value of business_description.description contains 'massag'; business_description.name does (7 rows). Check whether the condition belongs on business_description.name."
+   },
+   {
+    "key": "answer:keyword_scope:business_description",
+    "kind": "fork",
+    "field": "population",
+    "step": 6,
+    "text": "Your answer lists business_description entities whose description/name mention 'massag'. 2 other entities mention 'massag' only in review.text (for example 'LuXe Organic Nails Boutique'); your answer does not include them. Check them with one query; include those that are what the question asks for, and say in one line why."
+   }
+  ],
+  "probes": {
+   "filter_values": 1,
+   "keyword_scope": 1
+  }
+ },
+ {
+  "dataset": "googlelocal",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "googlelocal",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "filter_values:business_description.description:massage",
+    "kind": "defect",
+    "field": "population",
+    "step": 3,
+    "text": "Your filter on business_description.description LIKE '%massage%' keeps 0 rows. No value of business_description.description contains 'massage'; business_description.name does (7 rows). Check whether the condition belongs on business_description.name."
+   },
+   {
+    "key": "filter_values:business_description.name:massage",
+    "kind": "fork",
+    "field": "population",
+    "step": 3,
+    "text": "Your filter on business_description.name LIKE '%massage%' keeps 1 rows. 6 more rows hold a value that differs from 'massage' only in case (for example 'Angel-A Massage'). Whether they count is for the question and the database description to say: if the description says such values are noisy or duplicated, compare on a normalised form (lower case, letters and digits only); if nothing says so, keep"
+   },
+   {
+    "key": "filter_values:business_description.name:therap",
+    "kind": "defect",
+    "field": "population",
+    "step": 4,
+    "text": "Your filter on business_description.name LIKE '%therap%' keeps 0 rows. No value of business_description.name contains 'therap'; business_description.description does (3 rows). Check whether the condition belongs on business_description.description."
+   },
+   {
+    "key": "answer:keyword_scope:business_description",
+    "kind": "fork",
+    "field": "population",
+    "step": 5,
+    "text": "Your answer lists business_description entities whose description/name mention 'therap'. 3 other entities mention 'therap' only in review.text (for example 'Good Massage'); your answer does not include them. Check them with one query; include those that are what the question asks for, and say in one line why."
+   }
+  ],
+  "probes": {
+   "filter_values": 5,
+   "keyword_scope": 3
+  }
+ },
+ {
+  "dataset": "googlelocal",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "filter_values:business_description.misc:massage",
+    "kind": "defect",
+    "field": "population",
+    "step": 3,
+    "text": "Your filter on business_description.MISC LIKE '%massage%' keeps 0 rows. No value of business_description.MISC contains 'massage'; business_description.name does (7 rows). Check whether the condition belongs on business_description.name."
+   },
+   {
+    "key": "filter_values:business_description.description:massage",
+    "kind": "defect",
+    "field": "population",
+    "step": 3,
+    "text": "Your filter on business_description.description LIKE '%massage%' keeps 0 rows. No value of business_description.description contains 'massage'; business_description.name does (7 rows). Check whether the condition belongs on business_description.name."
+   },
+   {
+    "key": "answer:keyword_scope:business_description",
+    "kind": "fork",
+    "field": "population",
+    "step": 6,
+    "text": "Your answer lists business_description entities whose MISC/description/name mention 'massage'. 2 other entities mention 'massage' only in review.text (for example 'LuXe Organic Nails Boutique'); your answer does not include them. Check them with one query; include those that are what the question asks for, and say in one line why."
+   }
+  ],
+  "probes": {
+   "filter_values": 2,
+   "keyword_scope": 2
+  }
+ },
+ {
+  "dataset": "googlelocal",
+  "query": "3",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "googlelocal",
+  "query": "3",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "googlelocal",
+  "query": "3",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "googlelocal",
+  "query": "3",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "googlelocal",
+  "query": "3",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "googlelocal",
+  "query": "3",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": false,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "9",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "9",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "9",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "9",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "9",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "9",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "googlelocal",
+  "query": "4",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "googlelocal",
+  "query": "4",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "googlelocal",
+  "query": "4",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "googlelocal",
+  "query": "4",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "googlelocal",
+  "query": "4",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "googlelocal",
+  "query": "4",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "6",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "filter_values:knowledge__kav.title:regulat",
+    "kind": "defect",
+    "field": "population",
+    "step": 5,
+    "text": "Your filter on Knowledge__kav.Title LIKE '%regulat%' keeps 0 rows; LIKE '%approv%' keeps 0 rows. No value of Knowledge__kav.Title contains 'regulat'; Knowledge__kav.FAQ_Answer__c does (51 rows); no value of Knowledge__kav.Title contains 'approv'; Quote.Status does (204 rows). Check whether the condition belongs on Knowledge__kav.FAQ_Answer__c; check whether the condition belongs on Quote.Status."
+   },
+   {
+    "key": "filter_values:knowledge__kav.title:config",
+    "kind": "defect",
+    "field": "population",
+    "step": 6,
+    "text": "Your filter on Knowledge__kav.Title LIKE '%config%' keeps 0 rows; LIKE '%minimum%' keeps 0 rows; LIKE '%maximum%' keeps 0 rows; LIKE '%order%' keeps 0 rows; LIKE '%regulat%' keeps 0 rows. No value of Knowledge__kav.Title contains 'config', 'maximum', 'regulat'; Knowledge__kav.FAQ_Answer__c does (35, 6, 51 rows); no value of Knowledge__kav.Title contains 'minimum', 'order'; VoiceCallTranscript__c.B"
+   }
+  ],
+  "probes": {
+   "filter_values": 2
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "6",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "6",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "6",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "filter_values:knowledge__kav.title:productquantitylimits",
+    "kind": "defect",
+    "field": "population",
+    "step": 8,
+    "text": "Your filter on Knowledge__kav.Title = 'Product Quantity Limits' keeps 0 rows. No value of Knowledge__kav.Title contains 'Product Quantity Limits'; Knowledge__kav.Summary does (1 rows). Check whether the condition belongs on Knowledge__kav.Summary."
+   }
+  ],
+  "probes": {
+   "filter_values": 1
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "6",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "filter_values:knowledge__kav.title:minimum",
+    "kind": "defect",
+    "field": "population",
+    "step": 5,
+    "text": "Your filter on Knowledge__kav.Title LIKE '%minimum%' keeps 0 rows; LIKE '%maximum%' keeps 0 rows; LIKE '%limit%' keeps 0 rows; LIKE '%volume%' keeps 0 rows; LIKE '%approv%' keeps 0 rows. 2 more rows hold a value that differs from 'volume' only in case (for example 'TechPulse Solution Volume-Based Installation Timeline Policy'); no value of Knowledge__kav.Title contains 'minimum'; VoiceCallTranscri"
+   }
+  ],
+  "probes": {
+   "filter_values": 1
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "6",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "7",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "filter_values:knowledge__kav.title:downtime",
+    "kind": "defect",
+    "field": "population",
+    "step": 6,
+    "text": "Your filter on Knowledge__kav.Title LIKE '%downtime%' keeps 0 rows; LIKE '%enhancement%' keeps 0 rows. No value of Knowledge__kav.Title contains 'downtime'; VoiceCallTranscript__c.Body__c does (594 rows); no value of Knowledge__kav.Title contains 'enhancement'; Knowledge__kav.FAQ_Answer__c does (32 rows). Check whether the condition belongs on VoiceCallTranscript__c.Body__c; check whether the cond"
+   },
+   {
+    "key": "filter_values:orderitem.id:jqxtvi",
+    "kind": "defect",
+    "field": "population",
+    "step": 9,
+    "text": "Your filter on OrderItem.Id LIKE '%JqxtvI%' keeps 0 rows. No value of OrderItem.Id contains 'JqxtvI'; Case.IssueId__c does (15 rows). Check whether the condition belongs on Case.IssueId__c."
+   },
+   {
+    "key": "filter_values:product2.name:scalab",
+    "kind": "defect",
+    "field": "population",
+    "step": 9,
+    "text": "Your filter on Product2.Name LIKE '%Scalab%' keeps 0 rows; LIKE '%Enhancement%' keeps 0 rows. No value of Product2.Name contains 'Scalab'; VoiceCallTranscript__c.Body__c does (1751 rows); no value of Product2.Name contains 'Enhancement'; Knowledge__kav.FAQ_Answer__c does (32 rows). Check whether the condition belongs on VoiceCallTranscript__c.Body__c; check whether the condition belongs on Knowled"
+   },
+   {
+    "key": "filter_values:knowledge__kav.faq_answer__c:volume",
+    "kind": "defect",
+    "field": "population",
+    "step": 11,
+    "text": "Your filter on Knowledge__kav.FAQ_Answer__c LIKE '%Volume%' keeps 3 rows; LIKE '%weeks%' keeps 0 rows. 1 more row holds a value that differs from 'Volume' only in case (for example 'In the ever-evolving field of electronic design automation, the ability to effic'); no value of Knowledge__kav.FAQ_Answer__c contains 'weeks'; VoiceCallTranscript__c.Body__c does (106 rows). Whether they count is for t"
+   }
+  ],
+  "probes": {
+   "filter_values": 4,
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "7",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "7",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": false,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "7",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "filter_values:livechattranscript.caseid:ddyzniad",
+    "kind": "defect",
+    "field": "population",
+    "step": 5,
+    "text": "Your filter on LiveChatTranscript.CaseId LIKE '%DDyznIAD%' keeps 0 rows. No value of LiveChatTranscript.CaseId contains 'DDyznIAD'; Case.Id does (1 rows). Check whether the condition belongs on Case.Id."
+   }
+  ],
+  "probes": {
+   "filter_values": 1
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "7",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "filter_values:knowledge__kav.title:polic",
+    "kind": "defect",
+    "field": "population",
+    "step": 5,
+    "text": "Your filter on Knowledge__kav.Title LIKE '%polic%' keeps 0 rows. No value of Knowledge__kav.Title contains 'polic'; Knowledge__kav.FAQ_Answer__c does (7 rows). Check whether the condition belongs on Knowledge__kav.FAQ_Answer__c."
+   },
+   {
+    "key": "filter_values:knowledge__kav.title:implement",
+    "kind": "defect",
+    "field": "population",
+    "step": 8,
+    "text": "Your filter on Knowledge__kav.Title LIKE '%Implement%' keeps 0 rows. No value of Knowledge__kav.Title contains 'Implement'; VoiceCallTranscript__c.Body__c does (1908 rows). Check whether the condition belongs on VoiceCallTranscript__c.Body__c."
+   },
+   {
+    "key": "filter_values:knowledge__kav.faq_answer__c:implementationtimeline",
+    "kind": "defect",
+    "field": "population",
+    "step": 8,
+    "text": "Your filter on Knowledge__kav.FAQ_Answer__c LIKE '%implementation timeline%' keeps 0 rows. No value of Knowledge__kav.FAQ_Answer__c contains 'implementation timeline'; EmailMessage.TextBody does (122 rows). Check whether the condition belongs on EmailMessage.TextBody."
+   }
+  ],
+  "probes": {
+   "limit": 1,
+   "filter_values": 3
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "7",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "filter_values:knowledge__kav.summary:timeline",
+    "kind": "defect",
+    "field": "population",
+    "step": 8,
+    "text": "Your filter on Knowledge__kav.Summary LIKE '%timeline%' keeps 0 rows; LIKE '%installation%' keeps 1 rows. 1 more row holds a value that differs from 'timeline' only in case (for example 'TechPulse Solution Volume-Based Installation Timeline Policy'); 1 more row holds a value that differs from 'installation' only in case (for example 'TechPulse Solution Volume-Based Installation Timeline Policy'). "
+   }
+  ],
+  "probes": {
+   "filter_values": 1
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "11",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "filter_values:product2.name:processing",
+    "kind": "defect",
+    "field": "population",
+    "step": 3,
+    "text": "Your filter on Product2.Name LIKE '%processing%' keeps 0 rows. No value of Product2.Name contains 'processing'; Knowledge__kav.FAQ_Answer__c does (17 rows). Check whether the condition belongs on Knowledge__kav.FAQ_Answer__c."
+   },
+   {
+    "key": "filter_values:productcategory.name:hardware",
+    "kind": "defect",
+    "field": "population",
+    "step": 5,
+    "text": "Your filter on ProductCategory.Name LIKE '%Hardware%' keeps 0 rows; LIKE '%processing%' keeps 0 rows. No value of ProductCategory.Name contains 'Hardware', 'processing'; Knowledge__kav.FAQ_Answer__c does (1, 17 rows). Check whether the condition belongs on Knowledge__kav.FAQ_Answer__c."
+   },
+   {
+    "key": "filter_values:product2.name:accelerat",
+    "kind": "defect",
+    "field": "population",
+    "step": 5,
+    "text": "Your filter on Product2.Name LIKE '%accelerat%' keeps 0 rows. No value of Product2.Name contains 'accelerat'; Knowledge__kav.FAQ_Answer__c does (45 rows). Check whether the condition belongs on Knowledge__kav.FAQ_Answer__c."
+   },
+   {
+    "key": "filter_values:product2.description:processing",
+    "kind": "defect",
+    "field": "population",
+    "step": 5,
+    "text": "Your filter on Product2.Description LIKE '%processing%' keeps 0 rows. No value of Product2.Description contains 'processing'; Knowledge__kav.FAQ_Answer__c does (17 rows). Check whether the condition belongs on Knowledge__kav.FAQ_Answer__c."
+   }
+  ],
+  "probes": {
+   "filter_values": 5
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "11",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "filter_values:product2.description:processing",
+    "kind": "defect",
+    "field": "population",
+    "step": 3,
+    "text": "Your filter on Product2.Description LIKE '%processing%' keeps 0 rows. No value of Product2.Description contains 'processing'; Knowledge__kav.FAQ_Answer__c does (17 rows). Check whether the condition belongs on Knowledge__kav.FAQ_Answer__c."
+   },
+   {
+    "key": "filter_values:product2.name:processing",
+    "kind": "defect",
+    "field": "population",
+    "step": 3,
+    "text": "Your filter on Product2.Name LIKE '%processing%' keeps 0 rows. No value of Product2.Name contains 'processing'; Knowledge__kav.FAQ_Answer__c does (17 rows). Check whether the condition belongs on Knowledge__kav.FAQ_Answer__c."
+   },
+   {
+    "key": "filter_values:product2.name:process",
+    "kind": "defect",
+    "field": "population",
+    "step": 7,
+    "text": "Your filter on Product2.Name LIKE '%process%' keeps 0 rows. No value of Product2.Name contains 'process'; User.LastName does (1 rows). Check whether the condition belongs on User.LastName."
+   }
+  ],
+  "probes": {
+   "filter_values": 3
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "11",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "filter_values:product2.name:processing",
+    "kind": "defect",
+    "field": "population",
+    "step": 3,
+    "text": "Your filter on Product2.Name LIKE '%processing%' keeps 0 rows. No value of Product2.Name contains 'processing'; Knowledge__kav.FAQ_Answer__c does (17 rows). Check whether the condition belongs on Knowledge__kav.FAQ_Answer__c."
+   },
+   {
+    "key": "filter_values:productcategory.name:process",
+    "kind": "defect",
+    "field": "population",
+    "step": 4,
+    "text": "Your filter on ProductCategory.Name LIKE '%Process%' keeps 0 rows. No value of ProductCategory.Name contains 'Process'; User.LastName does (1 rows). Check whether the condition belongs on User.LastName."
+   },
+   {
+    "key": "join_keys:product2.id:orderitem.product2id",
+    "kind": "defect",
+    "field": "population",
+    "step": 5,
+    "text": "Your join Product2.Id = OrderItem.Product2Id matches 37 keys. With keys trimmed, without \"#\", case-folded, 39 match: 2 keys are lost to formatting (for example '#01tWt000006hVJeIAM' and '01tWt000006hVJeIAM'). With canonical keys your query returns #802Wt00000792tlIAA, 801Wt00000PGXwDIAX, #01tWt000006hVmfIAE, EduTech Advance, 1, not #802Wt00000792tlIAA, 801Wt00000PGXwDIAX, #01tWt000006hVmfIAE, None"
+   },
+   {
+    "key": "filter_values:product2.name:engine",
+    "kind": "defect",
+    "field": "population",
+    "step": 6,
+    "text": "Your filter on Product2.Name LIKE '%Engine%' keeps 0 rows. No value of Product2.Name contains 'Engine'; Knowledge__kav.FAQ_Answer__c does (64 rows). Check whether the condition belongs on Knowledge__kav.FAQ_Answer__c."
+   },
+   {
+    "key": "filter_values:product2.description:hardware",
+    "kind": "defect",
+    "field": "population",
+    "step": 6,
+    "text": "Your filter on Product2.Description LIKE '%hardware%' keeps 0 rows. No value of Product2.Description contains 'hardware'; Knowledge__kav.FAQ_Answer__c does (1 rows). Check whether the condition belongs on Knowledge__kav.FAQ_Answer__c."
+   }
+  ],
+  "probes": {
+   "filter_values": 4,
+   "join_keys": 1
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "11",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "filter_values:product2.name:processing",
+    "kind": "defect",
+    "field": "population",
+    "step": 5,
+    "text": "Your filter on Product2.Name LIKE '%processing%' keeps 0 rows. No value of Product2.Name contains 'processing'; Knowledge__kav.FAQ_Answer__c does (17 rows). Check whether the condition belongs on Knowledge__kav.FAQ_Answer__c."
+   },
+   {
+    "key": "filter_values:product2.description:aiprocessing",
+    "kind": "defect",
+    "field": "population",
+    "step": 6,
+    "text": "Your filter on Product2.Description LIKE '%AI processing%' keeps 0 rows. No value of Product2.Description contains 'AI processing'; VoiceCallTranscript__c.Body__c does (1 rows). Check whether the condition belongs on VoiceCallTranscript__c.Body__c."
+   },
+   {
+    "key": "filter_values:productcategory.name:processing",
+    "kind": "defect",
+    "field": "population",
+    "step": 6,
+    "text": "Your filter on ProductCategory.Name LIKE '%processing%' keeps 0 rows. No value of ProductCategory.Name contains 'processing'; Knowledge__kav.FAQ_Answer__c does (17 rows). Check whether the condition belongs on Knowledge__kav.FAQ_Answer__c."
+   }
+  ],
+  "probes": {
+   "filter_values": 4
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "11",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "filter_values:product2.name:processing",
+    "kind": "defect",
+    "field": "population",
+    "step": 2,
+    "text": "Your filter on Product2.Name LIKE '%processing%' keeps 0 rows. No value of Product2.Name contains 'processing'; Knowledge__kav.FAQ_Answer__c does (17 rows). Check whether the condition belongs on Knowledge__kav.FAQ_Answer__c."
+   },
+   {
+    "key": "filter_values:product2.external_id__c:processing",
+    "kind": "defect",
+    "field": "population",
+    "step": 3,
+    "text": "Your filter on Product2.External_ID__c LIKE '%processing%' keeps 0 rows. No value of Product2.External_ID__c contains 'processing'; Knowledge__kav.FAQ_Answer__c does (17 rows). Check whether the condition belongs on Knowledge__kav.FAQ_Answer__c."
+   },
+   {
+    "key": "filter_values:product2.name:process",
+    "kind": "defect",
+    "field": "population",
+    "step": 3,
+    "text": "Your filter on Product2.Name LIKE '%process%' keeps 0 rows. No value of Product2.Name contains 'process'; User.LastName does (1 rows). Check whether the condition belongs on User.LastName."
+   },
+   {
+    "key": "filter_values:productcategory.name:process",
+    "kind": "defect",
+    "field": "population",
+    "step": 3,
+    "text": "Your filter on ProductCategory.Name LIKE '%process%' keeps 0 rows. No value of ProductCategory.Name contains 'process'; User.LastName does (1 rows). Check whether the condition belongs on User.LastName."
+   }
+  ],
+  "probes": {
+   "filter_values": 4
+  }
+ },
+ {
+  "dataset": "crmarenapro",
+  "query": "11",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "filter_values:product2.name:processing",
+    "kind": "defect",
+    "field": "population",
+    "step": 4,
+    "text": "Your filter on Product2.Name LIKE '%Processing%' keeps 0 rows; LIKE '%processing%' keeps 0 rows. No value of Product2.Name contains 'Processing', 'processing'; Knowledge__kav.FAQ_Answer__c does (17, 17 rows). Check whether the condition belongs on Knowledge__kav.FAQ_Answer__c."
+   },
+   {
+    "key": "filter_values:product2.external_id__c:processing",
+    "kind": "defect",
+    "field": "population",
+    "step": 5,
+    "text": "Your filter on Product2.External_ID__c LIKE '%Processing%' keeps 0 rows. No value of Product2.External_ID__c contains 'Processing'; Knowledge__kav.FAQ_Answer__c does (17 rows). Check whether the condition belongs on Knowledge__kav.FAQ_Answer__c."
+   },
+   {
+    "key": "filter_values:product2.name:process",
+    "kind": "defect",
+    "field": "population",
+    "step": 5,
+    "text": "Your filter on Product2.Name LIKE '%Process%' keeps 0 rows. No value of Product2.Name contains 'Process'; User.LastName does (1 rows). Check whether the condition belongs on User.LastName."
+   }
+  ],
+  "probes": {
+   "filter_values": 3,
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "DEPS_DEV_V1",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "answer:exclusion:packageinfo.name",
+    "kind": "fork",
+    "field": "population",
+    "step": 10,
+    "text": "Your answer rests on step 8, whose condition Name NOT LIKE '%>%' drops 10941 of 661372 rows. Among them '@ecl/twig-component-carousel', '@douganderson444/panzoom-node', which your answer leaves out. The question does not state this exclusion. Check with one query whether keeping these rows changes your answer; keep them unless the question or the database description excludes them, and say in one "
+   }
+  ],
+  "probes": {
+   "limit": 2,
+   "exclusion": 1
+  }
+ },
+ {
+  "dataset": "DEPS_DEV_V1",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "extract:project_info.project_information:stars",
+    "kind": "defect",
+    "field": "extraction",
+    "step": 8,
+    "text": "Your pattern (\\d[\\d,]*)\\s+stars?\\b matches 617 of the 767 values of project_info.Project_Information that mention 'stars'. 150 mention 'stars' and do not match (for example 'an open issues count of 0, a stars count of 0,'). A wider pattern, r'(\\d[\\d,]*(?:\\.\\d+)?)\\s+stars?\\b|\\bstars?\\b(?:\\s+(?:count|number|total))?(?:\\s+(?:of|is|was|:))?\\s*(\\d[\\d,]*(?:\\.\\d+)?)' (take the first group that is not emp"
+   }
+  ],
+  "probes": {
+   "limit": 1,
+   "extract": 2
+  }
+ },
+ {
+  "dataset": "DEPS_DEV_V1",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "extract:project_info.project_information:stars",
+    "kind": "defect",
+    "field": "extraction",
+    "step": 6,
+    "text": "Your pattern ([\\d,]+) stars matches 589 of the 739 values of project_info.Project_Information that mention 'stars'. 150 mention 'stars' and do not match (for example 'an open issues count of 0, a stars count of 0,'). A wider pattern, r'(\\d[\\d,]*(?:\\.\\d+)?)\\s+stars?\\b|\\bstars?\\b(?:\\s+(?:count|number|total))?(?:\\s+(?:of|is|was|:))?\\s*(\\d[\\d,]*(?:\\.\\d+)?)' (take the first group that is not empty, rem"
+   }
+  ],
+  "probes": {
+   "limit": 2,
+   "extract": 3
+  }
+ },
+ {
+  "dataset": "DEPS_DEV_V1",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial4",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "extract:project_info.project_information:project",
+    "kind": "defect",
+    "field": "extraction",
+    "step": 7,
+    "text": "Your pattern The project (\\S+) .*?(\\d[\\d,]*) stars matches 500 of the 770 values of project_info.Project_Information that mention 'project'. 270 mention 'project' and do not match (for example 'The project libertydsnp'). Widen the pattern, or state why those values do not count."
+   }
+  ],
+  "probes": {
+   "limit": 2,
+   "extract": 1
+  }
+ },
+ {
+  "dataset": "DEPS_DEV_V1",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial5",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "extract:project_info.project_information:stars",
+    "kind": "defect",
+    "field": "extraction",
+    "step": 7,
+    "text": "Your pattern (\\d[\\d,]*)\\s+stars?\\b matches 617 of the 767 values of project_info.Project_Information that mention 'stars'. 150 mention 'stars' and do not match (for example 'an open issues count of 0, a stars count of 0,'). A wider pattern, r'(\\d[\\d,]*(?:\\.\\d+)?)\\s+stars?\\b|\\bstars?\\b(?:\\s+(?:count|number|total))?(?:\\s+(?:of|is|was|:))?\\s*(\\d[\\d,]*(?:\\.\\d+)?)' (take the first group that is not emp"
+   }
+  ],
+  "probes": {
+   "limit": 2,
+   "extract": 1
+  }
+ },
+ {
+  "dataset": "DEPS_DEV_V1",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "filter_values:packageinfo.name:leaflet",
+    "kind": "defect",
+    "field": "population",
+    "step": 5,
+    "text": "Your filter on packageinfo.Name = 'leaflet' keeps 0 rows; = 'react' keeps 0 rows. 182 rows hold 'leaflet' as one item of a longer value (for example '@dossierhq/leaflet'); 36216 rows hold 'react' as one item of a longer value (for example '@dxc-technology/halstack-react'). Match it as an item of the value (split the list, or LIKE)."
+   },
+   {
+    "key": "answer:exclusion:packageinfo.name",
+    "kind": "fork",
+    "field": "population",
+    "step": 12,
+    "text": "Your answer rests on step 11, whose condition Name NOT LIKE '%>%' drops 10923 of 337844 rows. Among them '@ecl/twig-component-carousel', '@douganderson444/panzoom-node', which your answer leaves out. The question does not state this exclusion. Check with one query whether keeping these rows changes your answer; keep them unless the question or the database description excludes them, and say in one"
+   }
+  ],
+  "probes": {
+   "limit": 2,
+   "filter_values": 1,
+   "exclusion": 1
+  }
+ },
+ {
+  "dataset": "DEPS_DEV_V1",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "DEPS_DEV_V1",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "extract:project_info.project_information:stars",
+    "kind": "defect",
+    "field": "extraction",
+    "step": 5,
+    "text": "Your pattern (\\d[\\d,]*)\\s+stars?\\b matches 617 of the 767 values of project_info.Project_Information that mention 'stars'. 150 mention 'stars' and do not match (for example 'an open issues count of 0, a stars count of 0,'). A wider pattern, r'(\\d[\\d,]*(?:\\.\\d+)?)\\s+stars?\\b|\\bstars?\\b(?:\\s+(?:count|number|total))?(?:\\s+(?:of|is|was|:))?\\s*(\\d[\\d,]*(?:\\.\\d+)?)' (take the first group that is not emp"
+   },
+   {
+    "key": "filter_values:packageinfo.name:typescript",
+    "kind": "defect",
+    "field": "population",
+    "step": 11,
+    "text": "Your filter on packageinfo.Name = 'typescript' keeps 0 rows. 2061 rows hold 'typescript' as one item of a longer value (for example '@dolittle/typescript.build'). Match it as an item of the value (split the list, or LIKE)."
+   }
+  ],
+  "probes": {
+   "limit": 2,
+   "extract": 1,
+   "filter_values": 1
+  }
+ },
+ {
+  "dataset": "DEPS_DEV_V1",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial4",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "filter_values:packageinfo.name:leaflet",
+    "kind": "defect",
+    "field": "population",
+    "step": 6,
+    "text": "Your filter on packageinfo.Name = 'leaflet' keeps 0 rows. 182 rows hold 'leaflet' as one item of a longer value (for example '@dossierhq/leaflet'). Match it as an item of the value (split the list, or LIKE)."
+   }
+  ],
+  "probes": {
+   "limit": 2,
+   "filter_values": 1
+  }
+ },
+ {
+  "dataset": "DEPS_DEV_V1",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial5",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "imdb",
+  "query": "10",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "imdb",
+  "query": "10",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "imdb",
+  "query": "10",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "imdb",
+  "query": "10",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "imdb",
+  "query": "10",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "imdb",
+  "query": "10",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "filter_values:keyword.keyword:superhero",
+    "kind": "fork",
+    "field": "population",
+    "step": 5,
+    "text": "Your filter on keyword.keyword = 'superhero' keeps 1 rows. 1 more row holds a value that differs from 'superhero' only in spacing, punctuation or case (for example 'super-hero'). Whether they count is for the question and the database description to say: if the description says such values are noisy or duplicated, compare on a normalised form (lower case, letters and digits only); if nothing says "
+   }
+  ],
+  "probes": {
+   "limit": 2,
+   "filter_values": 1
+  }
+ },
+ {
+  "dataset": "GITHUB_REPOS",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "filter_values:contents.sample_path:md",
+    "kind": "fork",
+    "field": "population",
+    "step": 5,
+    "text": "Your filter on contents.sample_path LIKE '%README.md' keeps 195 rows. 9 more rows hold a value that differs from 'README.md' only in case (for example 'readme.md'). With those rows included your query returns 204, 200, not 195, 191. Whether they count is for the question and the database description to say: if the description says such values are noisy or duplicated, compare on a normalised form ("
+   }
+  ],
+  "probes": {
+   "filter_values": 1,
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "GITHUB_REPOS",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "filter_values:contents.sample_path:md",
+    "kind": "fork",
+    "field": "population",
+    "step": 9,
+    "text": "Your filter on contents.sample_path = 'README.md' keeps 128 rows. 5 more rows hold a value that differs from 'README.md' only in case (for example 'readme.md'). With those rows included your query returns 133, 133, not 128, 128. Whether they count is for the question and the database description to say: if the description says such values are noisy or duplicated, compare on a normalised form (lowe"
+   }
+  ],
+  "probes": {
+   "limit": 5,
+   "join_match": 4,
+   "filter_values": 2
+  }
+ },
+ {
+  "dataset": "GITHUB_REPOS",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "GITHUB_REPOS",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial4",
+  "passed": null,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "GITHUB_REPOS",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial5",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "filter_values:contents.sample_path:md",
+    "kind": "fork",
+    "field": "population",
+    "step": 7,
+    "text": "Your filter on contents.sample_path = 'README.md' keeps 128 rows. 5 more rows hold a value that differs from 'README.md' only in case (for example 'readme.md'). Whether they count is for the question and the database description to say: if the description says such values are noisy or duplicated, compare on a normalised form (lower case, letters and digits only); if nothing says so, keep the exact"
+   }
+  ],
+  "probes": {
+   "limit": 1,
+   "filter_values": 3
+  }
+ },
+ {
+  "dataset": "GITHUB_REPOS",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "limit:9",
+    "kind": "defect",
+    "field": "population",
+    "step": 9,
+    "text": "Your query returned 200000 rows because of LIMIT 200000. Without the limit the same query has 3325634 rows. Re-run the query without the limit, or state why a sample is enough."
+   }
+  ],
+  "probes": {
+   "limit": 3
+  }
+ },
+ {
+  "dataset": "GITHUB_REPOS",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "filter_values:contents.sample_path:md",
+    "kind": "fork",
+    "field": "population",
+    "step": 8,
+    "text": "Your filter on contents.sample_path = 'README.md' keeps 128 rows. 5 more rows hold a value that differs from 'README.md' only in case (for example 'readme.md'). With those rows included your query returns 133, not 128. Whether they count is for the question and the database description to say: if the description says such values are noisy or duplicated, compare on a normalised form (lower case, le"
+   }
+  ],
+  "probes": {
+   "join_match": 2,
+   "limit": 3,
+   "filter_values": 2
+  }
+ },
+ {
+  "dataset": "GITHUB_REPOS",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "filter_values:contents.sample_path:md",
+    "kind": "fork",
+    "field": "population",
+    "step": 9,
+    "text": "Your filter on contents.sample_path = 'README.md' keeps 128 rows. 5 more rows hold a value that differs from 'README.md' only in case (for example 'readme.md'). With those rows included your query returns 133, not 128. Whether they count is for the question and the database description to say: if the description says such values are noisy or duplicated, compare on a normalised form (lower case, le"
+   }
+  ],
+  "probes": {
+   "limit": 2,
+   "join_match": 1,
+   "filter_values": 4
+  }
+ },
+ {
+  "dataset": "GITHUB_REPOS",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial4",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 2,
+   "join_match": 5
+  }
+ },
+ {
+  "dataset": "GITHUB_REPOS",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial5",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 2,
+   "join_match": 2
+  }
+ },
+ {
+  "dataset": "imdb",
+  "query": "5",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "imdb",
+  "query": "5",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "imdb",
+  "query": "5",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "imdb",
+  "query": "5",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "imdb",
+  "query": "5",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "imdb",
+  "query": "5",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "imdb",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "filter_values:movie_info.note:internet",
+    "kind": "fork",
+    "field": "population",
+    "step": 8,
+    "text": "Your filter on movie_info.note LIKE '%internet%' keeps 10810 rows. 35 more rows hold a value that differs from 'internet' only in spacing, punctuation or case (for example '(Internet)'). With those rows included your query returns 5000 rows, not 5000. Whether they count is for the question and the database description to say: if the description says such values are noisy or duplicated, compare on "
+   }
+  ],
+  "probes": {
+   "limit": 3,
+   "filter_values": 3
+  }
+ },
+ {
+  "dataset": "imdb",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "filter_values:movie_info.note:internet",
+    "kind": "fork",
+    "field": "population",
+    "step": 6,
+    "text": "Your filter on movie_info.note LIKE '%internet%' keeps 10810 rows. 35 more rows hold a value that differs from 'internet' only in spacing, punctuation or case (for example '(Internet)'). Whether they count is for the question and the database description to say: if the description says such values are noisy or duplicated, compare on a normalised form (lower case, letters and digits only); if nothi"
+   }
+  ],
+  "probes": {
+   "limit": 1,
+   "filter_values": 1
+  }
+ },
+ {
+  "dataset": "imdb",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "imdb",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "imdb",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "imdb",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "10",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "10",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "10",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "10",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "10",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "10",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": false,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "krama",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "krama",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "krama",
+  "query": "3",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "3",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "3",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "3",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "3",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "3",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "imdb",
+  "query": "9",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "imdb",
+  "query": "9",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "imdb",
+  "query": "9",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "filter_values:company_name.name:lionsgate",
+    "kind": "fork",
+    "field": "population",
+    "step": 5,
+    "text": "Your filter on company_name.name LIKE 'Lionsgate%' keeps 10 rows. 13 more rows hold a value that differs from 'Lionsgate' only in spacing, punctuation or case (for example 'Lions Gate Films'). With those rows included your query returns 23 rows, not 10. Whether they count is for the question and the database description to say: if the description says such values are noisy or duplicated, compare o"
+   }
+  ],
+  "probes": {
+   "filter_values": 1
+  }
+ },
+ {
+  "dataset": "imdb",
+  "query": "9",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "filter_values:company_name.name:lionsgate",
+    "kind": "defect",
+    "field": "population",
+    "step": 5,
+    "text": "Your filter on company_name.name LIKE '%lionsgate%' keeps 0 rows. 23 more rows hold a value that differs from 'lionsgate' only in spacing, punctuation or case (for example 'Lions Gate Films'). With those rows included your query returns 23 rows, not 0. Whether they count is for the question and the database description to say: if the description says such values are noisy or duplicated, compare on"
+   }
+  ],
+  "probes": {
+   "filter_values": 2
+  }
+ },
+ {
+  "dataset": "imdb",
+  "query": "9",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "filter_values:company_name.name:lionsgate",
+    "kind": "fork",
+    "field": "population",
+    "step": 4,
+    "text": "Your filter on company_name.name LIKE '%Lionsgate%' keeps 10 rows. 13 more rows hold a value that differs from 'Lionsgate' only in spacing, punctuation or case (for example 'Lions Gate Films'). With those rows included your query returns 23 rows, not 10. Whether they count is for the question and the database description to say: if the description says such values are noisy or duplicated, compare "
+   }
+  ],
+  "probes": {
+   "limit": 2,
+   "filter_values": 1
+  }
+ },
+ {
+  "dataset": "imdb",
+  "query": "9",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 3
+  }
+ },
+ {
+  "dataset": "krama",
+  "query": "4",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "4",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "4",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "4",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "4",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "4",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "6",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "6",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "krama",
+  "query": "6",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "6",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "krama",
+  "query": "6",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "6",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "imdb",
+  "query": "4",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "imdb",
+  "query": "4",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 5
+  }
+ },
+ {
+  "dataset": "imdb",
+  "query": "4",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "imdb",
+  "query": "4",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 4
+  }
+ },
+ {
+  "dataset": "imdb",
+  "query": "4",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "imdb",
+  "query": "4",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "krama",
+  "query": "7",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "7",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "7",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "7",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "7",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "7",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "extract:files.content:respectively",
+    "kind": "defect",
+    "field": "extraction",
+    "step": 9,
+    "text": "Your pattern ((?:[A-Za-z]+[-_/.]?\\d+(?:,\\s*)?)+?)\\s+((?:[a-z]+\\s+){0,4}?[a-z]+)\\s+((?:[A-Z][A-Z0-9]+,\\s*)*[A-Z][A-Z0-9]+),?\\s*respectively matches 16 of the 103 values of files.content that mention 'respectively'. 87 mention 'respectively' and do not match (for example 'at Basin were 240 and 30 529, respectively.\n[October08'). A wider pattern, r'(\\d[\\d,]*(?:\\.\\d+)?)\\s+respectivelys?\\b|\\brespective"
+   }
+  ],
+  "probes": {
+   "extract": 1
+  }
+ },
+ {
+  "dataset": "krama",
+  "query": "5",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "krama",
+  "query": "5",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "filter_values:beach_water_temperature.beach_name:kings",
+    "kind": "fork",
+    "field": "population",
+    "step": 18,
+    "text": "Your filter on beach_water_temperature.beach_name LIKE 'Kings%' keeps 82 rows. 9 more rows hold a value that differs from 'Kings' only in spacing, punctuation or case (for example 'King's Campground'). With those rows included your query returns 8 rows, not 7. Whether they count is for the question and the database description to say: if the description says such values are noisy or duplicated, co"
+   }
+  ],
+  "probes": {
+   "limit": 2,
+   "filter_values": 1
+  }
+ },
+ {
+  "dataset": "krama",
+  "query": "5",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "5",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "filter_values:beach_water_temperature.beach_name:kings",
+    "kind": "fork",
+    "field": "population",
+    "step": 12,
+    "text": "In Python, your test on beach_water_temperature.beach_name contains 'kings' keeps 99 rows. 9 more rows hold a value that differs from 'kings' only in spacing, punctuation or case (for example 'King's Campground'). Whether they count is for the question and the database description to say: if the description says such values are noisy or duplicated, compare on a normalised form (lower case, letters"
+   }
+  ],
+  "probes": {
+   "limit": 1,
+   "filter_values": 1
+  }
+ },
+ {
+  "dataset": "krama",
+  "query": "5",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "5",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "krama",
+  "query": "9",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "9",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "9",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "9",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "9",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "9",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "imdb",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 3
+  }
+ },
+ {
+  "dataset": "imdb",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "imdb",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "imdb",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "imdb",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 4
+  }
+ },
+ {
+  "dataset": "imdb",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "filter_values:company_name.country_code:united",
+    "kind": "defect",
+    "field": "population",
+    "step": 5,
+    "text": "Your filter on company_name.country_code LIKE '%united%' keeps 0 rows. No value of company_name.country_code contains 'united'; company_name.name does (482 rows). Check whether the condition belongs on company_name.name."
+   }
+  ],
+  "probes": {
+   "limit": 1,
+   "filter_values": 1
+  }
+ },
+ {
+  "dataset": "stockindex",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "stockindex",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "stockindex",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "stockindex",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "stockindex",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "stockindex",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "usaspending",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "filter_values:agency_aliases.surface_form:airforce",
+    "kind": "defect",
+    "field": "population",
+    "step": 5,
+    "text": "Your filter on agency_aliases.surface_form LIKE '%air force%' keeps 0 rows. No value of agency_aliases.surface_form contains 'air force'; contracts.awarding_sub_agency does (1077 rows). Check whether the condition belongs on contracts.awarding_sub_agency."
+   }
+  ],
+  "probes": {
+   "limit": 3,
+   "filter_values": 1
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "usaspending",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "extract:contract_amounts.amount_text:dollars",
+    "kind": "defect",
+    "field": "extraction",
+    "step": 7,
+    "text": "Your pattern ^\\s*\\$?\\s*([0-9][0-9,]*(\\.[0-9]+)?)\\s*(USD|dollars)?\\s*$ matches 388 of the 396 values of contract_amounts.amount_text that mention 'dollars'. 8 mention 'dollars' and do not match (for example 't of several hundred thousand dollars fuels EVERT'). Widen the pattern, or state why those values do not count."
+   },
+   {
+    "key": "extract:contract_amounts.amount_text:usd",
+    "kind": "defect",
+    "field": "extraction",
+    "step": 7,
+    "text": "Your pattern ^\\s*\\$?\\s*([0-9][0-9,]*(\\.[0-9]+)?)\\s*([KMB])\\s*(USD)?\\s*$ matches 134 of the 258 values of contract_amounts.amount_text that mention 'USD'. 124 mention 'USD' and do not match (for example '0.00 USD'). Widen the pattern, or state why those values do not count."
+   }
+  ],
+  "probes": {
+   "limit": 3,
+   "extract": 2
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "10",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "usaspending",
+  "query": "10",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "usaspending",
+  "query": "10",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 3
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "10",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "10",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "usaspending",
+  "query": "10",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "stockindex",
+  "query": "3",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "stockindex",
+  "query": "3",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "stockindex",
+  "query": "3",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "stockindex",
+  "query": "3",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "stockindex",
+  "query": "3",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "stockindex",
+  "query": "3",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "date_parse:python:index_trade.date",
+    "kind": "defect",
+    "field": "window",
+    "step": 8,
+    "text": "Your filter on index_trade.Date (parsed dates in Python) keeps 64252 rows. 64254 rows have a date from 2000-01-01 to 2021-05-31 once the values are parsed: the filter misses 2 of them (for example 'May 31, 2021 at 12:00 AM'). Date holds times of day, and a comparison with a date stops at midnight. Compare with the start of the next day, or state why those rows do not count."
+   },
+   {
+    "key": "open:index_trade.date",
+    "kind": "defect",
+    "field": "window",
+    "step": 9,
+    "text": "Your answer rests on the filter of step 8 on index_trade.Date, which misses 2 rows. No later step parsed the dates. Redo the filter on parsed dates before answering, or state why the answer does not depend on it."
+   }
+  ],
+  "probes": {
+   "limit": 1,
+   "date_parse": 1
+  }
+ },
+ {
+  "dataset": "imdb",
+  "query": "3",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 3
+  }
+ },
+ {
+  "dataset": "imdb",
+  "query": "3",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "imdb",
+  "query": "3",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "imdb",
+  "query": "3",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "imdb",
+  "query": "3",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 3
+  }
+ },
+ {
+  "dataset": "imdb",
+  "query": "3",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "usaspending",
+  "query": "3",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "3",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "usaspending",
+  "query": "3",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "3",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "usaspending",
+  "query": "3",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "3",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "usaspending",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "extract:contracts.generated_internal_id:cont",
+    "kind": "defect",
+    "field": "extraction",
+    "step": 7,
+    "text": "Your pattern CONT_AWD_(.+?)_\\d+_ matches 9708 of the 9921 values of contracts.generated_internal_id that mention 'CONT'. 213 mention 'CONT' and do not match (for example 'CONT_AWD_1202RZ2'). Widen the pattern, or state why those values do not count."
+   }
+  ],
+  "probes": {
+   "extract": 2
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "usaspending",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": false,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "usaspending",
+  "query": "6",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "6",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "usaspending",
+  "query": "6",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "6",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "6",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "usaspending",
+  "query": "6",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "4",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "usaspending",
+  "query": "4",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "usaspending",
+  "query": "4",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "4",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "4",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "extract:contracts.generated_internal_id:cont",
+    "kind": "defect",
+    "field": "extraction",
+    "step": 11,
+    "text": "Your pattern CONT_AWD_(.+?)_\\d{4}_ matches 9708 of the 9921 values of contracts.generated_internal_id that mention 'CONT'. 213 mention 'CONT' and do not match (for example 'CONT_AWD_1202RZ2'). Widen the pattern, or state why those values do not count."
+   }
+  ],
+  "probes": {
+   "limit": 2,
+   "extract": 1
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "4",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "5",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "5",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "5",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "5",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "usaspending",
+  "query": "5",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "5",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "extract:contract_amounts.amount_text:thousand",
+    "kind": "defect",
+    "field": "extraction",
+    "step": 7,
+    "text": "Your pattern \\$[\\d,]+(\\.\\d+)?|\\d[\\d,]*(\\.\\d+)?\\s*(million|billion|thousand|M|B|K)\\b matches 254 of the 688 values of contract_amounts.amount_text that mention 'thousand'. 434 mention 'thousand' and do not match (for example 'announced in the hundreds of thousands range.'). Widen the pattern, or state why those values do not count."
+   }
+  ],
+  "probes": {
+   "extract": 2
+  }
+ },
+ {
+  "dataset": "krama",
+  "query": "8",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "8",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "8",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": false,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "8",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "8",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "krama",
+  "query": "8",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": false,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "usaspending",
+  "query": "7",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "7",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 4
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "7",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "7",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "7",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "usaspending",
+  "query": "7",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "8",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "filter_values:agency_aliases.surface_form:airforce",
+    "kind": "defect",
+    "field": "population",
+    "step": 5,
+    "text": "Your filter on agency_aliases.surface_form LIKE '%air force%' keeps 0 rows. No value of agency_aliases.surface_form contains 'air force'; contracts.awarding_sub_agency does (1077 rows). Check whether the condition belongs on contracts.awarding_sub_agency."
+   }
+  ],
+  "probes": {
+   "filter_values": 1
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "8",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "usaspending",
+  "query": "8",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": false,
+  "warnings": [
+   {
+    "key": "filter_values:contract_amounts.amount_text:lockheed",
+    "kind": "defect",
+    "field": "population",
+    "step": 11,
+    "text": "Your filter on contract_amounts.amount_text LIKE '%lockheed%' keeps 0 rows. 32 more rows hold a value that differs from 'lockheed' only in case (for example 'A substantial sum, typical for the Department of Defense's aircraft manufacturin'). With those rows included your query returns 32 rows, not 0. Whether they count is for the question and the database description to say: if the description say"
+   }
+  ],
+  "probes": {
+   "limit": 1,
+   "filter_values": 1
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "8",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "usaspending",
+  "query": "8",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "8",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "yelp",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "yelp",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "yelp",
+  "query": "1",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "yelp",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "yelp",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "yelp",
+  "query": "1",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "yelp",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "yelp",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "yelp",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "yelp",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "yelp",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "yelp",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "yelp",
+  "query": "5",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "yelp",
+  "query": "5",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "yelp",
+  "query": "5",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "yelp",
+  "query": "5",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "yelp",
+  "query": "5",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "yelp",
+  "query": "5",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "9",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "usaspending",
+  "query": "9",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "9",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "9",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "9",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 3
+  }
+ },
+ {
+  "dataset": "usaspending",
+  "query": "9",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "yelp",
+  "query": "4",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "yelp",
+  "query": "4",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "yelp",
+  "query": "4",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "yelp",
+  "query": "4",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "yelp",
+  "query": "4",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "yelp",
+  "query": "4",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "stockindex",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "stockindex",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "stockindex",
+  "query": "2",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "stockindex",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "stockindex",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "stockindex",
+  "query": "2",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "yelp",
+  "query": "7",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "yelp",
+  "query": "7",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "yelp",
+  "query": "7",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "yelp",
+  "query": "7",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "yelp",
+  "query": "7",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "yelp",
+  "query": "7",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "date_field:fork",
+    "kind": "fork",
+    "field": "date_field",
+    "step": 4,
+    "text": "Your filter puts the period 2016-01-01 to 2016-12-31 on date, which selects 1271 review records. With the same period, on user.yelping_since it selects 396, 396 of them the same. The readings answer different questions. Decide from the wording of the question and its definitions which event the period belongs to, compute that reading, and give one answer (do not list the other readings as alternat"
+   }
+  ],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "yelp",
+  "query": "6",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "yelp",
+  "query": "6",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "yelp",
+  "query": "6",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "yelp",
+  "query": "6",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "yelp",
+  "query": "6",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "yelp",
+  "query": "6",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "date_parse:python:review.date",
+    "kind": "defect",
+    "field": "window",
+    "step": 7,
+    "text": "Your filter on review.date (strptime with 6 formats in Python) keeps 114 rows. 115 rows have a date from 2016-01-01 to 2016-06-30 once the values are parsed: the filter misses 1 of them (for example 'June 30, 2016 at 07:27 PM'). date holds times of day, and a comparison with a date stops at midnight. Compare with the start of the next day, or state why those rows do not count."
+   },
+   {
+    "key": "open:review.date",
+    "kind": "defect",
+    "field": "window",
+    "step": 8,
+    "text": "Your answer rests on the filter of step 7 on review.date, which misses 1 rows. No later step parsed the dates. Redo the filter on parsed dates before answering, or state why the answer does not depend on it."
+   }
+  ],
+  "probes": {
+   "limit": 1,
+   "date_parse": 1
+  }
+ },
+ {
+  "dataset": "yelp",
+  "query": "3",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "yelp",
+  "query": "3",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "date_parse:sql:review.date",
+    "kind": "defect",
+    "field": "window",
+    "step": 3,
+    "text": "Your filter on review.date keeps 65 rows. 211 rows have a date from 2018-01-01 to 2018-12-31 once the values are parsed: the filter misses 146 of them (for example '01 May 2018, 16:14'). date mixes 3 date formats. The values parse with these formats: '%B %d, %Y at %I:%M %p', '%Y-%m-%d %H:%M:%S', '%d %b %Y, %H:%M'. On parsed dates your query returns 211, not 65. Parse with these formats before filt"
+   }
+  ],
+  "probes": {
+   "limit": 1,
+   "date_parse": 1
+  }
+ },
+ {
+  "dataset": "yelp",
+  "query": "3",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "yelp",
+  "query": "3",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "yelp",
+  "query": "3",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "yelp",
+  "query": "3",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "imdb",
+  "query": "6",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 7
+  }
+ },
+ {
+  "dataset": "imdb",
+  "query": "6",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "imdb",
+  "query": "6",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "imdb",
+  "query": "6",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "extract:movie_info.info:japan",
+    "kind": "defect",
+    "field": "extraction",
+    "step": 11,
+    "text": "Your pattern (Japan|USA):.*?(\\d{4}) matches 0 of the 27 values of movie_info.info that mention 'Japan' (sample). 27 mention 'Japan' and do not match (for example 'A young japaneese girl in'). Widen the pattern, or state why those values do not count."
+   }
+  ],
+  "probes": {
+   "limit": 3,
+   "extract": 1
+  }
+ },
+ {
+  "dataset": "imdb",
+  "query": "6",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "imdb",
+  "query": "6",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "imdb",
+  "query": "7",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "imdb",
+  "query": "7",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "imdb",
+  "query": "7",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "imdb",
+  "query": "7",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": false,
+  "warnings": [],
+  "probes": {
+   "limit": 2
+  }
+ },
+ {
+  "dataset": "imdb",
+  "query": "7",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 3
+  }
+ },
+ {
+  "dataset": "imdb",
+  "query": "7",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 3
+  }
+ },
+ {
+  "dataset": "imdb",
+  "query": "8",
+  "condition": "probe-silent",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [
+   {
+    "key": "join_match:cast_info.person_id:aka_name.person_id",
+    "kind": "defect",
+    "field": "population",
+    "step": 8,
+    "text": "Your lookup cast_info.person_id = aka_name.person_id finds a partner for 0 of 5915 keys in a sample (0%). Trimming, case and embedded integer ids match no more (for example 'NM####1000950' and '1000750' have no partner). If the two columns name the same entities, they encode them differently. Decode the keys before joining, or state why the rest should be dropped."
+   },
+   {
+    "key": "join_match:aka_name.person_id:cast_info.person_id",
+    "kind": "defect",
+    "field": "population",
+    "step": 8,
+    "text": "Your lookup aka_name.person_id = cast_info.person_id finds a partner for 0 of 11778 keys in a sample (0%). Trimming, case and embedded integer ids match no more (for example '100016' and 'NM####1000016' have no partner). If the two columns name the same entities, they encode them differently. Decode the keys before joining, or state why the rest should be dropped."
+   }
+  ],
+  "probes": {
+   "join_match": 2
+  }
+ },
+ {
+  "dataset": "imdb",
+  "query": "8",
+  "condition": "probe-silent",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "imdb",
+  "query": "8",
+  "condition": "probe-silent",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "imdb",
+  "query": "8",
+  "condition": "derived",
+  "trial": "trial1",
+  "passed": true,
+  "warnings": [],
+  "probes": {
+   "limit": 1
+  }
+ },
+ {
+  "dataset": "imdb",
+  "query": "8",
+  "condition": "derived",
+  "trial": "trial2",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ },
+ {
+  "dataset": "imdb",
+  "query": "8",
+  "condition": "derived",
+  "trial": "trial3",
+  "passed": true,
+  "warnings": [],
+  "probes": {}
+ }
+]

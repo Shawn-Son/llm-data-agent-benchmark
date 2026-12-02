@@ -1,0 +1,69 @@
+{
+  "population": {
+    "text": "Books in books_info whose categories mark them as 'Children's Books', joined to their reviews in the review table, restricted to reviews posted from 2020 onwards.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "categories indicates 'Children's Books'",
+    "review_time is in 2020 or later (no upper bound stated)",
+    "average review rating for the book is at least 4.5"
+  ],
+  "date_field": {
+    "field": "review.review_time",
+    "alternatives": [],
+    "reason": "The question says 'based on reviews from 2020 onwards', so the period applies to when the review was posted, which is review.review_time.",
+    "columns": [
+      "review.review_time"
+    ]
+  },
+  "window": {
+    "start": "2020-01-01",
+    "end": null,
+    "basis": "stated"
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "mean",
+    "of": "review.rating for reviews of each book within the window",
+    "per": [
+      "books_info.book_id"
+    ]
+  },
+  "denominator": "the number of in-window reviews for each book",
+  "rank": {
+    "by": null,
+    "direction": null,
+    "limit": null
+  },
+  "output": "List of qualifying book titles (with book_id) whose mean in-window review rating is at least 4.5.",
+  "forks": [
+    {
+      "field": "population_unmatched",
+      "options": [
+        "keep books with no reviews from 2020 onwards",
+        "drop books with no matching in-window reviews"
+      ],
+      "chosen": "drop",
+      "reason": "A book without qualifying reviews has no average rating, so it cannot meet the at-least-4.5 condition."
+    },
+    {
+      "field": "window",
+      "options": [
+        "reviews from 2020 onwards with no end date",
+        "reviews from 2020 through 2023 (database coverage end)"
+      ],
+      "chosen": "reviews from 2020 onwards with no end date",
+      "reason": "The question says 'from 2020 onwards' and does not bound the end."
+    },
+    {
+      "field": "aggregate.of",
+      "options": [
+        "average of all review ratings per book",
+        "average of per-book averages"
+      ],
+      "chosen": "average of all review ratings per book",
+      "reason": "'average rating ... based on reviews' means the mean over the review rows."
+    }
+  ],
+  "question": "Which books categorized as 'Children's Books' have received an average rating of at least 4.5 based on reviews from 2020 onwards?"
+}

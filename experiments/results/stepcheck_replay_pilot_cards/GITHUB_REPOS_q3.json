@@ -1,0 +1,72 @@
+{
+  "population": {
+    "text": "Commit messages in the commits table whose repo_name is a repository that uses the Shell programming language (per languages.language_description) and is licensed under Apache-2.0 (per licenses.license).",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "The repository uses the Shell programming language, as recorded in languages.language_description",
+    "The repository is licensed under Apache-2.0, as recorded in licenses.license",
+    "The commit message exists (is not null or empty)",
+    "The commit message is shorter than 1,000 characters",
+    "The commit message does not begin with 'merge' (case handling not stated)",
+    "The commit message does not begin with 'update' (case handling not stated)",
+    "The commit message does not begin with 'test' (case handling not stated)"
+  ],
+  "date_field": {
+    "field": null,
+    "alternatives": [],
+    "reason": "",
+    "columns": [
+      "commits.author",
+      "commits.committer"
+    ]
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "basis": null
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "count",
+    "of": "commit messages (commits.message) meeting all filters",
+    "per": []
+  },
+  "denominator": null,
+  "rank": {
+    "by": null,
+    "direction": null,
+    "limit": null
+  },
+  "output": "A single integer: the number of qualifying commit messages.",
+  "forks": [
+    {
+      "field": "filters",
+      "options": [
+        "Shell is the repository's primary language (largest byte share in languages.language_description)",
+        "Shell appears anywhere in languages.language_description"
+      ],
+      "chosen": "Shell appears anywhere in languages.language_description",
+      "reason": "The question says 'repositories that use the Shell programming language', which means any use, not primary language."
+    },
+    {
+      "field": "filters",
+      "options": [
+        "Prefix match is case-sensitive, so 'Merge' or 'UPDATE' are kept",
+        "Prefix match is case-insensitive, so 'Merge', 'UPDATE', 'Test' are excluded"
+      ],
+      "chosen": "Prefix match is case-insensitive, so 'Merge', 'UPDATE', 'Test' are excluded",
+      "reason": "The question quotes lowercase words 'merge', 'update', 'test' without specifying case; treating them as words in a message is the common reading."
+    },
+    {
+      "field": "filters",
+      "options": [
+        "Length measured on commits.message",
+        "Length measured on commits.subject"
+      ],
+      "chosen": "Length measured on commits.message",
+      "reason": "The question says 'commit messages', and the message field holds the full commit message."
+    }
+  ],
+  "question": "How many commit messages are found in repositories that use the Shell programming language and are licensed under Apache-2.0, where each message exists, is shorter than 1,000 characters, and does not begin with 'merge', 'update', or 'test'?"
+}

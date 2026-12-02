@@ -1,0 +1,13 @@
+{
+ "dataset": "googlelocal",
+ "columns": 12,
+ "key_like": [
+  "business_description.gmap_id",
+  "review.time"
+ ],
+ "joins": [],
+ "mined": [],
+ "held_out": true,
+ "review_join_failures": [],
+ "seconds": 0.2
+}

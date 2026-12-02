@@ -1,0 +1,78 @@
+{
+  "population": {
+    "text": "Books in books_info whose categories include 'Literature & Fiction', written in English, and whose average rating across matching reviews in review_database is exactly 5.0.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "Category is 'Literature & Fiction' (from books_info.categories)",
+    "Book is English-language",
+    "Average rating of the book's reviews equals 5.0"
+  ],
+  "date_field": {
+    "field": null,
+    "alternatives": [],
+    "reason": "",
+    "columns": [
+      "review.review_time"
+    ]
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "basis": null
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "mean",
+    "of": "review.rating per book (joined on review.purchase_id = books_info.book_id)",
+    "per": [
+      "books_info.book_id"
+    ]
+  },
+  "denominator": "all reviews of the book in review_database",
+  "rank": {
+    "by": null,
+    "direction": null,
+    "limit": null
+  },
+  "output": "All matching books: title, author, and book_id (plus their average rating, 5.0).",
+  "forks": [
+    {
+      "field": "population",
+      "options": [
+        "Books with a perfect average rating, where books with no reviews are excluded",
+        "Books with a perfect average rating, where books with no reviews are treated as unmatched and kept"
+      ],
+      "chosen": "Books with a perfect average rating, where books with no reviews are excluded",
+      "reason": "A book with no reviews has no average rating, so it cannot have a perfect average of 5.0."
+    },
+    {
+      "field": "filters",
+      "options": [
+        "English-language determined from the details field (Language entry)",
+        "English-language determined from the title or description text"
+      ],
+      "chosen": "English-language determined from the details field (Language entry)",
+      "reason": "The question asks for English-language books; the details field typically holds a Language entry, the most direct source."
+    },
+    {
+      "field": "filters",
+      "options": [
+        "Category match on any entry in books_info.categories",
+        "Category match only on the top-level category"
+      ],
+      "chosen": "Category match on any entry in books_info.categories",
+      "reason": "The question says books 'in the Literature & Fiction category' without specifying a level, so any listed category counts."
+    },
+    {
+      "field": "population_unmatched",
+      "options": [
+        "drop",
+        "keep"
+      ],
+      "chosen": "drop",
+      "reason": "Only books with reviews can have an average rating of 5.0, so unreviewed books are excluded."
+    }
+  ],
+  "question": "Which English-language books in the 'Literature & Fiction' category have a perfect average rating of 5.0? Return all matching books."
+}

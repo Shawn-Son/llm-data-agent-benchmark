@@ -1,0 +1,67 @@
+{
+  "population": {
+    "text": "The single lead with Id 00QWt0000089AekMAE, assessed against its latest voice call transcripts (VoiceCallTranscript__c linked by LeadId__c) and the relevant knowledge articles, for the four BANT factors (Budget, Authority, Need, Timeline).",
+    "unmatched": "unknown"
+  },
+  "filters": [
+    "Lead Id equals 00QWt0000089AekMAE (leading '#' and trailing whitespace may need normalising before matching)",
+    "Use the latest discussions, i.e. the most recent voice call transcript(s) for this lead",
+    "Qualification is judged against the four BANT factors: Budget, Authority, Need, Timeline",
+    "Return only the BANT factors that the lead fails to meet, or state that it can be qualified"
+  ],
+  "date_field": {
+    "field": "VoiceCallTranscript__c.CreatedDate",
+    "alternatives": [
+      "VoiceCallTranscript__c.EndTime__c"
+    ],
+    "reason": "The question says 'latest discussions', which is a ranking by recency of the call records, not a bounded period; CreatedDate is the call's record date, with EndTime__c as the alternative for when the discussion ended.",
+    "columns": [
+      "VoiceCallTranscript__c.CreatedDate",
+      "VoiceCallTranscript__c.EndTime__c",
+      "Lead.CreatedDate",
+      "Lead.ConvertedDate",
+      "knowledge__kav: no date column in the description"
+    ]
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "basis": null
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "none",
+    "of": "BANT qualification verdict for the lead, derived from the latest voice call transcript(s) and knowledge articles",
+    "per": [
+      "lead Id"
+    ]
+  },
+  "denominator": null,
+  "rank": {
+    "by": "VoiceCallTranscript__c.CreatedDate for calls linked to the lead",
+    "direction": "desc",
+    "limit": null
+  },
+  "output": "A yes/no answer on whether the lead can be qualified; if no, the failing BANT factor(s) from {'Budget', 'Authority', 'Need', 'Timeline'}, as a list.",
+  "forks": [
+    {
+      "field": "rank.limit",
+      "options": [
+        "only the single most recent transcript",
+        "all transcripts, weighing the latest ones most"
+      ],
+      "chosen": "all transcripts, weighing the latest ones most",
+      "reason": "'latest discussions' is plural and the qualification guide asks to look for the voice call transcripts with the lead, so the full set is read with recency weighting."
+    },
+    {
+      "field": "date_field",
+      "options": [
+        "VoiceCallTranscript__c.CreatedDate",
+        "VoiceCallTranscript__c.EndTime__c"
+      ],
+      "chosen": "VoiceCallTranscript__c.CreatedDate",
+      "reason": "'latest discussions' orders calls by when they were recorded; EndTime__c would only matter if calls overlap or are recorded out of order."
+    }
+  ],
+  "question": "Can this lead be qualified based on the latest discussions? If the answer is no, which factors—'Budget', 'Authority', 'Need', or 'Timeline'—are responsible? Return only one or several of the four BANT factors that the lead qualification fails to meet (i.e. 'Budget', 'Authority', 'Need', 'Timeline').\n\n## Lead qualification guide.\nLook for the voice call transcripts with the lead and relevant knowledge articles to justify the lead qualification.\n\n- Lead Id to be considered is: 00QWt0000089AekMAE"
+}

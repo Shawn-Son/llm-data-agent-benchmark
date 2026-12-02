@@ -1,0 +1,15 @@
+{
+ "dataset": "bookreview",
+ "columns": 18,
+ "key_like": [
+  "books_info.book_id",
+  "books_info.rating_number",
+  "books_info.subtitle",
+  "review.purchase_id"
+ ],
+ "joins": [],
+ "mined": [],
+ "held_out": true,
+ "review_join_failures": [],
+ "seconds": 0.4
+}

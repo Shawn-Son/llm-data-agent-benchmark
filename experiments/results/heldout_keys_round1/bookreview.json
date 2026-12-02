@@ -1,0 +1,40 @@
+{
+ "dataset": "bookreview",
+ "columns": 18,
+ "key_like": [
+  "books_info.book_id",
+  "books_info.rating_number",
+  "books_info.subtitle",
+  "review.purchase_id"
+ ],
+ "joins": [
+  {
+   "a": "books_info.book_id",
+   "b": "review.purchase_id",
+   "a_keys": 200,
+   "b_keys": 200,
+   "raw_matches": 0,
+   "form_a": "the part after the last separator",
+   "form_b": "the part after the last separator",
+   "matches": 200,
+   "unmatched_a": 0,
+   "unmatched_written_differently": 0.0
+  },
+  {
+   "a": "books_info.rating_number",
+   "b": "review.purchase_id",
+   "a_keys": 106,
+   "b_keys": 200,
+   "raw_matches": 0,
+   "form_a": "as written",
+   "form_b": "the part after the last separator",
+   "matches": 68,
+   "unmatched_a": 38,
+   "unmatched_written_differently": 0.0
+  }
+ ],
+ "mined": [],
+ "held_out": true,
+ "review_join_failures": [],
+ "seconds": 0.4
+}

@@ -1,0 +1,91 @@
+{
+  "population": {
+    "text": "CPC technology areas (CPC level 4 groups) in Germany, built from the primary CPC codes (first = true) of patents granted in the second half of 2019, scored by the exponential moving average (smoothing factor 0.1) of their yearly patent filing counts.",
+    "unmatched": "unknown"
+  },
+  "filters": [
+    "Patent is from Germany (country_code of the patent is DE, as given in Patents_info)",
+    "Patent was granted in the second half of 2019",
+    "Only primary CPC entries (first = true in the cpc field) are used; each patent is counted once per CPC group even if the code is listed multiple times",
+    "CPC groups are considered at hierarchy level 4",
+    "EMA covers every year from the group's first filing year to its last, with years without filings counted as zero",
+    "Exponential moving average uses smoothing factor 0.1"
+  ],
+  "date_field": {
+    "field": "publicationinfo.grant_date",
+    "alternatives": [
+      "publicationinfo.publication_date",
+      "publicationinfo.filing_date",
+      "publicationinfo.priority_date"
+    ],
+    "reason": "The question says 'patents granted in the second half of 2019', which names the grant event, so grant_date carries the period.",
+    "columns": [
+      "publicationinfo.grant_date",
+      "publicationinfo.publication_date",
+      "publicationinfo.filing_date",
+      "publicationinfo.priority_date"
+    ]
+  },
+  "window": {
+    "start": "2019-07-01",
+    "end": "2019-12-31",
+    "basis": "stated"
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "ratio",
+    "of": "exponential moving average (smoothing factor 0.1) of yearly count of distinct patents per CPC level-4 group, with the best year being the year with the highest EMA value",
+    "per": [
+      "CPC group code (level 4 symbol)",
+      "filing year"
+    ]
+  },
+  "denominator": null,
+  "rank": {
+    "by": "EMA value of filings per year for each CPC level-4 group",
+    "direction": "desc",
+    "limit": null
+  },
+  "output": "For each CPC level-4 group: the full title (cpc_definition.titleFull), the CPC group code (symbol), and the best year (the year with the highest EMA; ties go to the earliest year), ranked by EMA.",
+  "forks": [
+    {
+      "field": "rank.limit",
+      "options": [
+        "all CPC groups with the highest EMA (no limit)",
+        "a single top CPC group"
+      ],
+      "chosen": "all CPC groups with the highest EMA (no limit)",
+      "reason": "The question says 'Find the CPC technology areas ... with the highest exponential moving average' without giving a number, so it is read as a ranking of all groups with no cutoff."
+    },
+    {
+      "field": "window",
+      "options": [
+        "grant_date between 2019-07-01 and 2019-12-31",
+        "grant year 2019 counted through each filing year"
+      ],
+      "chosen": "grant_date between 2019-07-01 and 2019-12-31",
+      "reason": "The question says 'granted in the second half of 2019', so the grant date must fall within July to December 2019."
+    },
+    {
+      "field": "filters",
+      "options": [
+        "country from Patents_info country_code = DE",
+        "inventor or assignee location in Germany"
+      ],
+      "chosen": "country from Patents_info country_code = DE",
+      "reason": "The question says 'in Germany' and the hint names country_code in Patents_info as the location field."
+    },
+    {
+      "field": "date_field",
+      "options": [
+        "publicationinfo.grant_date",
+        "publicationinfo.publication_date",
+        "publicationinfo.filing_date",
+        "publicationinfo.priority_date"
+      ],
+      "chosen": "publicationinfo.grant_date",
+      "reason": "The question says 'patents granted in the second half of 2019', which names the grant event, so grant_date carries the period."
+    }
+  ],
+  "question": "Find the CPC technology areas in Germany with the highest exponential moving average of patent filings each year (smoothing factor 0.1) for patents granted in the second half of 2019. Include the full title, CPC group code, and the best year for each CPC group at level 4."
+}

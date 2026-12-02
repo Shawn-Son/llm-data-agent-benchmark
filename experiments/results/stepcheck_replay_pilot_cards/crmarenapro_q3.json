@@ -1,0 +1,56 @@
+{
+  "population": {
+    "text": "The single opportunity with Id 006Wt000007BGGjIAO, compared against the tasks (activities) linked to it, to judge whether its StageName fits the work recorded for it.",
+    "unmatched": "unknown"
+  },
+  "filters": [
+    "Opportunity Id equals 006Wt000007BGGjIAO (ids may carry a leading # and need normalising before the join)",
+    "Tasks considered are those whose WhatId refers to this opportunity",
+    "Answer must be one of the stage labels: Qualification, Discovery, Quote, Negotiation, Closed"
+  ],
+  "date_field": {
+    "field": null,
+    "alternatives": [],
+    "reason": "",
+    "columns": [
+      "Opportunity.CreatedDate",
+      "Opportunity.CloseDate",
+      "Task.ActivityDate",
+      "Quote.CreatedDate",
+      "Quote.ExpirationDate",
+      "Event.StartDateTime",
+      "VoiceCallTranscript__c.CreatedDate",
+      "VoiceCallTranscript__c.EndTime__c"
+    ]
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "basis": null
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "none",
+    "of": "the opportunity's StageName compared with the subjects, statuses and descriptions of its tasks",
+    "per": []
+  },
+  "denominator": null,
+  "rank": {
+    "by": null,
+    "direction": null,
+    "limit": null
+  },
+  "output": "A single stage label from ('Qualification', 'Discovery', 'Quote', 'Negotiation', 'Closed') giving the correct stage for this opportunity; if the current StageName is already correct, that label is returned.",
+  "forks": [
+    {
+      "field": "population",
+      "options": [
+        "Only the Task table supplies the activity evidence",
+        "Tasks plus Event and VoiceCallTranscript__c records linked to the opportunity"
+      ],
+      "chosen": "Only the Task table supplies the activity evidence",
+      "reason": "The question says 'the tasks for this opportunity', naming tasks specifically."
+    }
+  ],
+  "question": "Is the stage name accurately representing the tasks for this opportunity? If it is not, what should the appropriate stage name be? Return only the correct stage label among ('Qualification', 'Discovery', 'Quote', 'Negotiation', 'Closed').\n\n- Opportunity Id to be considered is: 006Wt000007BGGjIAO"
+}

@@ -1,0 +1,67 @@
+{
+  "population": {
+    "text": "Patents in publication_database.publicationinfo whose citation field references a UNIV CALIFORNIA-assigned patent, grouped by the citing patent's assignee, with each citing patent's primary CPC subclasses (cpc entries flagged first = true) resolved to titleFull in CPCDefinition_database.cpc_definition.",
+    "unmatched": "unknown"
+  },
+  "filters": [
+    "The cited patents must be assigned to UNIV CALIFORNIA.",
+    "Exclude citing assignees that are UNIV CALIFORNIA itself.",
+    "Use only primary CPC codes (cpc entries with first = true).",
+    "Report the full title (titleFull) of the CPC subclass associated with each citation."
+  ],
+  "date_field": {
+    "field": null,
+    "alternatives": [],
+    "reason": "",
+    "columns": [
+      "publicationinfo.publication_date",
+      "publicationinfo.filing_date",
+      "publicationinfo.grant_date",
+      "publicationinfo.priority_date",
+      "cpc_definition.dateRevised"
+    ]
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "basis": null
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "count_distinct",
+    "of": "citing patents per citing assignee and CPC subclass",
+    "per": [
+      "citing assignee (publicationinfo.Patents_info)",
+      "primary CPC subclass (publicationinfo.cpc, first = true)",
+      "cpc_definition.titleFull"
+    ]
+  },
+  "denominator": null,
+  "rank": {
+    "by": null,
+    "direction": null,
+    "limit": null
+  },
+  "output": "A list of citing assignee names (excluding UNIV CALIFORNIA) paired with the full titles (titleFull) of the primary CPC subclasses of the citing patents that cite UNIV CALIFORNIA patents.",
+  "forks": [
+    {
+      "field": "aggregate.of",
+      "options": [
+        "distinct citing assignee and subclass pairs only",
+        "count of citing patents per assignee and subclass"
+      ],
+      "chosen": "distinct citing assignee and subclass pairs only",
+      "reason": "The question asks which assignees and what subclass titles, not how many citations."
+    },
+    {
+      "field": "filters",
+      "options": [
+        "subclass = first four characters of the CPC code (e.g. G06F)",
+        "subclass = full CPC group code"
+      ],
+      "chosen": "subclass = first four characters of the CPC code (e.g. G06F)",
+      "reason": "The question asks for CPC subclasses, which are four-character symbols, and the titles are looked up by subclass symbol."
+    }
+  ],
+  "question": "Which assignees, excluding UNIV CALIFORNIA itself, have cited patents assigned to UNIV CALIFORNIA, and what are the titles of the primary CPC subclasses associated with these citations? Please provide the name of each citing assignee together with the full title of the CPC subclass."
+}

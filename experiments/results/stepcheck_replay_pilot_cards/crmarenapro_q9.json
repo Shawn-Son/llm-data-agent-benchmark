@@ -1,0 +1,85 @@
+{
+  "population": {
+    "text": "Support cases in the support database that were closed within the past 6 quarters, grouped by the state of the case's account (Account.ShippingState), measured by closure time (closeddate minus createddate).",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "Only cases with a closure date (closed cases) within the window",
+    "Cases must be linked to an account whose ShippingState gives a state",
+    "Question asks for states, so cases are attributed to the account's shipping state"
+  ],
+  "date_field": {
+    "field": "Case.closeddate",
+    "alternatives": [
+      "Case.createddate"
+    ],
+    "reason": "The question asks about closure time in the past 6 quarters, so the period applies to when the case was closed (closeddate); createddate is only used to compute the duration.",
+    "columns": [
+      "Case.closeddate",
+      "Case.createddate",
+      "knowledge__kav.id (no date field; omitted)",
+      "casehistory__c.createddate",
+      "emailmessage.messagedate",
+      "livechattranscript.endtime (no date field in table list; omitted)"
+    ]
+  },
+  "window": {
+    "start": null,
+    "end": "2022-10-26",
+    "basis": "relative"
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "mean",
+    "of": "case closure time in days (closeddate minus createddate) per case",
+    "per": [
+      "Account.ShippingState"
+    ]
+  },
+  "denominator": "number of closed cases in the window per state, as the average is taken over those cases",
+  "rank": {
+    "by": "average case closure time per state",
+    "direction": "asc",
+    "limit": 1
+  },
+  "output": "The two-letter abbreviation of the state with the lowest average closure time, e.g. CA.",
+  "forks": [
+    {
+      "field": "window",
+      "options": [
+        "6 calendar quarters back from 2022-10-26 (starting 2021-01-01)",
+        "last 6 full quarters before the current quarter (2021-04-01 to 2022-09-30)"
+      ],
+      "chosen": "6 calendar quarters back from 2022-10-26 (starting 2021-01-01)",
+      "reason": "The question says 'past 6 quarters' relative to today's date 2022-10-26; the exact start depends on the quarter convention, so the window is relative and the start is left to the convention used."
+    },
+    {
+      "field": "aggregate.func",
+      "options": [
+        "mean closure time per state",
+        "median closure time per state"
+      ],
+      "chosen": "mean closure time per state",
+      "reason": "The question asks for the quickest closure time without naming a statistic; mean is the default summary."
+    },
+    {
+      "field": "population",
+      "options": [
+        "state taken from Account.ShippingState via Case.accountid",
+        "state taken from Contact or other address source"
+      ],
+      "chosen": "state taken from Account.ShippingState via Case.accountid",
+      "reason": "Account.ShippingState is the only state field in the schema and is linked to cases through accountid."
+    },
+    {
+      "field": "date_field",
+      "options": [
+        "Case.closeddate",
+        "Case.createddate"
+      ],
+      "chosen": "Case.closeddate",
+      "reason": "The question asks about closure time in the past 6 quarters, so the period applies to when the case was closed (closeddate); createddate is only used to compute the duration."
+    }
+  ],
+  "question": "Which states have the quickest case closure time in the past 6 quarters? Return only the two-letter abbreviation of the most matching state (eg. CA).\n\n- Today's date: 2022-10-26"
+}

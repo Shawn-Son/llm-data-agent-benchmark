@@ -1,0 +1,68 @@
+{
+  "population": {
+    "text": "BRCA patients in the PanCancer Atlas whose vital status is alive, matched to their mutation records in Mutation_Data via clinical_info.Patient_description and Mutation_Data.ParticipantBarcode.",
+    "unmatched": "unknown"
+  },
+  "filters": [
+    "Cancer type acronym equals BRCA (Breast Invasive Carcinoma)",
+    "Patient is alive (vital status alive)",
+    "Histological type is grouped as the breakdown dimension",
+    "Gene is CDH1 (Mutation_Data.Hugo_Symbol = 'CDH1') for the mutation counts"
+  ],
+  "date_field": {
+    "field": null,
+    "alternatives": [],
+    "reason": "",
+    "columns": []
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "basis": null
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "ratio",
+    "of": "percentage of patients in each histological type carrying at least one CDH1 mutation",
+    "per": [
+      "histological type"
+    ]
+  },
+  "denominator": "all alive BRCA patients in each histological type (from clinical_info), not only mutated patients",
+  "rank": {
+    "by": "percentage of alive BRCA patients with a CDH1 mutation, per histological type",
+    "direction": "desc",
+    "limit": 3
+  },
+  "output": "The top three histological types (name plus CDH1-mutated percentage), ordered from highest to lowest.",
+  "forks": [
+    {
+      "field": "denominator",
+      "options": [
+        "all alive BRCA patients in each histological type",
+        "only alive BRCA patients who have any mutation record in Mutation_Data"
+      ],
+      "chosen": "all alive BRCA patients in each histological type",
+      "reason": "'percentage of ... patients' implies the full patient population per histological type; patients with no mutation data count as non-mutated."
+    },
+    {
+      "field": "aggregate.of",
+      "options": [
+        "patients with at least one CDH1 mutation (distinct patients)",
+        "count of CDH1 mutation rows"
+      ],
+      "chosen": "patients with at least one CDH1 mutation (distinct patients)",
+      "reason": "The question asks for the percentage of patients showing CDH1 mutations, so patients are counted, not mutation events."
+    },
+    {
+      "field": "filters",
+      "options": [
+        "all mutation filters (any FILTER value)",
+        "only FILTER = 'PASS' mutation calls"
+      ],
+      "chosen": "all mutation filters (any FILTER value)",
+      "reason": "The question states no filter status; FILTER is not mentioned."
+    }
+  ],
+  "question": "Among BRCA patients in the PanCancer Atlas who are alive, which top three histological types show the highest percentage of CDH1 gene mutations?"
+}

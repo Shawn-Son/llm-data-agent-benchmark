@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <title>Counterfactual probes for a data agent</title>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0.8 L9.4 5 L0 9.2 z" fill="#17223B"/>
+    </marker>
+    <marker id="arr-rust" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0.8 L9.4 5 L0 9.2 z" fill="#C4512D"/>
+    </marker>
+    <style>
+      .serif { font-family: Charter, 'Bitstream Charter', 'Source Serif 4', Georgia, serif; }
+      .sans  { font-family: 'IBM Plex Sans', 'Helvetica Neue', Helvetica, 'Nimbus Sans', Arial, sans-serif; }
+      .mono  { font-family: 'IBM Plex Mono', Menlo, 'DejaVu Sans Mono', monospace; }
+      .navy  { fill: #17223B; }
+      .rust  { fill: #C4512D; }
+      .gray  { fill: #6E6C66; }
+      .tag   { font-size: 11px; font-weight: 700; letter-spacing: 1.3px; fill: #86837B; }
+      .h     { font-size: 20px; font-weight: 700; fill: #17223B; }
+      .b     { font-weight: 700; }
+      .card  { fill: #F3EFE6; stroke: #E6DFD1; stroke-width: 1; }
+      .hair  { stroke: #DDD6C8; stroke-width: 1; }
+      .code  { font-size: 13px; fill: #E9E6DD; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="900" fill="#FBF9F5"/>
+
+  <!-- header -->
+  <text x="60" y="62" class="sans rust b" font-size="12" letter-spacing="1.5">OUR METHOD · COUNTERFACTUAL PROBES</text>
+  <text x="60" y="110" class="serif navy b" font-size="37">Probe each step: re-run it with one rewrite and compare</text>
+
+  <!-- phases -->
+  <line x1="60" y1="194" x2="1540" y2="194" class="hair"/>
+  <g class="sans">
+    <text x="60" y="180" class="serif rust b" font-size="24">01</text>
+    <text x="98" y="179" class="navy b" font-size="16">Before the run</text>
+    <text x="222" y="179" class="gray" font-size="13">once per question</text>
+    <text x="460" y="180" class="serif rust b" font-size="24">02</text>
+    <text x="498" y="179" class="navy b" font-size="16">At every step</text>
+    <text x="612" y="179" class="gray" font-size="13">after each tool call</text>
+    <text x="1200" y="180" class="serif rust b" font-size="24">03</text>
+    <text x="1238" y="179" class="navy b" font-size="16">Before the answer</text>
+    <text x="1388" y="179" class="gray" font-size="13">once per run</text>
+  </g>
+
+  <!-- 01 card -->
+  <rect x="60" y="212" width="360" height="232" rx="10" class="card"/>
+  <g class="sans">
+    <text x="80" y="240" class="tag">CARD · ONE LLM CALL</text>
+    <text x="80" y="269" class="serif h">List the forks. Do not choose.</text>
+    <text x="80" y="299" class="gray" font-size="13.5" font-style="italic">“Who had the quickest average turnaround</text>
+    <text x="80" y="317" class="gray" font-size="13.5" font-style="italic">… among agents in April 2023?”</text>
+    <text x="80" y="349" class="navy" font-size="13.5">April 2023 could be read on</text>
+    <circle cx="86" cy="370" r="3" fill="none" stroke="#17223B" stroke-width="1.3"/>
+    <text x="98" y="375" class="mono navy" font-size="13">Opportunity.CreatedDate</text>
+    <circle cx="86" cy="392" r="3" fill="none" stroke="#17223B" stroke-width="1.3"/>
+    <text x="98" y="397" class="mono navy" font-size="13">Contract.CompanySignedDate</text>
+    <text x="80" y="427" class="gray" font-size="13">Both readings go on the card.</text>
+  </g>
+  <line x1="240" y1="444" x2="240" y2="466" stroke="#17223B" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- 01 resolve -->
+  <rect x="60" y="468" width="360" height="300" rx="10" class="card"/>
+  <g class="sans">
+    <text x="80" y="496" class="tag">RESOLVE · ON THE DATA, NO LLM</text>
+    <text x="80" y="525" class="serif h">Run each reading on the data</text>
+    <text x="80" y="559" class="navy" font-size="13.5">April on CreatedDate</text>
+    <text x="400" y="559" class="mono navy b" font-size="13" text-anchor="end">30 opportunities</text>
+    <text x="80" y="583" class="navy" font-size="13.5">April on CompanySignedDate</text>
+    <text x="400" y="583" class="mono navy b" font-size="13" text-anchor="end">1</text>
+    <text x="80" y="607" class="navy" font-size="13.5">selected by both</text>
+    <text x="400" y="607" class="mono navy b" font-size="13" text-anchor="end">0</text>
+    <line x1="80" y1="621" x2="400" y2="621" class="hair"/>
+    <text x="80" y="647" class="rust b" font-size="14">Live fork: probe it during the run</text>
+    <text x="80" y="687" class="gray" font-size="12.5">Dropped here, never shown to the agent:</text>
+    <text x="80" y="709" class="gray" font-size="12.5"><tspan class="mono" font-size="12">tip.date</tspan>  no key link to reviews</text>
+    <text x="80" y="729" class="gray" font-size="12.5"><tspan class="mono" font-size="12">hours</tspan>  holds no dates</text>
+    <text x="80" y="749" class="gray" font-size="12.5">two columns that select the same rows</text>
+  </g>
+
+  <!-- 02 agent session -->
+  <rect x="460" y="212" width="350" height="412" rx="14" fill="#16213A"/>
+  <g class="mono code">
+    <text x="484" y="247" font-size="14" font-weight="700" fill="#FFFFFF">Agent session</text>
+    <text x="484" y="285" fill="#8E99B3">1</text>
+    <text x="510" y="285">SELECT * FROM review LIMIT 5</text>
+    <text x="484" y="323" fill="#8E99B3">2</text>
+    <text x="510" y="323">SELECT DISTINCT business_ref</text>
+    <text x="510" y="343">FROM review</text>
+    <text x="510" y="363" fill="#F2B45A" font-weight="700">WHERE date LIKE '2018%'</text>
+    <text x="510" y="419" fill="#7E8AA6" font-style="italic">harness re-runs step 2</text>
+    <text x="484" y="477" fill="#FF9E80" font-weight="700">!</text>
+    <text x="510" y="477" fill="#FF9E80" font-weight="700">warning received</text>
+    <text x="484" y="515" fill="#8E99B3">3</text>
+    <text x="510" y="515" fill="#6CC7BA">d = parse(r['date'])</text>
+    <text x="510" y="535" fill="#6CC7BA">keep rows with d.year == 2018</text>
+    <text x="484" y="573" fill="#8E99B3">4</text>
+    <text x="510" y="573">join businesses,</text>
+    <text x="510" y="593">count those with parking</text>
+  </g>
+  <line x1="812" y1="358" x2="848" y2="358" stroke="#17223B" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="848" y1="472" x2="813" y2="472" stroke="#C4512D" stroke-width="1.5" marker-end="url(#arr-rust)"/>
+
+  <!-- 02 probe -->
+  <rect x="850" y="212" width="310" height="228" rx="10" class="card"/>
+  <g class="sans">
+    <text x="870" y="240" class="tag">PROBE · SAME DATABASE, READ-ONLY</text>
+    <text x="870" y="269" class="serif h">Step 2 again, one rewrite</text>
+    <text x="870" y="297" class="tag" font-size="10.5">AS WRITTEN</text>
+    <text x="870" y="317" class="mono navy" font-size="13">date LIKE '2018%'</text>
+    <text x="1140" y="317" class="mono navy b" font-size="13" text-anchor="end">65 rows</text>
+    <text x="870" y="345" class="tag" font-size="10.5">REWRITTEN</text>
+    <text x="870" y="365" class="mono navy" font-size="13">parsed date in 2018</text>
+    <text x="1140" y="365" class="mono navy b" font-size="13" text-anchor="end">211 rows</text>
+    <line x1="870" y1="380" x2="1140" y2="380" class="hair"/>
+    <text x="870" y="405" class="rust b" font-size="15">146 rows missed</text>
+    <text x="870" y="425" class="gray" font-size="12.5">review.date mixes three date formats</text>
+  </g>
+  <line x1="1005" y1="440" x2="1005" y2="458" stroke="#17223B" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- 02 warning -->
+  <rect x="850" y="460" width="310" height="164" rx="12" fill="#FFFFFF" stroke="#C4512D" stroke-width="2"/>
+  <g class="sans">
+    <text x="870" y="487" class="rust b" font-size="13.5">Warning, sent right after step 2</text>
+    <text x="870" y="512" class="navy" font-size="12.5">Your filter on review.date keeps 65 rows.</text>
+    <text x="870" y="530" class="navy" font-size="12.5">211 rows have a 2018 date once the values</text>
+    <text x="870" y="548" class="navy" font-size="12.5">are parsed: the filter misses 146, for</text>
+    <text x="870" y="566" class="navy" font-size="12.5">example '01 May 2018, 16:14'.</text>
+    <text x="870" y="590" class="navy" font-size="12.5">Parse the dates before filtering,</text>
+    <text x="870" y="608" class="navy" font-size="12.5">or state why.</text>
+  </g>
+
+  <!-- 02 the rewrites -->
+  <g class="sans">
+    <text x="460" y="672" class="navy b" font-size="15">Defect probes</text>
+    <text x="566" y="672" class="gray" font-size="13">rewrites that should change nothing</text>
+    <line x1="460" y1="684" x2="810" y2="684" class="hair"/>
+    <text x="460" y="706" class="navy" font-size="13.5">Drop the LIMIT</text>
+    <text x="810" y="706" class="gray" font-size="13" text-anchor="end">rows cut before a later step</text>
+    <line x1="460" y1="716" x2="810" y2="716" class="hair"/>
+    <text x="460" y="738" class="navy" font-size="13.5">Parse the dates</text>
+    <text x="810" y="738" class="mono navy" font-size="12.5" text-anchor="end">65 → 211 rows</text>
+    <line x1="460" y1="748" x2="810" y2="748" class="hair"/>
+    <text x="460" y="770" class="navy" font-size="13.5">Canonicalise the join keys</text>
+    <text x="810" y="770" class="mono navy" font-size="12.5" text-anchor="end">122 → 163 keys match</text>
+
+    <text x="850" y="672" class="navy b" font-size="15">Fork probe</text>
+    <text x="934" y="672" class="gray" font-size="13">a reading the card listed</text>
+    <line x1="850" y1="684" x2="1160" y2="684" class="hair"/>
+    <text x="850" y="706" class="navy" font-size="13.5">Period on the other date column</text>
+    <line x1="850" y1="716" x2="1160" y2="716" class="hair"/>
+    <text x="850" y="738" class="mono navy" font-size="12.5">30 vs 1 opportunities, none shared</text>
+  </g>
+
+  <!-- 03 open defects -->
+  <rect x="1200" y="212" width="340" height="246" rx="10" class="card"/>
+  <g class="sans">
+    <text x="1220" y="240" class="tag">OPEN DEFECTS</text>
+    <text x="1220" y="269" class="serif h">Was it ever fixed?</text>
+    <circle cx="1226" cy="301" r="5" fill="#2E8C80"/>
+    <text x="1242" y="306" class="navy b" font-size="13.5">Dates parsed in a later step</text>
+    <text x="1242" y="326" class="gray" font-size="13">closed, nothing more is sent</text>
+    <circle cx="1226" cy="361" r="5" fill="#C4512D"/>
+    <text x="1242" y="366" class="navy b" font-size="13.5">Never redone</text>
+    <text x="1242" y="386" class="gray" font-size="13">one reminder before the answer:</text>
+    <text x="1242" y="413" class="navy" font-size="12.5" font-style="italic">“Your answer rests on the filter of</text>
+    <text x="1242" y="431" class="navy" font-size="12.5" font-style="italic">step 2, which misses 146 rows.”</text>
+  </g>
+
+  <!-- 03 margin notes -->
+  <g class="sans">
+    <line x1="1200" y1="500" x2="1540" y2="500" class="hair"/>
+    <text x="1200" y="528" class="navy b" font-size="14.5">No ground truth</text>
+    <text x="1200" y="549" class="gray" font-size="13">A probe compares two executions,</text>
+    <text x="1200" y="567" class="gray" font-size="13">never an answer.</text>
+    <line x1="1200" y1="590" x2="1540" y2="590" class="hair"/>
+    <text x="1200" y="618" class="navy b" font-size="14.5">One LLM call</text>
+    <text x="1200" y="639" class="gray" font-size="13">The card. Resolve, probe and warn</text>
+    <text x="1200" y="657" class="gray" font-size="13">are code.</text>
+    <line x1="1200" y1="680" x2="1540" y2="680" class="hair"/>
+    <text x="1200" y="708" class="navy b" font-size="14.5">Counts, not opinions</text>
+    <text x="1200" y="729" class="gray" font-size="13">Every warning states what the</text>
+    <text x="1200" y="747" class="gray" font-size="13">rewrite changed.</text>
+  </g>
+
+  <!-- takeaway -->
+  <rect x="60" y="798" width="1480" height="56" rx="10" fill="#16213A"/>
+  <text x="84" y="832" class="sans" font-size="16.5" fill="#FFFFFF"><tspan font-weight="700">Why it works.</tspan> A silent failure is a choice whose alternative changes the result. The probe runs the alternative.</text>
+
+  <text x="60" y="880" class="sans gray" font-size="11.5">Row counts are from our Haiku runs on DataAgentBench (yelp q3, crmarenapro q12 and q13). The agent's step 3 is illustrative.</text>
+</svg>

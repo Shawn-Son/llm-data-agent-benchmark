@@ -1,0 +1,53 @@
+{
+  "population": {
+    "text": "Sales transactions (across all countries and stores) for the track(s) titled 'Street Hype' by artist Brucqe Maginnis, resolved across duplicate track records in the tracks table, grouped by store.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "tracks.title matches 'Street Hype' (allowing for minor variations in formatting)",
+    "tracks.artist matches 'Brucqe Maginnis' (allowing for minor spelling variations)",
+    "include all track_id records that represent the same real-world track (entity resolution across duplicates)",
+    "include sales in all countries (USA, UK, Canada, Germany, France)",
+    "include sales across all stores (iTunes, Spotify, Apple Music, Amazon Music, Google Play)"
+  ],
+  "date_field": {
+    "field": null,
+    "alternatives": [],
+    "reason": "",
+    "columns": [
+      "tracks.year"
+    ]
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "basis": null
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "sum",
+    "of": "sales.revenue_usd",
+    "per": [
+      "sales.store"
+    ]
+  },
+  "denominator": null,
+  "rank": {
+    "by": "total sales.revenue_usd per store",
+    "direction": "desc",
+    "limit": 1
+  },
+  "output": "The name of the store with the highest total revenue_usd from 'Street Hype' by Brucqe Maginnis across all countries, along with its total revenue.",
+  "forks": [
+    {
+      "field": "population",
+      "options": [
+        "Only the track_id rows whose title and artist exactly match the question",
+        "All duplicate track_id rows representing the same real-world track after entity resolution"
+      ],
+      "chosen": "All duplicate track_id rows representing the same real-world track after entity resolution",
+      "reason": "The hint says different track_ids can represent the same real-world track and must be resolved; 'Street Hype' is the song, not a single record."
+    }
+  ],
+  "question": "Which store earned the most revenue in USD from Brucqe Maginnis' song 'Street Hype' across all countries?"
+}
