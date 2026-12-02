@@ -218,6 +218,20 @@ def port_from_sockets(sockets):
 
 # ------------------------------------------------------------------ services (copy of native104.services, port parameterised)
 
+def clean_dump_folder(folder):
+    """Claude Code leaves empty `.claude/.cc-writes` trackers in directories it is given (seen since Nov 3);
+    mongorestore treats a `.claude` folder in a dump folder as an invalid database name and fails. Remove only
+    `.claude` folders that hold nothing but empty directories; anything else is left and reported."""
+    removed, kept = [], []
+    for d in sorted(Path(folder).rglob('.claude')):
+        if not d.is_dir(): continue
+        if all(p.is_dir() and not any(p.iterdir()) for p in d.rglob('*')):
+            shutil.rmtree(d); removed.append(str(d))
+        else: kept.append(str(d))
+    if removed or kept: print('DUMP_CLEAN', json.dumps({'removed': removed, 'kept': kept}), flush=True)
+    return removed, kept
+
+
 def services_port(project, root, rt, port):
     sockname = f'mongodb-{port}.sock'
     rt.mkdir(parents=True, exist_ok=False); sock = rt / 'sockets'; sock.mkdir(mode=0o700)
@@ -239,6 +253,7 @@ def services_port(project, root, rt, port):
                 with (root / f'query_{ds}' / c['sql_file']).open('rb') as f: run(ps + ['-d', name], stdin=f, stdout=subprocess.DEVNULL)
                 run(ps + ['-d', name, '-c', 'GRANT USAGE ON SCHEMA public TO dab_readonly; GRANT SELECT ON ALL TABLES IN SCHEMA public TO dab_readonly;'])
             elif c['db_type'] == 'mongo':
+                clean_dump_folder(root / f'query_{ds}' / c['dump_folder'])
                 run(['singularity', 'exec', '--bind', str(rt) + ':' + str(rt), '--bind', str(root) + ':' + str(root) + ':ro', str(mongo),
                      'mongorestore', '--uri', 'mongodb://' + urllib.parse.quote(str(sock / sockname), safe=''), '--nsInclude', c['db_name'] + '.*', str(root / f'query_{ds}' / c['dump_folder'])])
         print('DATABASES_LOADED', ds, flush=True)

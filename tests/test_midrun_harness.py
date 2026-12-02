@@ -434,3 +434,13 @@ def test_sp_variant_pins_prompt_and_tools():
     out = M.midrun_command(cmd, simple=False, sp=True)
     assert '--bare' not in out and out[out.index('--tools') + 1] == 'Bash,Read,Edit'
     assert out[out.index('--system-prompt') + 1] == M.SP_SYSTEM
+
+
+def test_clean_dump_folder_removes_only_empty_claude_trackers(tmp_path):
+    import midrun104 as M
+    (tmp_path / '.claude' / '.cc-writes').mkdir(parents=True)
+    (tmp_path / 'sub' / '.claude').mkdir(parents=True); (tmp_path / 'sub' / '.claude' / 'x.json').write_text('{}')
+    (tmp_path / 'db' ).mkdir(); (tmp_path / 'db' / 'c.bson').write_bytes(b'')
+    removed, kept = M.clean_dump_folder(tmp_path)
+    assert removed == [str(tmp_path / '.claude')] and kept == [str(tmp_path / 'sub' / '.claude')]
+    assert (tmp_path / 'db' / 'c.bson').exists()
