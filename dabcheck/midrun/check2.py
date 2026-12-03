@@ -88,8 +88,8 @@ def step_prompt(card: Dict[str, Any], text: str, ops: List[Op], description: str
             '\n\nOperations found in the code:\n' + anchors +
             '\n\n1. Role of the step. "explore": it looks at the data (schemas, formats, samples, counts, distinct values, sanity '
             'checks, connection tests), or it is a draft that failed or did not run. "build": it creates a table, file or variable '
-            'set that later steps use. "answer": it computes the value, ranking or list the question asks for. Use the description '
-            'and the output to decide.\n'
+            'set that later steps use. "answer": it computes the value, ranking or list the question asks for, even when the agent calls it a first attempt or '
+            'goes on to verify it afterwards. Use the description and the output to decide.\n'
             '2. Only for "build" and "answer": for each card field among ' + ', '.join(FIELDS) + ' that the MAIN computation of the '
             'step sets, compare the code with the card. Ignore diagnostic queries and prints inside the step. "mismatch" only '
             'when the main computation clearly differs from the card in a way that would change the answer; "consistent" when it '
