@@ -20,6 +20,7 @@ RECORDED = ('Write', 'Edit', 'MultiEdit', 'NotebookEdit')
 CONTEXT_LIMIT = 9500
 LLM_TIMEOUT_S = 15.0       # per API request; with check_ops' 40 s deadline the hook ends well inside its 60 s timeout
 LLM_MAX_RETRIES = 1
+LLM_TIMEOUT_V2_S = 25.0    # checker v2: one larger call per step (two attempts stay inside the 60 s hook timeout)
 
 
 class _ArgError(Exception):
@@ -40,6 +41,7 @@ def _parse(argv):
     p.add_argument('--model', required=True)
     p.add_argument('--noop', action='store_true')
     p.add_argument('--round', type=int, default=None)
+    p.add_argument('--checker', type=int, default=1, choices=(1, 2))
     return p.parse_args(argv)
 
 
@@ -48,15 +50,17 @@ def _append(folder: Path, rows) -> None:
         for r in rows: f.write(json.dumps(r, ensure_ascii=False, default=str) + '\n')
 
 
-def _llm(model: str, budget: float):
+def _llm(model: str, budget: float, timeout: float = LLM_TIMEOUT_S):
     if os.environ.get('DABCHECK_MIDRUN_FAKE_LLM') == '1':
         from dabcheck.llm import MockLLM
+        fake = os.environ.get('DABCHECK_MIDRUN_FAKE_REPLY')      # tests of the v2 path: the reply to give
+        if fake: return MockLLM(handler=lambda u, s, t: fake)
         return MockLLM(handler=lambda u, s, t: json.dumps({'verdict': 'unclear', 'used': '', 'preferred': '', 'reason': 'fake'}))
     import anthropic
     from dabcheck.llm import LLM
     llm = LLM(model=model, cheap_model=model, allowed_models={model}, cache=False, budget_usd=budget, max_retries=LLM_MAX_RETRIES)
     # dabcheck.llm.LLM has no timeout parameter: replace its client with a short-timeout one
-    llm._client = anthropic.Anthropic(api_key=llm.api_key, max_retries=LLM_MAX_RETRIES, timeout=LLM_TIMEOUT_S)
+    llm._client = anthropic.Anthropic(api_key=llm.api_key, max_retries=LLM_MAX_RETRIES, timeout=timeout)
     return llm
 
 
@@ -120,9 +124,11 @@ def _run(argv, stdin):
     remaining = ledger.remaining(qkey)
     llm, llm_error = None, None
     if remaining > 0:
-        try: llm = _llm(args.model, remaining)
+        try: llm = _llm(args.model, remaining, LLM_TIMEOUT_V2_S) if args.checker == 2 else _llm(args.model, remaining)
         except Exception as e: llm_error = f'{type(e).__name__}: {str(e)[:200]}'
     from dabcheck.midrun import ledger as ledger_mod
+    if args.checker == 2:
+        return _run_v2(args, data, folder, card, text, ops, llm, llm_error, remaining, ledger, qkey, base, tail, step)
     texts = []
 
     def on_verdict(op, v):
@@ -142,6 +148,41 @@ def _run(argv, stdin):
     check_ops(card, ops, llm, budget_exhausted=remaining <= 0, on_verdict=on_verdict)
     if not texts: return None
     return json.dumps({'hookSpecificOutput': {'hookEventName': 'PostToolUse', 'additionalContext': '\n\n'.join(texts)}})
+
+
+def _run_v2(args, data, folder, card, text, ops, llm, llm_error, remaining, ledger, qkey, base, tail, step):
+    """Checker v2: one judgement per step, one message per step (design 2026-12-02)."""
+    from dataclasses import asdict
+    from dabcheck.midrun.check2 import check_step, output_text
+    from dabcheck.midrun.warn2 import WarnState2, render
+    inp = data.get('tool_input') if isinstance(data.get('tool_input'), dict) else {}
+    description = str(inp.get('description') or '')
+    res = check_step(card, text, ops, description, output_text(data.get('tool_response')), llm, budget_exhausted=remaining <= 0)
+    if res.cost_usd: ledger.charge(qkey, res.cost_usd)
+    error = llm_error if (llm_error and res.error == 'no_llm') else res.error
+    would = res.would_warns()
+    chosen, out = [], None
+    if would and args.condition in DELIVER:
+        state = WarnState2(folder / 'midrun_state.json')
+        chosen = state.select(would)
+        if chosen:
+            message = render(args.condition, step, chosen)
+            if len(message) <= CONTEXT_LIMIT:
+                state.mark(chosen)
+                out = json.dumps({'hookSpecificOutput': {'hookEventName': 'PostToolUse', 'additionalContext': message}})
+            else: chosen = []
+    head = {**base, 'checker_version': 2, 'role': res.role, 'description': description[:200], 'n_ops': len(ops)}
+    rows = []
+    for i, v in enumerate(res.verdicts or [None]):
+        row = dict(head)
+        if v is not None:
+            row.update(asdict(v)); row['would_warn'] = v in would; row['delivered'] = any(v is c for c in chosen)
+        else:
+            row.update(would_warn=False, delivered=False)
+        if i == 0: row.update(cost_usd=res.cost_usd, latency_s=res.latency_s, error=error, message=bool(chosen))
+        rows.append({**row, **tail})
+    _append(folder, rows)
+    return out
 
 
 def main(argv, stdin, stdout) -> int:
