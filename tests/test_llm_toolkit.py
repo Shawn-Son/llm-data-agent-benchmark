@@ -146,12 +146,12 @@ def test_post_sets_proxy_on_request_despite_no_proxy(monkeypatch):
 
     class FakeOpener:
         def open(self, req, timeout=None):
-            seen['host'] = req.host; seen['type'] = req.type; seen['full'] = req.full_url
+            seen['host'] = req.host; seen['type'] = req.type; seen['full'] = req.full_url; seen['hosthdr'] = req.get_header('Host')
             raise OSError('stop')
     monkeypatch.setattr(L, '_opener', lambda: FakeOpener())
     monkeypatch.setenv('HTTPS_PROXY', 'http://proxy.example:3128'); monkeypatch.setenv('NO_PROXY', '.umich.edu')
     with pytest.raises(OSError): L._post('https://api.toolkit.umgpt.umich.edu/v1/x', {}, {}, 5)
-    assert seen['host'] == 'proxy.example:3128'
+    assert seen['host'] == 'proxy.example:3128' and seen['hosthdr'] == 'api.toolkit.umgpt.umich.edu'
     monkeypatch.delenv('HTTPS_PROXY'); monkeypatch.delenv('https_proxy', raising=False)
     with pytest.raises(OSError): L._post('https://api.toolkit.umgpt.umich.edu/v1/x', {}, {}, 5)
     assert seen['host'] == 'api.toolkit.umgpt.umich.edu'

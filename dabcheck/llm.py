@@ -213,7 +213,8 @@ def _post(url: str, headers: dict, body: dict, timeout: float) -> dict:
     """POST JSON, return the parsed JSON reply (module-level so tests can monkeypatch it)."""
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=dict(headers, **{'Content-Type': 'application/json'}), method='POST')
     proxy = _proxy_map().get('https')
-    if proxy: req.set_proxy(urllib.parse.urlsplit(proxy).netloc, 'https')
+    if proxy:   # the Host header is computed from req.host before the request is opened, so pin it to the real target first
+        req.add_unredirected_header('Host', req.host); req.set_proxy(urllib.parse.urlsplit(proxy).netloc, 'https')
     try:
         with _opener().open(req, timeout=timeout) as r: return json.loads(r.read().decode())
     except urllib.error.HTTPError as e:
