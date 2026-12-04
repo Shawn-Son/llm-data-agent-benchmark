@@ -27,7 +27,7 @@ from .sandbox import run_reader
 MIN_COVERAGE, MIN_PRECISION, MAX_DIGIT_FAIL, KEY_RISE = 0.5, 0.95, 0.01, 0.10
 N_SAMPLE, N_JUDGE, N_FEEDBACK = 30, 30, 10
 SHOW_CHARS, JUDGE_CHARS = 600, 2000
-TYPES = ('int', 'float', 'str', 'date')
+TYPES = ('int', 'float', 'str', 'date', 'bool')
 
 
 @dataclass
@@ -68,7 +68,7 @@ Column: "{column}" of table "{table}" in database "{alias}" ({dbkind}).
 {samples}
 
 Write a module that defines
-  FIELDS = {{"field_name": "int" | "float" | "str" | "date", ...}}    # the fields read() returns, with their types
+  FIELDS = {{"field_name": "int" | "float" | "str" | "date" | "bool", ...}}    # the fields read() returns, with their types
   def read(value: str) -> dict:                                        # one dict with exactly the FIELDS keys
 Rules: Python standard library only (re, datetime, json, math, decimal, unicodedata, string, ...); no file, network,
 environment or subprocess access; return None for a field the value does not state, and never invent a value that is
@@ -85,8 +85,10 @@ Value:
 {value}
 Program output (JSON):
 {output}
-Is the output correct: every field holds what the value states (not invented, not truncated, the right number / date /
-key), and a field is null only when the value does not state it? Reply with JSON only: {{"correct": true|false, "reason": "..."}}'''
+The program chose which fields to return (schema: {fields}); judge only the fields it returns. It is fine that the
+value states more than these fields, and the JSON type of a field follows the schema. Is the output correct: every
+returned field holds what the value states (not invented, not truncated, the right number / date / key / flag), and a
+field is null only when the value does not state it? Reply with JSON only: {{"correct": true|false, "reason": "..."}}'''
 
 JUDGE_TASK = {
     'number_in_text': 'The fields are numbers stated in the text.',
@@ -149,6 +151,8 @@ def typed(out: Optional[dict], fields: Dict[str, str]) -> Tuple[Optional[dict], 
             elif isinstance(v, float) and v.is_integer(): ok = int(v)
         elif t == 'float':
             if isinstance(v, (int, float)) and not isinstance(v, bool): ok = v
+        elif t == 'bool':
+            if isinstance(v, bool): ok = v
         elif t == 'str':
             if isinstance(v, str) and v.strip(): ok = v
         elif t == 'date':
@@ -196,11 +200,12 @@ def overlaps(outputs: Dict[str, Optional[dict]], partner: Sequence[Any]) -> Dict
             'canonical_norm': sum(1 for c in canon if c is not None and key_norm(c) and key_norm(c) in pnorm) / n}
 
 
-def _judge_one(llm, c: Candidate, value: str, out: dict, partner_sample: Sequence[str]) -> Tuple[bool, str]:
+def _judge_one(llm, c: Candidate, value: str, out: dict, partner_sample: Sequence[str],
+               fields: Optional[Dict[str, str]] = None) -> Tuple[bool, str]:
     p = '.'.join(c.partner) if c.partner else ''
     task = JUDGE_TASK[c.kind].format(partner=p, psample=json.dumps(list(partner_sample)[:10], ensure_ascii=False))
     prompt = JUDGE.format(column=c.column, table=c.table, task=task, value=_show(value, JUDGE_CHARS),
-                          output=json.dumps(out, ensure_ascii=False))
+                          output=json.dumps(out, ensure_ascii=False), fields=json.dumps(fields or {}))
     try: r = llm.json(prompt, max_tokens=2000, tag='der.judge')
     except Exception as e:
         if type(e).__name__ == 'BudgetExceeded': raise
@@ -285,7 +290,7 @@ def search_reader(c: Candidate, values: List[str], description: str, llm, rounds
         jr = random.Random(f'{seed}:judge:{c.ref}:{rnd}')
         pick = jr.sample(judged_vals, min(judge_n, len(judged_vals)))
         with ThreadPoolExecutor(max_workers=max(1, workers)) as ex:
-            verdicts = list(ex.map(lambda v: _judge_one(llm, c, v, outputs[v], psample), pick))
+            verdicts = list(ex.map(lambda v: _judge_one(llm, c, v, outputs[v], psample, fields), pick))
         good = sum(1 for ok, _ in verdicts if ok)
         precision = good / len(pick) if pick else 0.0
         wrong = [(v, outputs[v], why) for v, (ok, why) in zip(pick, verdicts) if not ok]

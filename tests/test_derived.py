@@ -190,3 +190,12 @@ def test_stage_derived_read_only(tmp_path):
     assert stage_derived(root, 'toy', w2) is None             # nothing accepted: nothing staged, baseline prompt
     add = methods.prompt_addendum('der')
     assert './derived/README.md' in add and 'derived.sqlite' in add
+
+
+def test_bool_fields_and_judge_scope(toy):
+    from dabcheck.derived.search import parse_reader, typed, JUDGE
+    src, fields, err = parse_reader('```python\nFIELDS = {"is_release": "bool", "n": "int"}\ndef read(value):\n    return {}\n```')
+    assert fields == {'is_release': 'bool', 'n': 'int'} and not err
+    assert typed({'is_release': False, 'n': 3}, fields) == ({'is_release': False, 'n': 3}, '')
+    assert typed({'is_release': 'false', 'n': 3}, fields)[0]['is_release'] is None
+    assert 'only the fields' in JUDGE   # the judge does not fail a row for fields the program chose not to return

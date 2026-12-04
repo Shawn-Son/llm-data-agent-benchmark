@@ -16,7 +16,7 @@ from .search import Reader, search_reader
 DIRNAME = 'derived'
 SOURCE_CHARS = 300          # source_value is cut to this many characters (the full value stays in the source table)
 KIND_TEXT = {'number_in_text': 'numbers inside text', 'date_text': 'dates in mixed formats', 'join_key': 'join key'}
-SQLTYPE = {'int': 'INTEGER', 'float': 'REAL', 'str': 'TEXT', 'date': 'TEXT'}
+SQLTYPE = {'bool': 'INTEGER', 'int': 'INTEGER', 'float': 'REAL', 'str': 'TEXT', 'date': 'TEXT'}
 
 
 def _ident(s: str) -> str: return re.sub(r'\W', '_', str(s))
