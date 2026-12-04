@@ -237,13 +237,18 @@ def test_probe_folder_is_opaque(fake):
 def test_pilot_questions_codes_and_probe(fake, capsys):
     F.main(['pilot', '--dry-run'])
     body = (F.SLURM_DIR / 'f30-pilot.sbatch').read_text()
-    assert '--questions cve:1,krama:10' in body and '--probe int' in body and '--codes ' + ','.join(C.CODES) in body
-    assert 'finalize --pilot --questions cve:1,krama:10' in body
+    spec_path = F.pilot_spec_path('pilot')
+    assert f'block --job pilot --spec {spec_path} ' in body and f'finalize --pilot --spec {spec_path}' in body
+    spec = json.loads(spec_path.read_text())       # codes, questions and probe code live in the status dir, not in argv
+    assert spec == {'questions': [['cve', 1], ['krama', 10]], 'codes': list(C.CODES), 'probe': 'int', 'label': 'pilot', 'lock': 'f30-pilot'}
+    assert not str(spec_path).startswith(str(N.METHOD_ARTIFACTS / 'terra-final30') + '/')
     F.main(['pilot', '--dry-run', '--questions', 'music_brainz_20k:2,stockmarket:1', '--codes', 'sqv', '--probe', 'none',
             '--name', 'f30-pilot-r2'])
     body = (F.SLURM_DIR / 'f30-pilot-r2.sbatch').read_text()
-    assert '--job-name=f30-pilot-r2' in body and '--codes sqv' in body and '--probe none' in body and '--lock f30-pilot-r2' in body
-    assert '--label pilot-r2' in body
+    spec = json.loads(F.pilot_spec_path('pilot-r2').read_text())
+    assert '--job-name=f30-pilot-r2' in body and f'--spec {F.pilot_spec_path("pilot-r2")}' in body
+    assert spec['codes'] == ['sqv'] and spec['probe'] == 'none' and spec['lock'] == 'f30-pilot-r2' and spec['label'] == 'pilot-r2'
+    assert F.arguments(['block', '--job', 'pilot', '--spec', str(F.pilot_spec_path('pilot-r2'))]).spec
     items = F.job_items('pilot', [], pilot_qs=[('music_brainz_20k', 2), ('stockmarket', 1)], codes=['sqv'])
     assert sorted(items) == [('sqv', 1, 'music_brainz_20k', 2), ('sqv', 1, 'stockmarket', 1)]
     with pytest.raises(SystemExit): F.main(['pilot', '--dry-run', '--name', 'f30-sqv'])     # a job name never names a code
@@ -260,3 +265,37 @@ def test_labelled_pilot_has_its_own_root(fake):
     assert F.arguments(F.task_args(('sqv', 1, 'cve', 1), '/s', 1, '/p')[3:]).pilot is False
     with pytest.raises(AssertionError): F.out_dir('sqv', 1, pilot='pilot-sqv')
     assert F.probe_folder('int', 'cve', 1, 'pilot-r2').parents[3] == N.METHOD_ARTIFACTS / 'terra-final30-pilot-r2'
+
+
+def _script_lines(body):
+    """Every line of an sbatch script except comments (the #SBATCH directives are kept: they set the job name)."""
+    return [l for l in body.splitlines() if l.strip() and (not l.lstrip().startswith('#') or l.startswith('#SBATCH'))]
+
+
+def test_job_scripts_names_and_locks_are_neutral(fake):
+    """Parent processes (block/finalize/mark/probe command lines), Slurm job names and lock paths: an agent that can
+    list processes or read the Slurm env sees none of the code or method words."""
+    tmp = str(fake)
+    jobs = F.plan_jobs()
+    F.main(['submit', '--dry-run']); F.main(['pilot', '--dry-run'])
+    F.main(['pilot', '--dry-run', '--questions', 'music_brainz_20k:2,stockmarket:1', '--codes', 'sqv', '--probe', 'none', '--name', 'f30-pilot-r2'])
+    scripts = sorted(F.SLURM_DIR.glob('*.sbatch'))
+    assert len(scripts) == len(jobs) + 2
+    for p in scripts:
+        assert leaks(p.name) == [], p.name
+        body = p.read_text()
+        for line in _script_lines(body):
+            assert leaks(line.replace(tmp, '<tmp>')) == [], (p.name, line)
+        assert leaks(body.replace(tmp, '<tmp>')) == [], p.name            # comments included
+    for j in jobs:
+        assert leaks(j['name']) == [] and leaks(j['job']) == [], j['name']
+        if j['job'] not in ('finalize', 'watch'):
+            assert leaks(str(F.lock_path(j['job'])).replace(tmp, '<tmp>')) == []
+    for label in ('pilot', 'pilot-r2'):
+        spec = json.loads(F.pilot_spec_path(label).read_text())
+        assert leaks(str(F.lock_path(spec['lock'])).replace(tmp, '<tmp>')) == [] and leaks(str(F.pilot_spec_path(label)).replace(tmp, '')) == []
+    # every marker a watcher may write is neutral too (its name is on the watcher's command line)
+    assert all(leaks(m) == [] for m in F.watch_markers(jobs))
+    # the probe and task subprocess command lines (spawned by the pilot block)
+    probe_argv = F.probe_args('int', 'cve', 1, '/s', 1, '/p', 'pilot')
+    assert leaks(' '.join(map(str, probe_argv)).replace(tmp, '')) == [] and F.resolve_run(probe_argv[probe_argv.index('--run') + 1]) == ('int', 'probe')

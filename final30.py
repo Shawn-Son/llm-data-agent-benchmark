@@ -10,11 +10,12 @@ Commands (python final30.py <cmd> -h):
   pilot      write (and sbatch) the pilot job: --questions (default cve:1,krama:10, outside the 30) under --codes (default all 8),
              trial 1, in <scratch>/dab-artifacts/terra-final30-pilot/r-<hex>; then (--probe CODE, default int) one isolation
              probe session with that code's setup; --name sets the Slurm job name and lock (never a code)
-  block      one job: n0 (all 30 questions), b0..b4 (6 questions x 14 condition-trials) or pilot; seeded random order,
+  block      one job: first (the N0 job: all 30 questions under n0), b0..b4 (6 questions x 14 condition-trials) or pilot; seeded random order,
              6 sessions at a time, own mongod port; sessions with a result.json are skipped, partial ones moved to
              excluded-attempts and rerun; no session starts unless its 90 min cap (2 x for sqv) fits before the wall
   task       one session (block runs these as subprocesses; --run <opaque run id>, resolved through run-map.json)
-  probe      the isolation probe session (block runs it after the pilot sessions; writes probe.json)
+  isolation  the isolation probe session (block runs it after the pilot sessions; writes probe.json; the
+             subcommand avoids the word 'probe' on a command line the agent might list)
 
 Isolation (go-no-go item 10): runs live in <scratch>/dab-artifacts/terra-final30/r-<8 hex> (study) and terra-final30-pilot/
 r-<8 hex> (pilot), hex = sha256(salt:code:trial)[:8] (dabcheck/final30/conditions.py); the code <-> folder map is
@@ -36,6 +37,7 @@ from dabcheck.final30 import conditions as F30
 PLAN = [('n0', 1)] + [(c, t) for c in ('fdj', 'doc', 'sqv', 'int', 'gen', 'prb', 'der') for t in (1, 2)]
 QUESTIONS_FILE = PROJECT / 'docs/final30_questions.json'
 PILOT_QUESTIONS = [('cve', 1), ('krama', 10)]
+BASE_JOB = 'first'              # the N0 job (all 30 questions under n0): a neutral token in argv, job name and lock
 BINARY_PREFIX = 'b8a11fedf24b'
 CLI_VERSION = '0.166.0'
 SESSION_CAP_S = 5400            # native104.run_session timeout (90 min); sqv may run two sessions
@@ -83,7 +85,7 @@ def block_plan(qs, block, blocks=BLOCKS, seed=SEED):
 def job_items(job, qs, seed=SEED, pilot_qs=None, codes=None):
     """(code, trial, dataset, query) of one job in a seeded random order: n0 | b0..b4 | pilot (pilot_qs and codes
     default to PILOT_QUESTIONS and all codes)."""
-    if job == 'n0': items, s = [('n0', 1, d, q) for d, q in sorted(qs)], seed * 1000
+    if job == BASE_JOB: items, s = [('n0', 1, d, q) for d, q in sorted(qs)], seed * 1000
     elif job == 'pilot':
         items, s = [(c, 1, d, q) for c in (codes or F30.CODES) for d, q in (pilot_qs or PILOT_QUESTIONS)], seed * 1000 + 999
     else:
@@ -207,10 +209,13 @@ def reset_ledger(out, folder):
     return dict(rec)
 
 
+def lock_path(name): return study_dir() / 'locks' / f'{name}.lock'
+
+
 def block_lock(job):
     """An exclusive, non-blocking lock on <study_dir>/locks/<job>.lock, held while the returned file stays open;
     None if another process (a second job on the same block) holds it."""
-    p = study_dir() / 'locks' / f'{job}.lock'; p.parent.mkdir(parents=True, exist_ok=True)
+    p = lock_path(job); p.parent.mkdir(parents=True, exist_ok=True)
     f = open(p, 'a+')
     try: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError as e:
@@ -465,6 +470,26 @@ def task_args(item, sockets, port, preflight, pilot=False, rerun_infra=False):
                     *(['--rerun-infra'] if rerun_infra else []))
 
 
+def probe_args(code, d, q, sockets, port, preflight, pilot='pilot'):
+    """The `probe` subprocess: opaque run id, never the code."""
+    return self_cmd('isolation', '--run', F30.run_id(code, 'probe'), '--task', f'{d}:{q}', '--sockets', sockets, '--port', port,
+                    '--preflight', preflight, '--pilot', 'pilot' if pilot is True else pilot)
+
+
+def pilot_spec_path(label): return study_dir() / 'pilot-specs' / f'{label}.json'
+
+
+def load_pilot_spec(path):
+    """A pilot's codes, questions, probe code, label and lock: kept in the status dir (outside every run tree) so the
+    block and finalize command lines carry only this file's path."""
+    if not path: return {'questions': list(PILOT_QUESTIONS), 'codes': list(F30.CODES), 'probe': 'none', 'label': 'pilot', 'lock': 'pilot'}
+    v = json.loads(Path(path).read_text())
+    v['questions'] = [(d, int(q)) for d, q in v['questions']]
+    for c in v['codes'] + ([v['probe']] if v['probe'] != 'none' else []): assert c in F30.CODES, c
+    F30.run_root(v['label'])
+    return v
+
+
 def parse_questions(s):
     return [parse_task(x) for x in s.split(',') if x.strip()] if s else None
 
@@ -505,21 +530,21 @@ def job_preflight(sockets, port, jobid):
 def cmd_block(a):
     assert os.getenv('SLURM_JOB_ID'), 'Use a Slurm compute allocation'
     t0, jobid = time.monotonic(), os.environ['SLURM_JOB_ID']
-    pilot = (a.label or 'pilot') if a.job == 'pilot' else False      # a labelled pilot has its own root (terra-final30-<label>)
-    lockname = a.lock or a.job
+    assert a.job == 'pilot' or not a.spec, '--spec is for the pilot job only'
+    spec = load_pilot_spec(a.spec) if a.job == 'pilot' else None
+    pilot = spec['label'] if spec else False      # a labelled pilot has its own root (terra-final30-<label>)
+    lockname = spec['lock'] if spec else a.job
     lock = block_lock(lockname)
     if lock is None:
-        print('JOB_LOCKED', a.job, 'another job holds', str(study_dir() / 'locks' / f'{lockname}.lock'), '- exiting without running', flush=True)
+        print('JOB_LOCKED', a.job, 'another job holds', str(lock_path(lockname)), '- exiting without running', flush=True)
         return 0
-    pilot_qs, codes = parse_questions(a.questions), parse_codes(a.codes)
-    assert pilot or not (pilot_qs or codes or a.probe != 'none'), '--questions/--codes/--probe are for the pilot job only'
+    pilot_qs, codes, probe_code = (spec['questions'], spec['codes'], spec['probe']) if spec else (None, None, 'none')
     qs = questions(); items = job_items(a.job, qs, pilot_qs=pilot_qs, codes=codes)
     todo = [i for i in items if not is_done(i, pilot, a.rerun_infra)]
     probe = None
-    if a.probe != 'none':
-        assert a.probe in F30.CODES, a.probe
+    if probe_code != 'none':
         d, q = (pilot_qs or PILOT_QUESTIONS)[0]
-        if not (probe_folder(a.probe, d, q, pilot) / 'probe.json').exists(): probe = (a.probe, d, q)
+        if not (probe_folder(probe_code, d, q, pilot) / 'probe.json').exists(): probe = (probe_code, d, q)
     print('JOB', a.job, 'items', len(items), 'todo', len(todo), 'probe', probe, flush=True)
     if not todo and not probe:
         print('JOB_COMPLETE', a.job, flush=True); return 0
@@ -541,8 +566,7 @@ def cmd_block(a):
     probe_rc = None
     if probe:   # after every session: the probe agent is then the only agent on the node
         c, d, q = probe
-        probe_rc = subprocess.run(self_cmd('probe', '--run', F30.run_id(c, 'probe'), '--task', f'{d}:{q}', '--sockets', sockets,
-                                           '--port', port, '--preflight', pf_path, '--pilot', pilot)).returncode
+        probe_rc = subprocess.run(probe_args(c, d, q, sockets, port, pf_path, pilot)).returncode
     missing = [i for i in items if not is_done(i, pilot)]
     failed = [list(i) for i, rc in results.items() if rc]
     summary = {'job': a.job, 'slurm_job_id': jobid, 'items': len(items), 'ran': len(results), 'skipped_deadline': [list(i) for i in skipped],
@@ -735,9 +759,10 @@ def per_question(codes, qs, pilot=False):
 
 
 def cmd_finalize(a):
-    pilot_qs, codes = parse_questions(a.questions), parse_codes(a.codes)
-    assert a.pilot or not (pilot_qs or codes or a.label), '--questions/--codes/--label are for --pilot only'
-    pilot = (a.label or 'pilot') if a.pilot else False
+    assert a.pilot or not a.spec, '--spec is for --pilot only'
+    spec = load_pilot_spec(a.spec) if a.pilot else None
+    pilot_qs, codes = (spec['questions'], spec['codes']) if spec else (None, None)
+    pilot = spec['label'] if spec else False
     pairs = [(c, 1) for c in (codes or F30.CODES)] if a.pilot else list(PLAN)
     if a.code: pairs = [(c, t) for c, t in pairs if c == a.code and (a.trial is None or t == a.trial)]
     done, failed = [], {}
@@ -749,7 +774,7 @@ def cmd_finalize(a):
     codes = list(dict.fromkeys(c for c, t in pairs))
     table = per_question(codes, qs, pilot)
     dest = RESULTS / ('terra-final30-pilot' if a.pilot else 'terra-final30'); dest.mkdir(parents=True, exist_ok=True)
-    label = a.label if a.label and a.label != 'pilot' else None    # a labelled pilot (e.g. pilot-r2) keeps its own files
+    label = spec['label'] if spec and spec['label'] != 'pilot' else None    # a labelled pilot (e.g. pilot-r2) keeps its own files
     filtered = bool(a.code or a.trial or label)       # a filtered run never overwrites the study-level files
     suffix = ('.' + (label + '.' if label else '') + (a.code or 'all') + (f'-t{a.trial}' if a.trial else '')) if filtered else ''
     cols = list(dict.fromkeys(k for r in table for k in r))
@@ -777,7 +802,7 @@ def header(name, time_, cpus=SLURM['cpus'], mem=SLURM['mem'], dependent=False):
             + ('#SBATCH --kill-on-invalid-dep=yes\n' if dependent else '') +
             f'#SBATCH --cpus-per-task={cpus}\n#SBATCH --mem={mem}\n#SBATCH --time={time_}\n#SBATCH --output={STATUS_DIR}/{name}-%j.log\n'
             f'set -euo pipefail\nmodule load python/3.12.1 singularity\ncd {PROJECT}\n'
-            'unset DAB_PREP_ROOT   # fdj/doc read <scratch>/dab-prep-terra, der <scratch>/dab-derived (native104.prep_root)\n')
+            'unset DAB_PREP_ROOT   # each staged method reads its own root under <scratch> (native104.prep_root)\n')
 
 
 PY = 'strict/.venv/bin/python -u'
@@ -799,7 +824,7 @@ def plan_jobs(parallel=PARALLEL, parts=PARTS, blocks=BLOCKS):
             prev = add(job, p, first_deps if p == 1 else [['afterany', prev]] + list(always),
                        f'{PY} final30.py block --job {job} --wall-s {seconds(WALL)} --parallel {parallel}\n')
         return prev
-    n0 = chain('n0', [])
+    n0 = chain(BASE_JOB, [])
     need_n0 = [['afterok', n0]]          # with --kill-on-invalid-dep a failed N0 cancels every later job
     last = []
     for k in range(blocks):
@@ -807,7 +832,7 @@ def plan_jobs(parallel=PARALLEL, parts=PARTS, blocks=BLOCKS):
         last.append(chain(f'b{k}', deps, need_n0))
     fin = add('finalize', 1, need_n0 + [['afterany', n] for n in last], f'{PY} final30.py finalize\n', '04:00:00', cpus=2, mem='16G')
     # watchers: run only if the watched job ends non-zero (else cancelled as an invalid dependency); they write a marker
-    for marker, watched in [('N0_FAILED', n0)] + [(f'BLOCK_FAILED_b{k}', n) for k, n in enumerate(last)] + [('FINALIZE_FAILED', fin)]:
+    for marker, watched in [('FIRST_FAILED', n0)] + [(f'BLOCK_FAILED_b{k}', n) for k, n in enumerate(last)] + [('FINALIZE_FAILED', fin)]:
         name = f'f30-watch-{marker.lower()}'
         jobs.append({'job': 'watch', 'part': 1, 'name': name, 'deps': [['afternotok', watched]], 'script': str(SLURM_DIR / f'{name}.sbatch'),
                      'body': header(name, '00:10:00', cpus=1, mem='1G', dependent=True)
@@ -815,9 +840,13 @@ def plan_jobs(parallel=PARALLEL, parts=PARTS, blocks=BLOCKS):
     return jobs
 
 
-RECOVERY = {'N0_FAILED': 'N0 did not finish: every block, continuation and finalize job was cancelled (kill-on-invalid-dep). '
-                         'Inspect strict-status/f30-n0*.log and the job summary under terra-final30-jobs/, rerun N0 '
-                         '(sbatch slurm/f30-n0.sbatch), then submit the block jobs again (final30.py submit; finished sessions are skipped).',
+def watch_markers(jobs):
+    return [j['body'].split('--marker ', 1)[1].split()[0] for j in jobs if j['job'] == 'watch']
+
+
+RECOVERY = {'FIRST_FAILED': 'The N0 job (f30-first, all 30 questions under n0) did not finish: every block, continuation and finalize job '
+                         'was cancelled (kill-on-invalid-dep). Inspect strict-status/f30-first*.log and the job summary under '
+                         'terra-final30-jobs/, rerun it (sbatch slurm/f30-first.sbatch), then submit the block jobs again (final30.py submit; finished sessions are skipped).',
             'FINALIZE_FAILED': 'finalize exited non-zero: run final30.py finalize --status, fix or rerun the incomplete condition-trials, '
                                'then sbatch slurm/f30-finalize.sbatch without dependencies.'}
 
@@ -868,10 +897,10 @@ def cmd_pilot(a):
     name = a.name; label = name[len('f30-'):] if name.startswith('f30-') else name
     try: F30.run_root(label)
     except AssertionError as e: raise SystemExit(str(e))
-    q, c = ','.join(f'{d}:{n}' for d, n in qs), ','.join(codes)
-    body = (f'{PY} final30.py block --job pilot --questions {q} --codes {c} --probe {a.probe} --lock {name} --label {label} --wall-s {seconds(a.time)}'
-            ' || echo "BLOCK_EXIT $?"\n'
-            f'{PY} final30.py finalize --pilot --questions {q} --codes {c} --label {label}\n')
+    spec = pilot_spec_path(label); spec.parent.mkdir(parents=True, exist_ok=True)
+    write(spec, {'questions': [list(x) for x in qs], 'codes': codes, 'probe': a.probe, 'label': label, 'lock': name})
+    body = (f'{PY} final30.py block --job pilot --spec {spec} --wall-s {seconds(a.time)} || echo "BLOCK_EXIT $?"\n'
+            f'{PY} final30.py finalize --pilot --spec {spec}\n')
     jobs = [{'job': 'pilot', 'part': 1, 'name': name, 'deps': [], 'script': str(SLURM_DIR / f'{name}.sbatch'), 'body': header(name, a.time) + body}]
     return submit_jobs(jobs, a.dry_run)
 
@@ -879,14 +908,13 @@ def cmd_pilot(a):
 def arguments(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest='cmd', required=True)
-    s = sub.add_parser('preflight'); s.add_argument('--job', help='check only the codes of this job (n0, b0..b4, pilot)')
+    s = sub.add_parser('preflight'); s.add_argument('--job', help=f'check only the codes of this job ({BASE_JOB}, b0..b4, pilot)')
     s = sub.add_parser('pilot'); s.add_argument('--dry-run', action='store_true'); s.add_argument('--time', default='04:00:00')
     s.add_argument('--questions', default=','.join(f'{d}:{q}' for d, q in PILOT_QUESTIONS), help='DS:Q,... outside the 30')
     s.add_argument('--codes', default=','.join(F30.CODES)); s.add_argument('--name', default='f30-pilot', help='Slurm job name (no code)')
     s.add_argument('--probe', default='int', help='code whose setup the isolation probe session uses, or none')
     s = sub.add_parser('block'); s.add_argument('--job', required=True); s.add_argument('--wall-s', type=int, default=seconds(WALL))
-    s.add_argument('--questions'); s.add_argument('--codes'); s.add_argument('--probe', default='none'); s.add_argument('--lock')
-    s.add_argument('--label', help='pilot only: runs go to terra-final30-<label> (default pilot: terra-final30-pilot)')
+    s.add_argument('--spec', help='pilot only: <status dir>/pilot-specs/<label>.json (questions, codes, probe, label, lock)')
     s.add_argument('--port', type=int); s.add_argument('--parallel', type=int, default=PARALLEL, help='recorded in the protocol')
     s.add_argument('--rerun-infra', action='store_true', help='also rerun sessions whose result is not completed (moved to excluded-attempts)')
     s = sub.add_parser('task'); s.add_argument('--run', required=True, help='opaque run id (run-map.json)')
@@ -895,8 +923,8 @@ def arguments(argv=None):
     s.add_argument('--rerun-infra', action='store_true')
     s = sub.add_parser('finalize'); s.add_argument('--code', choices=F30.CODES); s.add_argument('--trial', type=int)
     s.add_argument('--pilot', action='store_true'); s.add_argument('--status', action='store_true')
-    s.add_argument('--questions'); s.add_argument('--codes'); s.add_argument('--label')
-    s = sub.add_parser('probe'); s.add_argument('--run', required=True); s.add_argument('--task', required=True)
+    s.add_argument('--spec', help='pilot only: the pilot spec file the block used')
+    s = sub.add_parser('isolation'); s.add_argument('--run', required=True); s.add_argument('--task', required=True)
     s.add_argument('--sockets'); s.add_argument('--port', type=int); s.add_argument('--preflight', required=True)
     s.add_argument('--pilot', default='pilot')
     s = sub.add_parser('mark'); s.add_argument('--marker', required=True); s.add_argument('--job', required=True)
@@ -908,7 +936,7 @@ def arguments(argv=None):
 def main(argv=None):
     a = arguments(argv)
     return {'preflight': cmd_preflight, 'pilot': cmd_pilot, 'block': cmd_block, 'task': cmd_task, 'finalize': cmd_finalize,
-            'submit': cmd_submit, 'mark': cmd_mark, 'probe': cmd_probe}[a.cmd](a)
+            'submit': cmd_submit, 'mark': cmd_mark, 'isolation': cmd_probe}[a.cmd](a)
 
 
 if __name__ == '__main__':
