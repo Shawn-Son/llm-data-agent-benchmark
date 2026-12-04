@@ -1,0 +1,433 @@
+{
+ "rule": "1. Exclude questions whose grade does not measure the answer: the terra run-1 unscored question (DEPS_DEV_V1 q1),\n   validator false negatives found in the failure review (PATENTS q3, googlelocal q3, cve q5, civic_unstructured q3,\n   civic_unstructured q7) and ground truth the data cannot reproduce (GITHUB_REPOS q1, all agnews questions).\n2. Keep questions Haiku answered right in 1 to 8 of 10 runs (neither solved nor unsolved).\n3. Rank by p (1 - p), p = Haiku pass rate; at most 4 questions per dataset; ties broken by sha256(seed:dataset:q).\n4. Take the first 30.",
+ "seed": 0,
+ "questions": [
+  {
+   "dataset": "DEPS_DEV_V1",
+   "query": 2,
+   "haiku_right_of_10": 4,
+   "terra_baseline": [
+    1,
+    1
+   ],
+   "both_wrong_review": [
+    "haiku: Extraction and representation"
+   ]
+  },
+  {
+   "dataset": "GITHUB_REPOS",
+   "query": 3,
+   "haiku_right_of_10": 8,
+   "terra_baseline": [
+    1,
+    1
+   ],
+   "both_wrong_review": []
+  },
+  {
+   "dataset": "PATENTS",
+   "query": 2,
+   "haiku_right_of_10": 6,
+   "terra_baseline": [
+    1,
+    0
+   ],
+   "both_wrong_review": []
+  },
+  {
+   "dataset": "civic_unstructured",
+   "query": 2,
+   "haiku_right_of_10": 3,
+   "terra_baseline": [
+    0,
+    0
+   ],
+   "both_wrong_review": [
+    "haiku: Temporal state and status",
+    "terra: Semantic classification"
+   ]
+  },
+  {
+   "dataset": "civic_unstructured",
+   "query": 4,
+   "haiku_right_of_10": 4,
+   "terra_baseline": [
+    0,
+    0
+   ],
+   "both_wrong_review": [
+    "terra: Temporal state and status"
+   ]
+  },
+  {
+   "dataset": "civic_unstructured",
+   "query": 6,
+   "haiku_right_of_10": 1,
+   "terra_baseline": [
+    0,
+    0
+   ],
+   "both_wrong_review": [
+    "haiku: Identifier joins and identity",
+    "terra: Temporal state and status"
+   ]
+  },
+  {
+   "dataset": "civic_unstructured",
+   "query": 10,
+   "haiku_right_of_10": 2,
+   "terra_baseline": [
+    0,
+    0
+   ],
+   "both_wrong_review": [
+    "terra: Temporal state and status"
+   ]
+  },
+  {
+   "dataset": "crmarenapro",
+   "query": 2,
+   "haiku_right_of_10": 1,
+   "terra_baseline": [
+    1,
+    1
+   ],
+   "both_wrong_review": [
+    "haiku: Semantic classification"
+   ]
+  },
+  {
+   "dataset": "crmarenapro",
+   "query": 4,
+   "haiku_right_of_10": 8,
+   "terra_baseline": [
+    1,
+    1
+   ],
+   "both_wrong_review": []
+  },
+  {
+   "dataset": "crmarenapro",
+   "query": 7,
+   "haiku_right_of_10": 4,
+   "terra_baseline": [
+    0,
+    0
+   ],
+   "both_wrong_review": [
+    "terra: Temporal state and status"
+   ]
+  },
+  {
+   "dataset": "crmarenapro",
+   "query": 13,
+   "haiku_right_of_10": 5,
+   "terra_baseline": [
+    0,
+    1
+   ],
+   "both_wrong_review": [
+    "haiku: Cohort and aggregation"
+   ]
+  },
+  {
+   "dataset": "cve",
+   "query": 6,
+   "haiku_right_of_10": 6,
+   "terra_baseline": [
+    0,
+    0
+   ],
+   "both_wrong_review": [
+    "haiku: Identifier joins and identity",
+    "terra: Identifier joins and identity"
+   ]
+  },
+  {
+   "dataset": "cve",
+   "query": 7,
+   "haiku_right_of_10": 4,
+   "terra_baseline": [
+    1,
+    1
+   ],
+   "both_wrong_review": []
+  },
+  {
+   "dataset": "cve",
+   "query": 9,
+   "haiku_right_of_10": 2,
+   "terra_baseline": [
+    0,
+    0
+   ],
+   "both_wrong_review": [
+    "terra: Identifier joins and identity"
+   ]
+  },
+  {
+   "dataset": "cve",
+   "query": 10,
+   "haiku_right_of_10": 2,
+   "terra_baseline": [
+    0,
+    0
+   ],
+   "both_wrong_review": [
+    "haiku: Identifier joins and identity",
+    "terra: Execution and unsupported result"
+   ]
+  },
+  {
+   "dataset": "imdb",
+   "query": 6,
+   "haiku_right_of_10": 7,
+   "terra_baseline": [
+    0,
+    0
+   ],
+   "both_wrong_review": [
+    "terra: Cohort and aggregation"
+   ]
+  },
+  {
+   "dataset": "imdb",
+   "query": 8,
+   "haiku_right_of_10": 8,
+   "terra_baseline": [
+    1,
+    1
+   ],
+   "both_wrong_review": []
+  },
+  {
+   "dataset": "imdb",
+   "query": 9,
+   "haiku_right_of_10": 4,
+   "terra_baseline": [
+    0,
+    0
+   ],
+   "both_wrong_review": [
+    "haiku: Cohort and aggregation",
+    "terra: Cohort and aggregation"
+   ]
+  },
+  {
+   "dataset": "imdb",
+   "query": 10,
+   "haiku_right_of_10": 7,
+   "terra_baseline": [
+    1,
+    1
+   ],
+   "both_wrong_review": []
+  },
+  {
+   "dataset": "krama",
+   "query": 4,
+   "haiku_right_of_10": 8,
+   "terra_baseline": [
+    1,
+    1
+   ],
+   "both_wrong_review": [
+    "haiku: Cohort and aggregation"
+   ]
+  },
+  {
+   "dataset": "krama",
+   "query": 6,
+   "haiku_right_of_10": 5,
+   "terra_baseline": [
+    0,
+    0
+   ],
+   "both_wrong_review": [
+    "haiku: Semantic classification",
+    "terra: Temporal state and status"
+   ]
+  },
+  {
+   "dataset": "krama",
+   "query": 7,
+   "haiku_right_of_10": 7,
+   "terra_baseline": [
+    0,
+    1
+   ],
+   "both_wrong_review": []
+  },
+  {
+   "dataset": "krama",
+   "query": 8,
+   "haiku_right_of_10": 5,
+   "terra_baseline": [
+    1,
+    1
+   ],
+   "both_wrong_review": []
+  },
+  {
+   "dataset": "music_brainz_20k",
+   "query": 1,
+   "haiku_right_of_10": 3,
+   "terra_baseline": [
+    1,
+    1
+   ],
+   "both_wrong_review": [
+    "haiku: Identifier joins and identity"
+   ]
+  },
+  {
+   "dataset": "stockmarket",
+   "query": 4,
+   "haiku_right_of_10": 8,
+   "terra_baseline": [
+    0,
+    0
+   ],
+   "both_wrong_review": [
+    "haiku: Cohort and aggregation",
+    "terra: Cohort and aggregation"
+   ]
+  },
+  {
+   "dataset": "usaspending",
+   "query": 2,
+   "haiku_right_of_10": 2,
+   "terra_baseline": [
+    0,
+    0
+   ],
+   "both_wrong_review": [
+    "terra: Extraction and representation"
+   ]
+  },
+  {
+   "dataset": "usaspending",
+   "query": 4,
+   "haiku_right_of_10": 2,
+   "terra_baseline": [
+    1,
+    1
+   ],
+   "both_wrong_review": []
+  },
+  {
+   "dataset": "usaspending",
+   "query": 5,
+   "haiku_right_of_10": 1,
+   "terra_baseline": [
+    0,
+    0
+   ],
+   "both_wrong_review": [
+    "haiku: Execution and unsupported result",
+    "terra: Extraction and representation"
+   ]
+  },
+  {
+   "dataset": "usaspending",
+   "query": 8,
+   "haiku_right_of_10": 5,
+   "terra_baseline": [
+    0,
+    0
+   ],
+   "both_wrong_review": [
+    "terra: Extraction and representation"
+   ]
+  },
+  {
+   "dataset": "yelp",
+   "query": 4,
+   "haiku_right_of_10": 7,
+   "terra_baseline": [
+    1,
+    1
+   ],
+   "both_wrong_review": []
+  }
+ ],
+ "eligible_not_chosen": [
+  {
+   "dataset": "cve",
+   "query": 1,
+   "haiku_right_of_10": 2
+  },
+  {
+   "dataset": "krama",
+   "query": 10,
+   "haiku_right_of_10": 8
+  },
+  {
+   "dataset": "crmarenapro",
+   "query": 12,
+   "haiku_right_of_10": 1
+  },
+  {
+   "dataset": "usaspending",
+   "query": 6,
+   "haiku_right_of_10": 1
+  }
+ ],
+ "excluded": [
+  {
+   "dataset": "DEPS_DEV_V1",
+   "query": 1,
+   "reason": "terra run 1 unscored (NFS lock error)"
+  },
+  {
+   "dataset": "GITHUB_REPOS",
+   "query": 1,
+   "reason": "ground-truth denominator not reproducible"
+  },
+  {
+   "dataset": "PATENTS",
+   "query": 3,
+   "reason": "validator false negative (find() on a no-space name)"
+  },
+  {
+   "dataset": "agnews",
+   "query": 1,
+   "reason": "needs AG News labels that are not in the database"
+  },
+  {
+   "dataset": "agnews",
+   "query": 2,
+   "reason": "needs AG News labels that are not in the database"
+  },
+  {
+   "dataset": "agnews",
+   "query": 3,
+   "reason": "needs AG News labels that are not in the database"
+  },
+  {
+   "dataset": "agnews",
+   "query": 4,
+   "reason": "needs AG News labels that are not in the database"
+  },
+  {
+   "dataset": "civic_unstructured",
+   "query": 3,
+   "reason": "validator false negative (Haiku run 2)"
+  },
+  {
+   "dataset": "civic_unstructured",
+   "query": 7,
+   "reason": "validator false negative (both models)"
+  },
+  {
+   "dataset": "cve",
+   "query": 5,
+   "reason": "validator false negative (\"1.\" rejected)"
+  },
+  {
+   "dataset": "googlelocal",
+   "query": 3,
+   "reason": "validator false negative (requires the full 7-day schedule)"
+  }
+ ]
+}
