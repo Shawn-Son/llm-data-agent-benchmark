@@ -1,5 +1,5 @@
 """final30 Task 3: method codes in the Codex harness, hook installation, shared footer (local, no cluster)."""
-import io, json, sys
+import io, json, shlex, subprocess, sys
 from pathlib import Path
 
 import pytest
@@ -47,7 +47,25 @@ def test_install_hook_layout(tmp_path):
     h = hooks_of(p)
     assert h['type'] == 'command' and h['timeout'] == 120
     assert '--condition R' in h['command'] and '--folder' in h['command'] and str(tmp_path / 'task') in h['command']
-    assert '-m dabcheck.midrun.hook' in h['command'] and f'PYTHONPATH={PROJECT}' in h['command'] and '--harness codex' in h['command']
+    assert '--harness codex' in h['command']
+    # isolated mode with the script path: no `-m` import that would put the hook's cwd (the agent's work dir) on sys.path
+    argv = shlex.split(h['command'])
+    assert argv[1] == '-I' and argv[2] == str(PROJECT / 'dabcheck/midrun/hook.py') and '-m' not in argv
+    assert 'PYTHONPATH' not in h['command']
+
+
+def test_hook_ignores_agent_written_modules_in_cwd(tmp_path):
+    """An agent-written json.py / dabcheck/ in the hook's cwd must not be imported by the hook."""
+    work = tmp_path / 'trial1/runs/toy/query1/work'; work.mkdir(parents=True)
+    marker = tmp_path / 'pwned'
+    evil = f'import pathlib; pathlib.Path({str(marker)!r}).write_text("x")\n'
+    (work / 'json.py').write_text(evil)
+    (work / 'dabcheck').mkdir(); (work / 'dabcheck/__init__.py').write_text(evil)
+    cmd = hooks_of(install_hook(tmp_path / 'home', work.parent, 'prb', 'gpt-5.6-terra'))['command']
+    r = subprocess.run(cmd, shell=True, cwd=work, input=json.dumps({'tool_name': 'exec_command', 'tool_input': {'cmd': 'ls'},
+                       'tool_response': {'output': ''}, 'tool_use_id': 'c1'}), capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0 and not marker.exists()
+    assert json.loads((work.parent / 'midrun_checks.jsonl').read_text().splitlines()[-1])['condition'] == 'R'
 
 
 def test_install_hook_letters_and_noop(tmp_path):

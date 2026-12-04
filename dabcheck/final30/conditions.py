@@ -29,7 +29,9 @@ CHECKER_ENV = 'MIDRUN_CHECKER'      # checker version for INT/GEN (default 2: G_
 
 def hook_command(folder: Path, code: str, model: str, checker: int = 2) -> str:
     letter = HOOKED[code]
-    argv = ['env', f'PYTHONPATH={PROJECT}', sys.executable, '-m', 'dabcheck.midrun.hook', '--harness', 'codex',
+    # -I with the script path (as the Claude harness does): neither the hook's cwd (possibly the agent-writable work
+    # directory) nor PYTHONPATH reaches sys.path; hook.py puts the project root on sys.path itself.
+    argv = [sys.executable, '-I', str(PROJECT / 'dabcheck' / 'midrun' / 'hook.py'), '--harness', 'codex',
             '--folder', str(folder), '--model', model]
     argv += ['--condition', 'B', '--noop'] if letter == 'noop' else ['--condition', letter]
     if letter in ('M', 'G'): argv += ['--checker', str(checker)]
