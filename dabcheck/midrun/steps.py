@@ -616,6 +616,33 @@ def _shell_word(text: str, i: int) -> Tuple[str, int]:
     return ''.join(out), i
 
 
+def split_shell_chain(text: str) -> List[str]:
+    """The commands of a shell line chained with `&&`, `||`, `;`, `|` or a newline, split outside quotes ('...',
+    "..." with backslash escapes, $'...'); the separators are dropped. Unterminated quotes run to the end."""
+    out, buf, i, n = [], [], 0, len(text)
+    while i < n:
+        c = text[i]
+        if c == "'" or (c == '$' and i + 1 < n and text[i + 1] == "'"):
+            j = i + (2 if c == '$' else 1)
+            while j < n and text[j] != "'":
+                j += 2 if (c == '$' and text[j] == '\\') else 1
+            buf.append(text[i:j + 1]); i = j + 1
+        elif c == '"':
+            j = i + 1
+            while j < n and text[j] != '"':
+                j += 2 if text[j] == '\\' else 1
+            buf.append(text[i:j + 1]); i = j + 1
+        elif c == '\\' and i + 1 < n:
+            buf.append(text[i:i + 2]); i += 2
+        elif text.startswith(('&&', '||'), i) or c in ';|\n':
+            out.append(''.join(buf)); buf = []
+            i += 2 if text.startswith(('&&', '||'), i) else 1
+        else:
+            buf.append(c); i += 1
+    out.append(''.join(buf))
+    return [x for x in out if x.strip()]
+
+
 def _c_spans(segment: str) -> List[Tuple[str, int, int]]:
     out = []
     for m in _PY_C.finditer(segment):
@@ -658,7 +685,9 @@ def extract_ops(text: str) -> List[Op]:
         ops: List[Op] = []
         for seg, is_file in segments:
             sources, rest = _python_sources(seg, is_file)
-            for chunk in [rest] + sources:          # SQL in the shell text and inside each (unescaped) source
+            # SQL in the shell text, in each command of a chained shell line, and inside each (unescaped) source
+            pieces_ = split_shell_chain(rest) if (rest and not is_file) else []
+            for chunk in [rest] + (pieces_ if len(pieces_) > 1 else []) + sources:
                 if not chunk: continue
                 for s, tree in _sql_statements(chunk):
                     try: ops += _sql_ops(s, tree)

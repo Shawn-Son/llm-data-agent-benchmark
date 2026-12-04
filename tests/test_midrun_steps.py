@@ -217,3 +217,42 @@ def test_plain_python_filters():
     d = by_kind(ops, 'date_filter')
     assert d and d[0].bounds == [['>=', '2022-07-01']] and d[0].columns == ['o[3]']
     assert extract_ops("import sys\nif len(sys.argv) > 1:\n    print(1)\n") == []   # not inside a loop
+
+
+# ------------------------------------------------------------------ chained shell commands (final30 Task 6 fix)
+
+def _filters(ops): return sorted(lit for o in ops for lit in o.literals)
+
+
+def test_sql_in_chained_shell_commands():
+    sel = "SELECT COUNT(*) FROM orders WHERE status = 'shipped' AND created_at >= '2022-01-01'"
+    want = _filters(extract_ops(f'sqlite3 shop.db "{sel}"'))
+    assert want
+    for cmd in (f'sqlite3 shop.db "{sel}" && echo done',
+                f'sqlite3 shop.db "{sel}" || echo failed',
+                f'sqlite3 shop.db "{sel}"; echo done',
+                f'cd x; psql -c "{sel}" | head',
+                f'echo start && sqlite3 -header shop.db "{sel}" | sort | head -5 ; ls',
+                f'cd work\nsqlite3 shop.db "{sel}" && echo ok'):
+        assert _filters(extract_ops(cmd)) == want, cmd
+
+
+def test_chain_split_is_quote_aware():
+    from dabcheck.midrun.steps import split_shell_chain
+    cmd = "sqlite3 a.db \"SELECT a FROM t WHERE b = 'x;y' AND c = 'p|q'\" && echo 'a && b' ; echo \"c || d\" | cat"
+    parts = [p.strip() for p in split_shell_chain(cmd)]
+    assert parts == ["sqlite3 a.db \"SELECT a FROM t WHERE b = 'x;y' AND c = 'p|q'\"", "echo 'a && b'", 'echo "c || d"', 'cat']
+    assert split_shell_chain('') == [] or split_shell_chain('') == ['']
+
+
+def test_two_chained_queries_both_found():
+    a = "SELECT id FROM orders WHERE region = 'EU'"
+    b = "SELECT id FROM orders WHERE region = 'US'"
+    lits = _filters(extract_ops(f'sqlite3 s.db "{a}" && sqlite3 s.db "{b}" | wc -l'))
+    assert any('EU' in str(x) for x in lits) and any('US' in str(x) for x in lits)
+
+
+def test_heredoc_and_python_c_still_found_in_chains():
+    py = "import pandas as pd\ndf = pd.read_csv('a.csv')\nprint(df[df['date'] >= '2021-01-01'].shape)\n"
+    assert extract_ops(f"cd w && python3 - <<'PY'\n{py}PY\necho done")
+    assert extract_ops('cd w; python3 -c "import sqlite3; print(sqlite3.connect(\'a.db\').execute(\'SELECT id FROM t WHERE d >= 2020\').fetchall())" | head')
