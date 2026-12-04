@@ -196,11 +196,18 @@ class HTTPStatusError(RuntimeError):
         super().__init__(f'HTTP {status}: {body[:300]}'); self.status = status; self.body = body
 
 
+def _opener() -> urllib.request.OpenerDirector:
+    """Explicit proxy from HTTPS_PROXY/https_proxy, ignoring NO_PROXY (Great Lakes sets NO_PROXY=.umich.edu, which makes
+    urllib bypass the proxy for the U-M toolkit host, unreachable directly from compute nodes). No proxy env: direct."""
+    proxy = os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy')
+    return urllib.request.build_opener(urllib.request.ProxyHandler({'https': proxy, 'http': proxy} if proxy else {}))
+
+
 def _post(url: str, headers: dict, body: dict, timeout: float) -> dict:
     """POST JSON, return the parsed JSON reply (module-level so tests can monkeypatch it)."""
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=dict(headers, **{'Content-Type': 'application/json'}), method='POST')
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r: return json.loads(r.read().decode())
+        with _opener().open(req, timeout=timeout) as r: return json.loads(r.read().decode())
     except urllib.error.HTTPError as e:
         raise HTTPStatusError(e.code, e.read().decode('utf-8', 'replace')) from None
 
