@@ -9,7 +9,7 @@ Only the dataset's databases are read (DABDataset); no description, hint, questi
 """
 from __future__ import annotations
 import random, re
-from collections import namedtuple
+from collections import Counter, defaultdict, namedtuple
 from dataclasses import dataclass
 from typing import Any, Dict, Iterator, List, Optional, Tuple
 
@@ -22,6 +22,7 @@ MIN_KEY_DISTINCT = 20      # a join key has at least this many distinct sampled 
 NUMBER_SHARE, NUMBER_MEAN_LEN = 0.30, 15
 DATE_SHARE, ISO_SHARE = 0.30, 0.90
 KEY_RISE = 0.10
+MAX_POSTINGS = 50        # see candidates(): values shared by more columns are not used for key matching
 
 
 @dataclass(frozen=True)
@@ -179,24 +180,35 @@ def candidates(ds: DABDataset, sample: int = 2000, seed: int = 0) -> List[Candid
         nums = sum(1 for v in col.sample if has_number_in_text(v)) / n
         if nums >= NUMBER_SHARE and col.mean_len > NUMBER_MEAN_LEN:
             found.append(Candidate(col.alias, col.table, col.column, 'number_in_text', None, round(nums, 4)))
-    # (b) join keys: overlap of A's distinct sampled values with B's pool, raw vs normalized; one candidate per pair
+    # (b) join keys: overlap of A's distinct sampled values with B's pool, raw vs normalized; one candidate per pair.
+    # Inverted indexes (value -> columns holding it); a value held by more than MAX_POSTINGS columns (dates shared by
+    # thousands of per-ticker tables, 'yes'/'no', ...) says nothing about which column is A's partner and is skipped.
     best: Dict[frozenset, Candidate] = {}
-    keys = [c for c in cols if c.mean_len <= MAX_KEY_LEN and c.raw]
+    keys = [c for c in cols if c.mean_len <= MAX_KEY_LEN and len(c.raw) >= MIN_KEY_DISTINCT]
+    raw_ix: Dict[str, List[int]] = defaultdict(list); norm_ix: Dict[str, List[int]] = defaultdict(list)
+    for j, b in enumerate(keys):
+        for v in b.raw: raw_ix[v].append(j)
+        for v in b.normed: norm_ix[v].append(j)
+    raw_ix = {v: js for v, js in raw_ix.items() if len(js) <= MAX_POSTINGS}
+    norm_ix = {v: js for v, js in norm_ix.items() if len(js) <= MAX_POSTINGS}
     for a in keys:
         if not a.text: continue
         dist = list(dict.fromkeys(str(v) for v in a.sample))
         if len(dist) < MIN_KEY_DISTINCT: continue
-        nd = [key_norm(v) for v in dist]
-        for b in keys:
-            if (a.alias, a.table) == (b.alias, b.table) or len(b.raw) < MIN_KEY_DISTINCT: continue
-            raw = sum(1 for v in dist if v in b.raw) / len(dist)
-            norm = sum(1 for v in nd if v and v in b.normed) / len(dist)
-            rise = norm - raw
+        raw_hits: Counter = Counter(); norm_hits: Counter = Counter()
+        for v in dist:
+            raw_hits.update(raw_ix.get(v, ()))
+            nv = key_norm(v)
+            if nv: norm_hits.update(norm_ix.get(nv, ()))
+        for j, nh in norm_hits.items():
+            b = keys[j]
+            if (a.alias, a.table) == (b.alias, b.table): continue
+            rise = (nh - raw_hits.get(j, 0)) / len(dist)
             if rise < KEY_RISE: continue
             pair = frozenset([(a.alias, a.table, a.column), (b.alias, b.table, b.column)])
             cand = Candidate(a.alias, a.table, a.column, 'join_key', (b.alias, b.table, b.column), round(rise, 4))
             old = best.get(pair)
-            if old is None or cand.score > old.score: best[pair] = cand
+            if old is None or cand.score > old.score or (cand.score == old.score and cand.ref < old.ref): best[pair] = cand
     found += sorted(best.values(), key=lambda c: (c.alias, c.table, c.column))
     found.sort(key=lambda c: -c.score)     # stable: ties keep profile order
     return found
