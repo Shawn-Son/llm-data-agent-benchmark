@@ -134,8 +134,7 @@ def test_toolkit_empty_reply_is_truncated_and_not_cached(fake_post, tmp_path):
 def test_post_uses_proxy_even_when_no_proxy_matches(monkeypatch):
     from dabcheck import llm as L
     monkeypatch.setenv('HTTPS_PROXY', 'http://proxy.example:3128'); monkeypatch.setenv('NO_PROXY', 'localhost,.umich.edu')
-    h = [x for x in L._opener().handlers if x.__class__.__name__ == 'ProxyHandler'][0]
-    assert h.proxies == {'https': 'http://proxy.example:3128', 'http': 'http://proxy.example:3128'}
+    assert L._proxy_map() == {'https': 'http://proxy.example:3128', 'http': 'http://proxy.example:3128'}
     monkeypatch.delenv('HTTPS_PROXY'); monkeypatch.delenv('https_proxy', raising=False)
-    h = [x for x in L._opener().handlers if x.__class__.__name__ == 'ProxyHandler'][0]
-    assert h.proxies == {}
+    assert L._proxy_map() == {}
+    L._opener()

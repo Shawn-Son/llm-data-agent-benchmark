@@ -199,8 +199,12 @@ class HTTPStatusError(RuntimeError):
 def _opener() -> urllib.request.OpenerDirector:
     """Explicit proxy from HTTPS_PROXY/https_proxy, ignoring NO_PROXY (Great Lakes sets NO_PROXY=.umich.edu, which makes
     urllib bypass the proxy for the U-M toolkit host, unreachable directly from compute nodes). No proxy env: direct."""
+    return urllib.request.build_opener(urllib.request.ProxyHandler(_proxy_map()))
+
+
+def _proxy_map() -> dict:
     proxy = os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy')
-    return urllib.request.build_opener(urllib.request.ProxyHandler({'https': proxy, 'http': proxy} if proxy else {}))
+    return {'https': proxy, 'http': proxy} if proxy else {}
 
 
 def _post(url: str, headers: dict, body: dict, timeout: float) -> dict:
