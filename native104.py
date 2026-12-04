@@ -134,7 +134,7 @@ def setup(folder,dataset,sockets):
     if prep_method() in ('fdj','docetl'):
         from dabcheck.methods import stage_prep
         stage_prep(prep_root(),prep_method(),dataset,work)  # dataset-level outputs computed before the sweep; None if nothing usable
-    if hooked():F30.install_hook(home,folder,METHOD,MODEL,int(os.environ.get(F30.CHECKER_ENV,'2')))  # $CODEX_HOME/hooks.json
+    if hooked():F30.install_hook(home,folder,METHOD,MODEL,int(os.environ.get(F30.CHECKER_ENV,'2')),dataset_dir=ROOT/f'query_{dataset}')  # $CODEX_HOME/hooks.json
     if hooked() and METHOD in F30.CARDED:F30.stage_card(final30_cards(),folder,dataset,int(folder.name[len('query'):]))  # <folder>/card.json, read by the hook
     rules={str(BIN.resolve().parent):'read',':minimal':'read',str(work):'write',str(PROJECT/'strict/.venv'):'read',
            str(Path(sys.executable).resolve().parent.parent):'read'}

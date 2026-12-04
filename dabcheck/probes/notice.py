@@ -5,7 +5,7 @@ findings are logged as would_notice). State `probe_state.json` in the task folde
 """
 from __future__ import annotations
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Tuple
 
 from ..midrun.ledger import locked_json
 
@@ -31,22 +31,19 @@ class ProbeState:
     @staticmethod
     def _default() -> Dict[str, Any]: return {'delivered_keys': [], 'delivered_count': 0}
 
-    def select(self, findings: List[Any]) -> List[Any]:
-        """The findings that may still be delivered: new keys, within the per-question cap."""
-        with locked_json(self.path, self._default()) as d:
-            left = MAX_NOTICES - int(d.get('delivered_count', 0))
-            keys = d.get('delivered_keys', [])
-            out, seen = [], []
-            for f in findings:
-                k = f.key()
-                if k in keys or k in seen: continue
-                seen.append(k); out.append(f)
-            return out[:max(0, left)]
-
-    def mark(self, delivered: List[Any]) -> None:
-        if not delivered: return
+    def take(self, findings: List[Any]) -> Tuple[List[Any], List[Any]]:
+        """(findings delivered now, findings whose key was delivered before), in one locked read-modify-write so that
+        hooks running at the same time cannot both pass the cap or deliver one key twice. Delivered ones are marked."""
         with locked_json(self.path, self._default()) as d:
             keys = d.setdefault('delivered_keys', [])
-            for f in delivered:
-                if f.key() not in keys: keys.append(f.key())
-            d['delivered_count'] = int(d.get('delivered_count', 0)) + len(delivered)
+            left = MAX_NOTICES - int(d.get('delivered_count', 0))
+            chosen, dups, seen = [], [], []
+            for f in findings:
+                k = f.key()
+                if k in keys: dups.append(f); continue
+                if k in seen: continue
+                seen.append(k)
+                if len(chosen) < left: chosen.append(f)
+            for f in chosen: keys.append(f.key())
+            d['delivered_count'] = int(d.get('delivered_count', 0)) + len(chosen)
+            return chosen, dups

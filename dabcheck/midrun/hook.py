@@ -1,7 +1,7 @@
 """PostToolUse hook: check the step that just ran against the card and, in conditions M and G, warn (spec Sec. 5.4).
 
     <venv>/bin/python -I <PROJECT>/dabcheck/midrun/hook.py --folder F --condition B|M|G|P|S|R --model M [--noop]
-    [--harness claude|codex]
+    [--harness claude|codex] [--dataset-dir D (R: the dataset folder whose db_config.yaml and query_dataset/ are probed)]
 
 Condition R (final30 data probes, dabcheck.probes) needs no card and no LLM: it reruns the step's own statements with one
 harmless change each and delivers DATA PROBE notices (once per key, at most 3 per question; state probe_state.json).
@@ -49,6 +49,7 @@ def _parse(argv):
     p.add_argument('--round', type=int, default=None)
     p.add_argument('--checker', type=int, default=1, choices=(1, 2))
     p.add_argument('--harness', default='claude', choices=('claude', 'codex'))
+    p.add_argument('--dataset-dir', default=None)   # R: the dataset's own folder (db_config.yaml, query_dataset/)
     return p.parse_args(argv)
 
 
@@ -173,13 +174,14 @@ def _run(argv, stdin):
 PROBE_DEADLINE_S = 60.0     # the probes stop here; the hook's own timeout is 120 s
 
 
-def _sockets(work: Path):
-    """The job's postgres socket dir: env PGHOST (set for the agent and inherited by the hook), else connections.json."""
+def _pg_env():
+    """Postgres host (the job's socket dir), port and user from the hook's environment only (native104.setup sets
+    PGHOST/PGPORT/PGUSER for Codex, whose hooks inherit it); the agent-writable work/connections.json is not read."""
     host = os.environ.get('PGHOST')
-    if not host:
-        try: host = json.loads((work / 'connections.json').read_text())['postgres']['host']
-        except Exception: host = None
-    return Path(host) if host and Path(host).is_dir() else None
+    if not host or not Path(host).is_dir(): return None
+    try: port = int(os.environ.get('PGPORT') or 5432)
+    except ValueError: port = 5432
+    return {'host': host, 'port': port, 'user': os.environ.get('PGUSER') or 'dab_readonly'}
 
 
 def _run_probes(args, data, folder, base, tail, step):
@@ -197,25 +199,30 @@ def _run_probes(args, data, folder, base, tail, step):
     from dabcheck.probes import TaskDatabases, ProbeState, probe_step, render
     log, t0 = [], time.monotonic()
     try:
-        dbs = TaskDatabases.from_task(work, _sockets(work))
-    except Exception as e:      # no db_config.yaml: nothing to probe
+        if not args.dataset_dir: raise ValueError('no --dataset-dir')
+        pg = _pg_env()
+        dbs = TaskDatabases.from_task(work, Path(pg['host']) if pg else None, dataset_dir=Path(args.dataset_dir),
+                                      pg_port=pg['port'] if pg else 5432, pg_user=pg['user'] if pg else 'dab_readonly')
+    except Exception as e:      # no dataset config: nothing to probe
         _append(folder, [row(unchecked='no_databases', error=f'{type(e).__name__}: {str(e)[:200]}', would_notice=False,
                              delivered=False)]); return None
+    if dbs.skipped: log.append({'databases_skipped': dbs.skipped})
     try:
         findings = probe_step(text, extract_ops(text), dbs, deadline_s=PROBE_DEADLINE_S, log=log)
     finally:
         dbs.close()
     latency = round(time.monotonic() - t0, 3)
-    chosen, out = [], None
+    chosen, dups, out = [], [], None
     if findings:
-        state = ProbeState(folder / 'probe_state.json')
-        chosen = state.select(findings)
+        chosen, dups = ProbeState(folder / 'probe_state.json').take(findings)
         if chosen:
             room = (CODEX_CONTEXT_LIMIT - 2 * (len(chosen) - 1)) // len(chosen)
             out = _output(args, '\n\n'.join(render(step, f, room) for f in chosen))
-            state.mark(chosen)
-    rows = [row(**{**asdict(f), 'rows': f.rows[:20]}, would_notice=True, delivered=any(f is c for c in chosen))
-            for f in findings]
+    rows = []
+    for f in findings:
+        dup = any(f is d for d in dups)
+        rows.append(row(**{**asdict(f), 'rows': f.rows[:20]}, would_notice=not dup, duplicate=dup,
+                        delivered=any(f is c for c in chosen)))
     if not rows: rows = [row(would_notice=False, delivered=False)]
     rows[0].update(latency_s=latency, probe_log=log[:50])
     _append(folder, rows)

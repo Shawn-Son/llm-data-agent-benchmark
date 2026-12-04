@@ -29,6 +29,7 @@ EXAMPLES = 5
 MAX_STATEMENTS = 10          # per step
 MAX_LIMIT_K = 1000           # P4 only for LIMIT k <= this
 VALUE_CHARS = 80
+P3_CHECK_EVERY = 500       # P3 checks the deadline every this many values it reads as dates
 
 
 @dataclass
@@ -132,14 +133,16 @@ def _resolve(col, sel, schema: Dict[str, List[str]]) -> Optional[Tuple[str, str]
 def _swap(node, new, tree, dialect: str) -> str:
     """SQL of `tree` with `node` replaced by `new` (a node or SQL text); the tree is restored afterwards."""
     from sqlglot import exp
-    ph = exp.column('__dab_ph__')
+    import uuid
+    name = f'__dab_ph_{uuid.uuid4().hex}__'          # unique: cannot occur in the agent's own text
+    ph = exp.column(name)
     node.replace(ph)
     try:
         sql = tree.sql(dialect=dialect)
     finally:
         ph.replace(node)
     repl = new if isinstance(new, str) else new.sql(dialect=dialect)
-    return sql.replace('__dab_ph__', f'({repl})', 1)
+    return sql.replace(name, f'({repl})', 1)
 
 
 def _norm_expr(sql: str, dialect: str) -> str:
@@ -188,6 +191,8 @@ def _p1_sql(run, alias, dialect, sql, tree, sel, schema, out):
             before, after = run.query(alias, sql), run.query(alias, variant)
         except _Skip as e:
             run.log.append({'probe': 'P1', 'column': '.'.join(rc), 'skipped': str(e)}); continue
+        if len(before) >= RESULT_ROWS or len(after) >= RESULT_ROWS:      # cut results without a total order: no verdict
+            run.log.append({'probe': 'P1', 'column': '.'.join(rc), 'skipped': 'result_rows_cap'}); continue
         if _rows_key(before) == _rows_key(after): continue
         matched = [l for l in lits if norm(l) in {norm(v) for v, _ in added}]
         exact = sum(c for v, c in scan if v in lits)
@@ -317,7 +322,8 @@ def _p3(run, alias, dialect, sel, schema, out):
             run.log.append({'probe': 'P3', 'column': '.'.join(rc), 'skipped': str(e)}); continue
         if not scan: continue
         flipped = []
-        for v, n in scan:
+        for i, (v, n) in enumerate(scan):
+            if i % P3_CHECK_EVERY == 0 and time.monotonic() >= run.end: raise _Deadline()
             d = _parse_date(v)
             if d is None: continue
             as_text = all(_OPS[c](v, s) for c, s, _ in dated)

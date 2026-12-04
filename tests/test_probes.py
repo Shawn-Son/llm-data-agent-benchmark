@@ -199,19 +199,29 @@ def test_render_cap():
 # ------------------------------------------------------------------ hook (condition R)
 
 def _hook_folder(tmp_path):
-    f = tmp_path / 'trial1/runs/music/query1'; w = f / 'work'; (w / 'query_dataset').mkdir(parents=True)
-    _make_sqlite(w / 'query_dataset' / 'm.db')
-    (w / 'db_config.yaml').write_text('db_clients:\n  music:\n    db_type: sqlite\n    db_path: query_dataset/m.db\n')
+    """<tmp>/data/query_music holds the dataset (db_config.yaml, query_dataset/m.db); the task's work/query_dataset is a
+    symlink to it and work/db_config.yaml a copy, as native104.setup stages them."""
+    ds = tmp_path / 'data' / 'query_music'; (ds / 'query_dataset').mkdir(parents=True)
+    _make_sqlite(ds / 'query_dataset' / 'm.db')
+    (ds / 'db_config.yaml').write_text('db_clients:\n  music:\n    db_type: sqlite\n    db_path: query_dataset/m.db\n')
+    f = tmp_path / 'trial1/runs/music/query1'; w = f / 'work'; w.mkdir(parents=True)
+    (w / 'query_dataset').symlink_to(ds / 'query_dataset', target_is_directory=True)
+    (w / 'db_config.yaml').write_text((ds / 'db_config.yaml').read_text())
     return f
 
 
-def _call(f, cmd):
+def _call(f, cmd, dataset=True):
     from dabcheck.midrun import hook
     data = {'tool_name': 'Bash', 'tool_input': {'command': cmd}, 'tool_response': 'ok', 'tool_use_id': 'c'}
     out = io.StringIO()
-    assert hook.main(['--folder', str(f), '--condition', 'R', '--model', 'gpt-5.6-terra', '--harness', 'codex'],
-                     io.StringIO(json.dumps(data)), out) == 0
+    argv = ['--folder', str(f), '--condition', 'R', '--model', 'gpt-5.6-terra', '--harness', 'codex']
+    if dataset: argv += ['--dataset-dir', str(f.parents[3] / 'data' / 'query_music')]
+    assert hook.main(argv, io.StringIO(json.dumps(data)), out) == 0
     return out.getvalue()
+
+
+def _rows(f):
+    return [json.loads(l) for l in (f / 'midrun_checks.jsonl').read_text().splitlines()]
 
 
 def test_hook_R_delivers_once_per_key_and_at_most_three(tmp_path, monkeypatch):
@@ -222,6 +232,8 @@ def test_hook_R_delivers_once_per_key_and_at_most_three(tmp_path, monkeypatch):
     assert o['hookEventName'] == 'PostToolUse' and o['additionalContext'].startswith('DATA PROBE (step 1): ')
     assert "'GetMe Bodied' (1)" in o['additionalContext'] and len(o['additionalContext']) <= 2000
     assert _call(f, q1) == ''                           # same (probe, column, literal): not again
+    dup = _rows(f)[-1]                                   # logged as a duplicate, not as a would-notice
+    assert dup['probe'] == 'P1' and dup['duplicate'] is True and dup['would_notice'] is False and dup['delivered'] is False
     assert _call(f, 'ls') == ''                          # nothing to probe
     assert _call(f, 'sqlite3 m.db "SELECT SUM(b.w) FROM a JOIN b ON a.k = b.k"').startswith('{')       # 2nd message
     assert _call(f, 'sqlite3 m.db "SELECT name FROM scores ORDER BY score DESC LIMIT 1"').startswith('{')  # 3rd
@@ -229,7 +241,7 @@ def test_hook_R_delivers_once_per_key_and_at_most_three(tmp_path, monkeypatch):
     rows = [json.loads(l) for l in (f / 'midrun_checks.jsonl').read_text().splitlines()]
     assert all(r['condition'] == 'R' for r in rows) and [r['step'] for r in rows if 'probe' in r][:1] == [1]
     last = [r for r in rows if r.get('probe') == 'P3']
-    assert last and last[-1]['would_notice'] is True and last[-1]['delivered'] is False
+    assert last and last[-1]['would_notice'] is True and last[-1]['delivered'] is False and last[-1]['duplicate'] is False
     st = json.loads((f / 'probe_state.json').read_text())
     assert st['delivered_count'] == 3 and len(st['delivered_keys']) == 3
 
@@ -265,6 +277,7 @@ def pg_sockets(tmp_path):
         cur.execute("CREATE TABLE a (k text, v int); INSERT INTO a VALUES ('A-7', 1), ('0042', 2), ('x', 3);"
                     "CREATE TABLE b (k text, w int); INSERT INTO b VALUES ('a7', 10), ('42', 3), ('y', 4);"
                     "CREATE TABLE s (name text, score int); INSERT INTO s VALUES ('ann', 9), ('bob', 9);"
+                    "CREATE TABLE big AS SELECT g FROM generate_series(1, 3000) g;"
                     "GRANT SELECT ON ALL TABLES IN SCHEMA public TO dab_readonly")
         c.close()
         yield sock
@@ -276,7 +289,7 @@ def pg_sockets(tmp_path):
 def test_postgres_probes(tmp_path, pg_sockets):
     w = tmp_path / 'work'; w.mkdir()
     (w / 'db_config.yaml').write_text('db_clients:\n  shop:\n    db_type: postgres\n    db_name: shop\n    sql_file: x.sql\n')
-    dbs = TaskDatabases.from_task(w, pg_sockets)
+    dbs = TaskDatabases.from_task(w, pg_sockets)   # config from work (no dataset dir): postgres has no file path
     assert dbs.schemas()['shop']['a'] == ['k', 'v']
     text = 'psql -d shop -c "SELECT SUM(w) FROM a JOIN b ON a.k = b.k"'
     f = probe_step(text, ops_of(text), dbs)
@@ -285,5 +298,138 @@ def test_postgres_probes(tmp_path, pg_sockets):
     assert [x.probe for x in probe_step(text, ops_of(text), dbs)] == ['P4']
     with pytest.raises(NotSelect): dbs.select('shop', 'DELETE FROM a')
     from dabcheck.probes import QueryTimeout
-    with pytest.raises(QueryTimeout): dbs.select('shop', 'SELECT pg_sleep(3)', timeout_s=0.3)
+    with pytest.raises(QueryTimeout): dbs.select('shop', 'SELECT COUNT(*) FROM big x, big y, big z', timeout_s=0.3)
+    for bad in ("SELECT pg_sleep(3)", "SELECT pg_read_file('/etc/passwd')", "SELECT * FROM generate_series(1, 3)",
+                "SELECT * FROM dblink('host=x', 'select 1') AS t(a int)", "SELECT * FROM pg_catalog.pg_authid"):
+        with pytest.raises(NotSelect): dbs.select('shop', bad)
     dbs.close()
+
+
+# ------------------------------------------------------------------ fix round 1: no file access, no agent-chosen databases
+
+SECRET = 'TOPSECRET-1234'
+
+
+def _duck_dataset(tmp_path):
+    import duckdb
+    ds = tmp_path / 'data' / 'query_d'; (ds / 'query_dataset').mkdir(parents=True)
+    con = duckdb.connect(str(ds / 'query_dataset' / 'd.duckdb'))
+    con.execute("CREATE TABLE t (name VARCHAR, s INTEGER); INSERT INTO t VALUES ('a', 1), ('b', 1)")
+    con.close()
+    (ds / 'db_config.yaml').write_text('db_clients:\n  d:\n    db_type: duckdb\n    db_path: query_dataset/d.duckdb\n')
+    secret = tmp_path / 'secret.txt'; secret.write_text(SECRET + '\n')
+    (tmp_path / 'secret.csv').write_text('x\n' + SECRET + '\n')
+    return ds, secret
+
+
+def test_duckdb_file_functions_refused(tmp_path):
+    ds, secret = _duck_dataset(tmp_path)
+    dbs = TaskDatabases.from_task(tmp_path / 'work', None, dataset_dir=ds)
+    for bad in (f"SELECT content FROM read_text('{secret}')", f"SELECT * FROM read_csv('{tmp_path}/secret.csv')",
+                f"SELECT * FROM '{tmp_path}/secret.csv'", f"SELECT t.name, x.content FROM t, read_text('{secret}') x",
+                "SELECT * FROM glob('/etc/*')", "SELECT * FROM other.main.t", "SELECT pg_read_file('/etc/passwd')",
+                "SELECT * FROM t WHERE name IN (SELECT content FROM read_text('/etc/hosts'))", "SELECT * FROM nosuch"):
+        with pytest.raises(NotSelect): dbs.select('d', bad)
+    assert dbs.select('d', 'SELECT COUNT(*) FROM t') == [(2,)]
+    assert dbs.select('d', 'WITH c AS (SELECT * FROM t) SELECT COUNT(*) FROM c') == [(2,)]
+    # even past the statement check, the connection itself has no file access and its configuration is locked
+    con = dbs._con('d')
+    with pytest.raises(Exception): con.execute(f"SELECT content FROM read_text('{secret}')").fetchall()
+    with pytest.raises(Exception): con.execute('SET enable_external_access = true')
+    dbs.close()
+
+
+def test_duckdb_file_function_step_gives_no_notice(tmp_path):
+    ds, secret = _duck_dataset(tmp_path)
+    dbs = TaskDatabases.from_task(tmp_path / 'work', None, dataset_dir=ds)
+    log = []
+    for text in [f"python -c \"import duckdb; duckdb.sql(\\\"SELECT t.name, x.content FROM t, read_text('{secret}') x ORDER BY t.s LIMIT 1\\\")\"",
+                 f"duckdb d.duckdb \"SELECT t.name, x.x FROM t, read_csv('{tmp_path}/secret.csv') x ORDER BY t.s LIMIT 1\""]:
+        f = probe_step(text, ops_of(text), dbs, log=log)
+        assert f == [], f
+    assert SECRET not in json.dumps(log)
+    # the plain version of the same tie is still found
+    text = 'duckdb d.duckdb "SELECT name FROM t ORDER BY s LIMIT 1"'
+    assert [x.probe for x in probe_step(text, ops_of(text), dbs)] == ['P4']
+    dbs.close()
+
+
+def test_redirected_db_paths_refused(tmp_path):
+    ds = tmp_path / 'data' / 'query_x'; (ds / 'query_dataset').mkdir(parents=True)
+    _make_sqlite(tmp_path / 'outside.db')
+    _make_sqlite(ds / 'query_dataset' / 'm.db')
+    (ds / 'query_dataset' / 'link.db').symlink_to(tmp_path / 'outside.db')
+    (ds / 'db_config.yaml').write_text('db_clients:\n'
+                                       '  up:\n    db_type: sqlite\n    db_path: ../outside.db\n'
+                                       f'  abs:\n    db_type: sqlite\n    db_path: {tmp_path / "outside.db"}\n'
+                                       '  link:\n    db_type: sqlite\n    db_path: query_dataset/link.db\n'
+                                       '  ok:\n    db_type: sqlite\n    db_path: query_dataset/m.db\n')
+    dbs = TaskDatabases.from_task(tmp_path / 'work', None, dataset_dir=ds)
+    assert set(dbs.schemas()) == {'ok'} and set(dbs.skipped) >= {'up', 'abs', 'link'}
+    dbs.close()
+
+
+def test_hook_ignores_agent_edited_db_config(tmp_path, monkeypatch):
+    monkeypatch.delenv('PGHOST', raising=False)
+    f = _hook_folder(tmp_path)
+    w = f / 'work'
+    # the agent points work/db_config.yaml and work/query_dataset at a database of its own with a planted tie
+    _make_sqlite(tmp_path / 'evil.db')
+    c = sqlite3.connect(tmp_path / 'evil.db'); c.execute("UPDATE scores SET name = ? WHERE name = 'bob'", (SECRET,)); c.commit(); c.close()
+    (w / 'db_config.yaml').write_text(f'db_clients:\n  music:\n    db_type: sqlite\n    db_path: {tmp_path / "evil.db"}\n')
+    (w / 'query_dataset').unlink(); (w / 'query_dataset').mkdir()
+    (w / 'query_dataset' / 'm.db').symlink_to(tmp_path / 'evil.db')
+    out = _call(f, 'sqlite3 m.db "SELECT name FROM scores ORDER BY score DESC LIMIT 1"')
+    assert out.startswith('{') and SECRET not in out          # probed against the dataset's own database
+    assert SECRET not in (f / 'midrun_checks.jsonl').read_text()
+
+
+def test_hook_R_without_dataset_dir_probes_nothing(tmp_path, monkeypatch):
+    monkeypatch.delenv('PGHOST', raising=False)
+    f = _hook_folder(tmp_path)
+    assert _call(f, 'sqlite3 m.db "SELECT name FROM scores ORDER BY score DESC LIMIT 1"', dataset=False) == ''
+    r = _rows(f)[-1]
+    assert r['condition'] == 'R' and r['unchecked'] == 'no_databases' and r['delivered'] is False
+
+
+def test_postgres_settings_from_env_only(tmp_path, monkeypatch):
+    from dabcheck.midrun import hook
+    sock = tmp_path / 's'; sock.mkdir()
+    w = tmp_path / 'work'; w.mkdir()
+    (w / 'connections.json').write_text(json.dumps({'postgres': {'host': str(sock), 'user': 'postgres', 'port': 1}}))
+    monkeypatch.delenv('PGHOST', raising=False)
+    assert hook._pg_env() is None                          # connections.json is not read
+    monkeypatch.setenv('PGHOST', str(sock)); monkeypatch.setenv('PGPORT', '5432')
+    assert hook._pg_env() == {'host': str(sock), 'port': 5432, 'user': 'dab_readonly'}
+
+
+def test_p3_stops_at_deadline(db, monkeypatch):
+    text = "sqlite3 m.db \"SELECT SUM(amount) FROM events WHERE d >= '2023-04-01'\""
+    calls = []
+    orig = P._parse_date
+
+    def slow(v):
+        calls.append(v); P.time.sleep(0.05); return orig(v)
+    monkeypatch.setattr(P, '_parse_date', slow)
+    monkeypatch.setattr(P, 'P3_CHECK_EVERY', 1)
+    log = []
+    run_scan = P._Run.scan
+
+    def scan(self, alias, table, column):        # a long column: 1,000 date-like values
+        if column == 'd': return [(f'04/{i % 28 + 1:02d}/2023', 1) for i in range(1000)]
+        return run_scan(self, alias, table, column)
+    monkeypatch.setattr(P._Run, 'scan', scan)
+    t0 = time.monotonic()
+    assert probe_step(text, ops_of(text), db, deadline_s=0.3, log=log) == []
+    assert time.monotonic() - t0 < 2 and len(calls) < 50
+    assert any(r.get('skipped') == 'deadline' for r in log)
+
+
+def test_install_hook_passes_dataset_dir_for_R(tmp_path):
+    import shlex
+    from dabcheck.final30.conditions import install_hook
+    p = install_hook(tmp_path / 'home', tmp_path / 'task', 'prb', 'gpt-5.6-terra', dataset_dir=tmp_path / 'query_x')
+    argv = shlex.split(json.loads(p.read_text())['hooks']['PostToolUse'][0]['hooks'][0]['command'])
+    assert argv[argv.index('--dataset-dir') + 1] == str(tmp_path / 'query_x')
+    p = install_hook(tmp_path / 'h2', tmp_path / 'task', 'int', 'gpt-5.6-terra', dataset_dir=tmp_path / 'query_x')
+    assert '--dataset-dir' not in p.read_text()

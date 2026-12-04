@@ -6,6 +6,7 @@ native104.sqlverify_round after the run. Kept free of heavy imports: dabcheck.mi
 """
 from __future__ import annotations
 import hashlib, json, shlex, shutil, sys
+from typing import Optional
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[2]
@@ -27,7 +28,7 @@ HOOK_TIMEOUT = 120
 CHECKER_ENV = 'MIDRUN_CHECKER'      # checker version for INT/GEN (default 2: G_TEXT and the v2 one-message-per-step path)
 
 
-def hook_command(folder: Path, code: str, model: str, checker: int = 2) -> str:
+def hook_command(folder: Path, code: str, model: str, checker: int = 2, dataset_dir: Optional[Path] = None) -> str:
     letter = HOOKED[code]
     # -I with the script path (as the Claude harness does): neither the hook's cwd (possibly the agent-writable work
     # directory) nor PYTHONPATH reaches sys.path; hook.py puts the project root on sys.path itself.
@@ -35,15 +36,18 @@ def hook_command(folder: Path, code: str, model: str, checker: int = 2) -> str:
             '--folder', str(folder), '--model', model]
     argv += ['--condition', 'B', '--noop'] if letter == 'noop' else ['--condition', letter]
     if letter in ('M', 'G'): argv += ['--checker', str(checker)]
+    # R probes the dataset's own databases: its db_config.yaml and query_dataset/ outside the agent-writable work dir
+    if letter == 'R' and dataset_dir is not None: argv += ['--dataset-dir', str(dataset_dir)]
     return ' '.join(shlex.quote(x) for x in argv)
 
 
-def install_hook(home: Path, folder: Path, code: str, model: str, checker: int = 2) -> Path:
+def install_hook(home: Path, folder: Path, code: str, model: str, checker: int = 2,
+                 dataset_dir: Optional[Path] = None) -> Path:
     """Write <home>/hooks.json (Codex reads it from CODEX_HOME) with one PostToolUse hook on every tool."""
     assert code in HOOKED, code
     home = Path(home); home.mkdir(parents=True, exist_ok=True)
     layout = {'hooks': {'PostToolUse': [{'matcher': '*', 'hooks': [
-        {'type': 'command', 'command': hook_command(folder, code, model, checker), 'timeout': HOOK_TIMEOUT}]}]}}
+        {'type': 'command', 'command': hook_command(folder, code, model, checker, dataset_dir), 'timeout': HOOK_TIMEOUT}]}]}}
     p = home / 'hooks.json'
     p.write_text(json.dumps(layout, indent=1))
     return p
