@@ -86,3 +86,73 @@ def test_pilot_cap_in_spec(fake):
     F.main(['pilot', '--dry-run', '--cap-usd', '3'])
     spec = F.load_pilot_spec(F.pilot_spec_path('pilot'))
     assert spec['cap_usd'] == 3.0 and spec['codes'] == [] and spec['probe'] == 'int' and spec['questions'] == [('cve', 1)]
+
+
+# ------------------------------------------------------------------ fix round (scope-change review Minors 1, 2)
+
+def test_ledger_read_under_lock_and_never_zero_on_partial(fake, monkeypatch):
+    out = F.out_dir('int', 1); out.mkdir(parents=True)
+    p = out / 'midrun-ledger.json'
+    p.write_text(json.dumps({'questions': {'cve/query6': 0.2}, 'total': 0.2}))
+    from dabcheck.midrun import ledger as L
+    seen = []
+    real = L.locked_json
+    def spy(path, default):
+        seen.append(Path(path)); return real(path, default)
+    monkeypatch.setattr(L, 'locked_json', spy)
+    assert F._ledger_usd(p) == pytest.approx(0.2) and seen == [p]           # read under the hook's lock
+    assert F._ledger_usd(out / 'none.json') == 0 and not (out / 'none.json').exists()   # absent: 0, never created
+    # a half-written file (seen without the lock, e.g. a lock fallback) is retried, not counted as 0
+    reads = {'n': 0}
+    def flaky(path, default):
+        reads['n'] += 1
+        if reads['n'] == 1: raise ValueError('partial json')
+        return real(path, default)
+    monkeypatch.setattr(L, 'locked_json', flaky)
+    assert F._ledger_usd(p) == pytest.approx(0.2) and reads['n'] == 2
+    monkeypatch.setattr(L, 'locked_json', lambda path, default: (_ for _ in ()).throw(ValueError('still partial')))
+    with pytest.raises(F.SpendUnreadable): F._ledger_usd(p)
+
+
+def test_files_vanishing_mid_read_are_skipped(fake, monkeypatch):
+    f = F.out_dir('der', 1) / 'runs/cve/query6'
+    _session(f, [(100_000, 1_000)])
+    real = Path.read_text
+    def gone(self, *a, **k):
+        if self.name == 'events.jsonl': raise FileNotFoundError(self)
+        return real(self, *a, **k)
+    monkeypatch.setattr(Path, 'read_text', gone)
+    assert F._jsonl(f / 'events.jsonl') == []                                 # moved by another job: skipped
+    assert F.spend()['agent_usd'] == 0
+
+
+def test_gate_retries_then_refuses_without_raising(fake, monkeypatch, capsys):
+    calls = {'n': 0}
+    good = F.spend
+    def flaky(pilot=False):
+        calls['n'] += 1
+        if calls['n'] == 1: raise OSError('moved')
+        return good(pilot)
+    monkeypatch.setattr(F, 'spend', flaky)
+    assert F.spend_checked(False)['total_usd'] == 0 and calls['n'] == 2       # retried once
+    monkeypatch.setattr(F, 'spend', lambda pilot=False: (_ for _ in ()).throw(OSError('gone')))
+    monkeypatch.setattr(F.time, 'sleep', lambda s: None)
+    assert F.spend_checked(False) is None                                     # unreadable: the caller refuses to start
+
+
+def test_block_gate_refuses_when_spend_unreadable(fake, monkeypatch, capsys):
+    monkeypatch.setenv('SLURM_JOB_ID', '11')
+    monkeypatch.setattr(F, 'spend_checked', lambda pilot=False: None)
+    monkeypatch.setattr(F, 'run_checks', lambda *a, **k: pytest.fail('must not start'))
+    assert F.main(['block', '--job', 'b0', '--cap-usd', '50']) == 0
+    out = capsys.readouterr().out
+    assert 'SPEND_STOP' in out and json.loads((F.study_dir() / 'SPEND_STOP.json').read_text())['reason'] == 'spend unreadable'
+
+
+def test_spend_stop_marker_written_atomically(fake, monkeypatch):
+    seen = []
+    real = os.replace
+    monkeypatch.setattr(F.os, 'replace', lambda a, b: seen.append((str(a), str(b))) or real(a, b))
+    F.spend_stop('a0', '1', 1.0, F.spend(), False, None)
+    [(tmp, dest)] = [x for x in seen if x[1].endswith('SPEND_STOP.json')]
+    assert str(os.getpid()) in tmp and json.loads(Path(dest).read_text())['cap_usd'] == 1.0

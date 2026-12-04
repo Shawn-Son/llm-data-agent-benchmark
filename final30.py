@@ -493,11 +493,24 @@ def _session_cost(folder):
     return (i * pi + o * po) / 1e6, verify
 
 
+class SpendUnreadable(Exception):
+    """A spend file could not be read consistently (half-written or moved by another job) after one retry."""
+
+
 def _ledger_usd(path):
-    """INT/PRB checker ledger: the current total plus the spend moved aside for excluded attempts."""
-    try: d = json.loads(Path(path).read_text())
-    except (OSError, ValueError): return 0.0
-    return float(d.get('total') or 0) + sum(float(x.get('usd') or 0) for x in d.get('excluded', []))
+    """INT checker ledger: the current total plus the spend moved aside for excluded attempts. Read under the same lock
+    the hook writes it with (dabcheck.midrun.ledger.locked_json rewrites the file in place); a failed or partial read is
+    retried once and never counted as 0 (SpendUnreadable). An absent ledger is 0 and is not created."""
+    from dabcheck.midrun import ledger as L
+    path = Path(path)
+    for attempt in range(2):
+        if not path.exists(): return 0.0
+        try:
+            with L.locked_json(path, {'questions': {}, 'total': 0.0}) as d:
+                return float(d.get('total') or 0) + sum(float(x.get('usd') or 0) for x in d.get('excluded', []))
+        except (OSError, ValueError, TypeError, AttributeError):
+            if attempt == 0: time.sleep(0.2)
+    raise SpendUnreadable(str(path))
 
 
 def spend(pilot=False):
@@ -529,14 +542,30 @@ def spend(pilot=False):
             'total_usd': agent + method + reserved, 'per_code': per_code, 'per_phase': per_phase}
 
 
-def spend_stop(job, jobid, cap, sp, pilot, item):
-    rec = {'job': job, 'slurm_job_id': jobid, 'cap_usd': cap, 'total_usd': sp['total_usd'], 'agent_usd': sp['agent_usd'],
-           'method_usd': sp['method_usd'], 'reserved_usd': sp['reserved_usd'], 'running': sp['running'], 'finished': sp['finished'],
-           'per_phase': sp['per_phase'], 'next_item_not_started': list(item) if item else None,
-           'at': datetime.datetime.now(datetime.timezone.utc).isoformat()}
+def spend_checked(pilot=False):
+    """spend() for the gate: a file moved or half-written by another job is retried once; None if still unreadable
+    (the gate then refuses to start, which is the conservative side). Never raises."""
+    for attempt in range(2):
+        try: return spend(pilot)
+        except (OSError, ValueError, SpendUnreadable) as e:
+            print('SPEND_READ_RETRY' if attempt == 0 else 'SPEND_UNREADABLE', type(e).__name__, str(e)[:200], flush=True)
+            if attempt == 0: time.sleep(1.0)
+    return None
+
+
+def _atomic_json(path, rec):
+    path = Path(path); path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f'.{path.name}.{os.getpid()}.{threading.get_ident()}.tmp')   # one tmp per writer
+    tmp.write_text(json.dumps(rec, indent=2) + '\n'); os.replace(tmp, path)
+
+
+def spend_stop(job, jobid, cap, sp, pilot, item, reason='cap reached'):
+    sp = sp or {}
+    rec = {'job': job, 'slurm_job_id': jobid, 'reason': reason, 'cap_usd': cap,
+           **{k: sp.get(k) for k in ('total_usd', 'agent_usd', 'method_usd', 'reserved_usd', 'running', 'finished', 'per_phase')},
+           'next_item_not_started': list(item) if item else None, 'at': datetime.datetime.now(datetime.timezone.utc).isoformat()}
     print('SPEND_STOP', json.dumps(rec), flush=True)
-    marker = study_dir() / ('SPEND_STOP.json' if not pilot else f'SPEND_STOP-{pilot}.json')
-    marker.parent.mkdir(parents=True, exist_ok=True); write(marker, rec)
+    _atomic_json(study_dir() / ('SPEND_STOP.json' if not pilot else f'SPEND_STOP-{pilot}.json'), rec)
     return rec
 
 
@@ -645,9 +674,9 @@ def cmd_block(a):
     def gate(item):
         """The spend stop: computed from the files of every job of this scope (study or this pilot) before each start."""
         if cap is None: return True
-        sp = spend(pilot)
-        if sp['total_usd'] < cap: return True
-        if not stopped: stopped.update(spend_stop(a.job, jobid, cap, sp, pilot, item))
+        sp = spend_checked(pilot)
+        if sp is not None and sp['total_usd'] < cap: return True
+        if not stopped: stopped.update(spend_stop(a.job, jobid, cap, sp, pilot, item, 'cap reached' if sp else 'spend unreadable'))
         return False
     if (todo or probe) and not gate(todo[0] if todo else probe):
         print('JOB_SPEND_STOPPED', a.job, flush=True); return 0     # before services start: nothing runs
@@ -691,8 +720,9 @@ def cmd_block(a):
 
 def _jsonl(path):
     out = []
-    if not Path(path).exists(): return out
-    for line in Path(path).read_text(errors='replace').splitlines():
+    try: text = Path(path).read_text(errors='replace')
+    except OSError: return out              # absent, or moved aside by another job (excluded attempt) mid-read
+    for line in text.splitlines():
         try: e = json.loads(line)
         except ValueError: continue
         if isinstance(e, dict): out.append(e)

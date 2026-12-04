@@ -188,14 +188,14 @@ fixes and the mechanism funnel, and states plainly whether totals moved.
 
 | Threat | Mitigation |
 |---|---|
-| Baseline from November, methods from December (toolkit model may have changed) | same Codex binary; optional null run N0 (Sec. 7) |
+| Baseline from November, methods from December (toolkit model may have changed) | same Codex binary; the null run N0 (Sec. 7) was dropped in the scope change (Sec. 8), so date drift is not measured and is stated as a limitation |
 | Selection on the outcome | selection uses no terra outcome (Sec. 3) |
 | Methods tuned on the same questions | development questions flagged and reported separately |
 | Method LLM changes from Haiku to terra | stated as a deviation; November Haiku results stay as "different model" |
 | Hooks in Codex behave differently from Claude Code | pilot checks; hook payloads logged per step |
 | Our PRB / DER differ from the teammate's versions | described in Sec. 2.3; the report compares with the teammate's numbers only qualitatively |
 
-## 7. Added controls (decided 2026-12-03)
+## 7. Added controls (decided 2026-12-03; both dropped in the scope change of 2026-12-04, Sec. 8)
 
 - **N0, null hook (1 x 30), run first.** The hook is installed and logs every step but delivers nothing; the task
   prompt carries the same footer as INT, GEN and PRB. N0 vs BL measures harness change, footer and date drift
@@ -207,15 +207,15 @@ Hooked conditions (N0, INT, GEN, PRB) share one prompt footer: `NOTES: Tool resu
 automatic checker. The checker can be wrong: consider each note, then follow the question. Give one final answer, in
 the form the question asks for.`
 
-Runs: 6 methods x 2 x 30 + N0 30 + GEN 60 = **450 sessions**.
+Runs: 6 methods x 2 x 30 + N0 30 + GEN 60 = **450 sessions** (superseded by the scope change, Sec. 8: 6 x 1 x 30 = 180).
 
 ## 8. Decisions on the former open items
 
 1. Teammate methods: rebuilt by us (Sec. 2.3).
 2. INT uses **checker v2** with terra. Its replay gate runs on the recorded terra runs of the 74 questions outside the
    30 (gate: would-warns per right run, median <= 2). If it fails after two iterations, v1 (`midrun-freeze` rules)
-   runs instead. Cards and checker are frozen before N0.
-3. N0 and GEN are in (Sec. 7).
+   runs instead. Cards and checker are frozen before the first study session (phase A; N0 was dropped, Sec. 8).
+3. N0 and GEN were in (Sec. 7); the scope change below drops both.
 
 ### Scope change 2026-12-04 (budget)
 
