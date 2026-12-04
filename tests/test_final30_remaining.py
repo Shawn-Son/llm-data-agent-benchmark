@@ -250,12 +250,11 @@ def test_finalize_fills_from_base_and_marks_source(fake, monkeypatch):
 def test_stage_job_items():
     a = [i for k in range(5) for i in F.job_items(f'a{k}', QS)]
     assert len(a) == 90 and {c for c, *_ in a} == {'int', 'prb', 'der'}
-    base = [i for k in range(5) for i in F.job_items(f'c{k}', QS)]
-    assert sorted(base) == sorted(('base', 1, d, q) for d, q in QS)
+    assert sorted(F.job_items('c0', QS)) == sorted(('base', 1, d, q) for d, q in QS)   # one import job
     assert sorted(F.job_items('d0', QS)) == sorted(('sqv', 1, d, q) for d, q in QS)
     e = F.job_items('e0', QS)
     assert sorted(e) == sorted([('fdj', 1, d, q) for d, q in F.REACH['fdj']] + [('doc', 1, d, q) for d, q in F.REACH['doc']]) and len(e) == 17
-    for bad in ('b0', 'd1', 'e1', 'c5'):
+    for bad in ('b0', 'd1', 'e1', 'c1'):
         with pytest.raises(AssertionError): F.job_items(bad, QS)
     assert F.need_s(('sqv', 1, 'cve', 1)) == F.SESSION_CAP_S + F.MARGIN_S          # the post-step runs at most one session
 
@@ -267,9 +266,9 @@ def test_stage_chain(fake, capsys):
     last = {}
     for j in jobs:
         if j['job'] not in ('watch', 'finalize'): last[j['job']] = j['name']
-    a_last = [last[f'a{k}'] for k in range(5)]; c_last = [last[f'c{k}'] for k in range(5)]
-    for k in range(5): assert all(['afterany', n] in blocks[f'c{k}']['deps'] for n in a_last)
-    assert all(['afterany', n] in blocks['d0']['deps'] for n in c_last)
+    a_last = [last[f'a{k}'] for k in range(5)]
+    assert all(['afterany', n] in blocks['c0']['deps'] for n in a_last) and 'c1' not in blocks
+    assert ['afterany', last['c0']] in blocks['d0']['deps']
     assert ['afterany', last['d0']] in blocks['e0']['deps']
     fin = [j for j in jobs if j['job'] == 'finalize'][0]
     assert ['afterany', last['e0']] in fin['deps']
@@ -388,3 +387,123 @@ def test_is_done_refuses_foreign_results(fake, monkeypatch):
     monkeypatch.setattr(F, 'sqv_post', lambda *a, **k: 'ran')
     assert F.main(['task', '--run', C.run_id('sqv', 1), '--task', 'cve:6', '--preflight', str(pf)]) == 'ran'
     assert not old.exists() and list(F.out_dir('sqv', 1).glob('excluded-attempts/*/cve/query6/excluded.json'))
+
+
+# ------------------------------------------------------------------ 8. base from November (remaining-runs.md Sec. 6)
+
+def _november(fake, monkeypatch, passed=False, answer='42', qs=(('toy', 1),)):
+    """A November baseline run tree (BASE_SOURCE) with one finished session per question."""
+    src_root = fake / 'nov/trial1/runs'
+    monkeypatch.setattr(F, 'BASE_SOURCE', src_root)
+    N.configure('codex', None, 1, method='base')
+    for d, q in qs:
+        src = src_root / d / f'query{q}'; work = src / 'work'; work.mkdir(parents=True)
+        (src / 'prompt.txt').write_text(N.task_source(d, q, work)[0])
+        shutil.copyfile(FIXTURE, src / 'events.jsonl')
+        (work / 'answer.txt').write_text(answer); (work / 'analysis.py').write_text('print(42)\n')
+        (work / 'query_dataset').symlink_to(N.ROOT / f'query_{d}/query_dataset', target_is_directory=True)
+        (src / 'client/sessions').mkdir(parents=True); (src / 'client/sessions/s.jsonl').write_text('{}')
+        (src / 'grading.json').write_text(json.dumps({'status': 'scored', 'passed': passed}))
+        st, _ = N.stats(src / 'events.jsonl')
+        (src / 'result.json').write_text(json.dumps({'model': N.MODEL, 'dataset': d, 'query': q, 'trial': 1, 'condition': N.condition(),
+                                                     'status': 'completed', 'grading_status': 'scored', 'passed': passed, 'answer': answer, **st}))
+    return src_root
+
+
+def test_import_base_copies_november_without_client(fake, monkeypatch):
+    src_root = _november(fake, monkeypatch)
+    src = src_root / 'toy/query1'
+    F.configure('base', 1)
+    rec = F.import_base('toy', 1)
+    dest = F.folder_of('base', 1, 'toy', 1)
+    assert rec['answer'] == '42' and C.run_id('base', 1) in str(dest)
+    for n in ('result.json', 'grading.json', 'events.jsonl', 'prompt.txt', 'work/answer.txt', 'work/analysis.py'):
+        assert (dest / n).read_bytes() == (src / n).read_bytes(), n
+    assert (dest / 'work/query_dataset').is_symlink() and not (dest / 'client').exists()
+    imp = json.loads((dest / 'imported.json').read_text())
+    assert imp['source'] == str(src) and set(imp['sha256']) == set(F.BASE_IMPORT_CHECKED)
+    assert F.is_done(('base', 1, 'toy', 1)) and not list(dest.parent.glob('.query1.import-*'))
+    assert F.import_base('toy', 1) == rec                                              # idempotent
+    assert (src / 'client/sessions/s.jsonl').exists()                                  # the source is untouched
+
+
+def test_import_base_refuses_unscored_source(fake, monkeypatch):
+    src_root = _november(fake, monkeypatch)
+    r = json.loads((src_root / 'toy/query1/result.json').read_text()); r['grading_status'] = 'error'
+    (src_root / 'toy/query1/result.json').write_text(json.dumps(r))
+    F.configure('base', 1)
+    with pytest.raises(AssertionError): F.import_base('toy', 1)
+    assert not F.folder_of('base', 1, 'toy', 1).exists()
+
+
+def test_base_session_result_is_not_an_import(fake, monkeypatch):
+    _base_session(fake)                                                                # a base folder that ran a session
+    assert F.stale_result(('base', 1, 'toy', 1)) and not F.is_done(('base', 1, 'toy', 1))
+    _november(fake, monkeypatch)
+    F.configure('base', 1)
+    F.import_base('toy', 1)                                                            # replaced by the import
+    assert F.is_done(('base', 1, 'toy', 1)) and list(F.out_dir('base', 1).glob('excluded-attempts/*/toy/query1'))
+
+
+def test_sqv_post_step_on_imported_base(fake, monkeypatch):
+    _november(fake, monkeypatch)
+    F.configure('base', 1); F.import_base('toy', 1)
+    base = F.folder_of('base', 1, 'toy', 1)
+    frozen = {n: (base / n).read_bytes() for n in FROZEN}
+    F.mark_remaining_start()
+    assert F.spend()['agent_usd'] == 0 and F.spend()['finished'] == 0                 # November tokens: not study spend
+    _verifier(fake, monkeypatch, accept=False)
+    F.configure('sqv', 1)
+    rec = F.sqv_post('toy', 1, None, {'binary_sha256': 'b8a11fedf24b'})
+    [call] = FakeCodex.calls
+    assert call['cwd'] == base / 'work' and (base / 'work/analysis.py').exists()      # round 2 in place on the November work/
+    assert rec['source'] == 'round2' and rec['answer'] == '57' and rec['round1_passed'] is False
+    assert {n: (base / n).read_bytes() for n in FROZEN} == frozen
+    sp = F.spend()
+    assert sp['agent_usd'] == pytest.approx(usd(300, 9)) and sp['per_code']['base']['agent_usd'] == 0
+    assert sp['per_code']['sqv']['agent_usd'] == pytest.approx(usd(300, 9)) and sp['finished'] == 0
+    assert F.spend('remaining')['total_usd'] == pytest.approx(usd(300, 9))
+    monkeypatch.setattr(F, 'questions', lambda: [('toy', 1)]); monkeypatch.setattr(F, 'REACH', {'fdj': [], 'doc': []})
+    F.fill_from_base('doc')                                                            # fills read the November round 1
+    filled = json.loads((F.out_dir('doc', 1) / 'runs/toy/query1/result.json').read_text())
+    assert filled['answer'] == '42' and filled['source'] == 'base' and filled['base_folder'] == str(base)
+
+
+def test_check_base_source(fake, monkeypatch):
+    src_root = _november(fake, monkeypatch)
+    assert F.check_base_source([('toy', 1)])['ok']
+    (src_root / 'toy/query1/prompt.txt').write_text('another prompt')
+    r = F.check_base_source([('toy', 1)])
+    assert not r['ok'] and r['bad'] == [{'task': 'toy:1', 'why': ['prompt differs']}]
+    assert not F.check_base_source([('plain', 1)])['ok']                               # no November run: refused
+
+
+def test_base_block_imports_without_services(fake, monkeypatch, capsys):
+    _november(fake, monkeypatch)
+    monkeypatch.setenv('SLURM_JOB_ID', '7')
+    monkeypatch.setattr(F, 'questions', lambda: [('toy', 1)])
+    monkeypatch.setattr(F, 'run_checks', lambda *a, **k: pytest.fail('no preflight for imports'))
+    import midrun104 as MR
+    monkeypatch.setattr(MR, 'services_port', lambda *a, **k: pytest.fail('no services for imports'))
+    F.mark_remaining_start()
+    assert F.main(['block', '--job', 'c0', '--cap-usd', '35']) == 0
+    assert F.is_done(('base', 1, 'toy', 1)) and 'JOB_FINISHED c0 imports 1' in capsys.readouterr().out
+    assert json.loads((F.job_root() / '7/summary.json').read_text())['imported'] == 1
+
+
+def test_reserve_mean_ignores_sessions_without_tokens(fake):
+    from tests.test_final30_spend import _session
+    _session(F.out_dir('int', 1) / 'runs/cve/query6', [(1_000_000, 0)])            # $1.25
+    _session(F.out_dir('prb', 1) / 'runs/cve/query6', [])                           # ended on HTTP 412: no tokens
+    (F.out_dir('der', 1) / 'runs/cve/query7').mkdir(parents=True)                   # one running session
+    sp = F.spend()
+    assert sp['finished'] == 1 and sp['reserve_each_usd'] == pytest.approx(1.25)
+
+
+def test_base_source_check_only_for_codes_that_read_base(fake, monkeypatch):
+    seen = []
+    monkeypatch.setattr(F, 'check_base_source', lambda qs: seen.append(1) or F._ok(True))
+    monkeypatch.setattr(F, 'check_binary', lambda: 'x'); monkeypatch.setattr(F, 'check_reach', lambda qs: {'ok': True})
+    F.run_checks(['int'], qs=[]); assert seen == []
+    for codes in (['base'], ['sqv'], ['fdj'], ['doc']): F.run_checks(codes, qs=[])
+    assert len(seen) == 4

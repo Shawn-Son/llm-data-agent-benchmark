@@ -12,7 +12,7 @@ Commands (python final30.py <cmd> -h):
              terra-final30-<label> (never a code), --cap-usd the pilot's spend stop. Settings go to a spec file in the
              status dir; the job's command lines carry only its path
   block      one job of the remaining runs (docs/final30/remaining-runs.md): a0..a4 (phase A reruns: int, prb, der),
-             c0..c4 (base), d0 (sqv post-step on the base runs), e0 (fdj and doc on their reach sets); seeded random
+             c0 (base: imported from November), d0 (sqv post-step on the base runs), e0 (fdj and doc on their reach sets); seeded random
              order, 6 sessions at a time, own mongod port; sessions with a result.json are skipped (--rerun-infra: unless
              not completed), partial ones moved to excluded-attempts and rerun; no session starts unless its 90 min cap
              fits before the wall, nor once the remaining-runs spend (final30.py spend --remaining) reaches --cap-usd
@@ -48,7 +48,7 @@ PHASES = {'a': ('int', 'prb', 'der'), 'b': ('fdj', 'doc', 'sqv')}   # sweep 1 (b
 # Remaining runs (docs/final30/remaining-runs.md): four stages, each a separate submit stage or one chain in this order.
 # stage name (submit --stage) -> (job letter, blocks, codes). Job tokens and every sbatch body use the letter only.
 STAGES = {'rerunA': ('a', 5, ('int', 'prb', 'der')),   # phase A reruns: resume the sweep-1 run folders
-          'base': ('c', 5, ('base',)),                 # shared base run: baseline prompt, no hook, no staging
+          'base': ('c', 1, ('base',)),                 # shared base run: imported from November (BASE_SOURCE), no session
           'sqv': ('d', 1, ('sqv',)),                   # SQV post-step on the base runs (verifier; round 2 on rejection)
           'fdjdoc': ('e', 1, ('fdj', 'doc'))}          # FDJ and DOC on their reach sets only
 STAGE_OF_LETTER = {v[0]: k for k, v in STAGES.items()}
@@ -59,6 +59,12 @@ PHASE_OF = {c: v[0] for v in STAGES.values() for c in v[2]}
 REACH = {'fdj': [('civic_unstructured', q) for q in (2, 4, 6, 10)] + [('usaspending', q) for q in (2, 4, 5, 8)],
          'doc': [('DEPS_DEV_V1', 2)] + [('usaspending', q) for q in (2, 4, 5, 8)] + [('cve', q) for q in (6, 7, 9, 10)]}
 REMAINING_PILOTS = ('pilot-bs',)  # pilot roots counted in the remaining-runs spend scope
+# Base from November (user, 2026-12-04; remaining-runs.md Sec. 6): the base run is not run again. Each base folder is a
+# copy of the November terra baseline run terra-native-104x3/trial1 (the later of the two pre-registered BL runs; same
+# Codex binary, same prompt byte for byte: check_base_source), without its client/ (Codex home). The copy keeps work/ as
+# the November session left it, so the SQV round 2 runs in place on it. Its tokens are not this study's spend.
+BASE_SOURCE = Path('/home/minhyeok/dab-artifacts/terra-native-104x3/trial1/runs')
+BASE_IMPORT_CHECKED = ('result.json', 'grading.json', 'events.jsonl', 'prompt.txt', 'work/answer.txt')
 QUESTIONS_FILE = PROJECT / 'docs/final30_questions.json'
 PILOT_QUESTIONS = [('cve', 1)]  # default pilot: the isolation probe session only (int setup; cve q1 has a frozen card)
 PRICE_MODEL = 'gpt-5.6-terra'
@@ -109,7 +115,7 @@ def block_plan(qs, block, blocks=BLOCKS, seed=SEED):
 
 def job_items(job, qs, seed=SEED, pilot_qs=None, codes=None):
     """(code, trial, dataset, query) of one job in a seeded random order: a0..a4 (phase A reruns: int, prb, der),
-    c0..c4 (base), d0 (sqv post-step, all 30), e0 (fdj and doc on their reach sets) or pilot (codes default to none:
+    c0 (base: imported from November), d0 (sqv post-step, all 30), e0 (fdj and doc on their reach sets) or pilot (codes default to none:
     the default pilot is the isolation probe only; pilot_qs default to PILOT_QUESTIONS)."""
     if job == 'pilot':
         items, s = [(c, 1, d, q) for c in (codes or []) for d, q in (pilot_qs or PILOT_QUESTIONS)], seed * 1000 + 999
@@ -272,6 +278,7 @@ def stale_result(item, pilot=False):
     try: r = json.loads((folder_of(*item, pilot=pilot) / 'result.json').read_text())
     except (OSError, ValueError): return None
     if c == 'sqv' and not r.get('base_folder'): return 'sqv result without base_folder (not a post-step on the base run)'
+    if c == 'base' and not (folder_of(*item, pilot=pilot) / 'imported.json').exists(): return 'base result not imported from November'
     if c in REACH and not pilot and r.get('source') != 'base' and (d, q) in set(REACH[c]):
         p = remaining_start_path()
         start = json.loads(p.read_text())['at'] if p.exists() else None
@@ -393,6 +400,7 @@ def run_checks(codes=F30.CODES, qs=None, pilot=True, pilot_qs=None):
     c.update(check_prep(codes, qs + pq))
     if set(codes) & set(F30.CARDED): c['cards'] = check_cards(qs + pq)
     if set(codes) & set(REACH): c['reach'] = check_reach(qs)
+    if set(codes) & ({'base', 'sqv'} | set(REACH)): c['base_source'] = check_base_source(qs + pq)
     c['images'] = _ok(all((PROJECT / 'runtime' / n).exists() for n in ('postgres17.sif', 'mongo8.sif')))
     c['singularity'] = _ok(shutil.which('singularity') is not None)
     c['deps'] = check_deps()
@@ -432,6 +440,25 @@ def check_reach(qs):
     return {'ok': ok, **out}
 
 
+def check_base_source(qs):
+    """The November base source (BASE_SOURCE) for every question: a completed, scored run whose prompt.txt equals the
+    base prompt rendered now, byte for byte (the base run is replaced by it only if the agent got exactly this prompt)."""
+    import tempfile
+    N.configure('codex', None, 1, method='base')
+    bad = []
+    for d, q in qs:
+        src = BASE_SOURCE / d / f'query{q}'
+        try:
+            r = json.loads((src / 'result.json').read_text())
+            with tempfile.TemporaryDirectory() as t:
+                work = Path(t) / 'work'; work.mkdir(); prompt = N.task_source(d, q, work)[0]
+            why = [w for w, ok in (('not completed', r.get('status') == 'completed'), ('not scored', r.get('grading_status') == 'scored'),
+                                   ('prompt differs', (src / 'prompt.txt').read_text() == prompt), ('no work/', (src / 'work').is_dir())) if not ok]
+        except (OSError, ValueError) as e: why = [f'{type(e).__name__}: {e}'[:200]]
+        if why: bad.append({'task': f'{d}:{q}', 'why': why})
+    return _ok(not bad, source=str(BASE_SOURCE), questions=len(qs), bad=bad)
+
+
 def cmd_preflight(a):
     codes = sorted({c for c, *_ in job_items(a.job, questions())}) if a.job else sorted({c for c, t in PLAN})
     r = run_checks(codes)
@@ -466,8 +493,36 @@ def cmd_task(a):
     if why: exclude(folder, N.OUT, why, 'completed')
     if prepare_folder(folder, N.OUT, a.rerun_infra) == 'done':
         print('SKIP', a.run, d, q, flush=True); return
+    if code == 'base': return import_base(d, q, a.pilot)
     if code == 'sqv': return sqv_post(d, q, sockets, pf, a.pilot)
     return N.one(d, q, sockets, pf)
+
+
+def import_base(d, q, pilot=False):
+    """The base run of one question: a copy of the November baseline run (BASE_SOURCE/<ds>/query<q>) without client/,
+    with imported.json (source, sha256 of the files the analysis reads). No session, no API call. The copy is made under a
+    hidden name and renamed in one step, so a folder with result.json is always a complete copy."""
+    src = BASE_SOURCE / d / f'query{q}'
+    rec = json.loads((src / 'result.json').read_text())
+    assert rec.get('status') == 'completed' and rec.get('grading_status') == 'scored' and isinstance(rec.get('passed'), bool), \
+        f'November baseline {d}:{q} is not a completed, scored run: {src}'
+    dest = folder_of('base', 1, d, q, pilot)
+    if (dest / 'result.json').exists() and (dest / 'imported.json').exists(): return json.loads((dest / 'result.json').read_text())
+    out = out_dir('base', 1, pilot)
+    if dest.exists(): exclude(dest, out, 'base folder that is not a complete November import', None)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.parent / f'.{dest.name}.import-{os.getpid()}'
+    shutil.rmtree(tmp, ignore_errors=True)
+    shutil.copytree(src, tmp, symlinks=True, ignore=lambda where, names: ['client'] if Path(where) == src else [])
+    sha = {n: digest(src / n) for n in BASE_IMPORT_CHECKED if (src / n).exists()}
+    assert all(digest(tmp / n) == h for n, h in sha.items()), f'copy of {src} differs from the source'
+    write(tmp / 'imported.json', {'source': str(src), 'source_run': str(BASE_SOURCE.parent), 'sha256': sha,
+                                  'imported_at': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                                  'slurm_job_id': os.getenv('SLURM_JOB_ID'),
+                                  'note': 'remaining-runs.md Sec. 6: base = November baseline run, not run again; its tokens are not study spend'})
+    os.rename(tmp, dest)
+    print('IMPORTED_BASE', d, q, rec.get('passed'), flush=True)
+    return rec
 
 
 ROUND2_FILES = ('verify.json', 'answer_round1.txt', 'grading_round1.json', 'prompt_round2.txt', 'events_round2.jsonl',
@@ -765,15 +820,18 @@ def spend(pilot=False):
         for f in list(rd.glob('runs/*/query*')) + list(rd.glob('excluded-attempts/*/*/query*')):
             if not f.is_dir(): continue
             a, v = _session_cost(f)
-            agent += a; method += v
+            imported = code == 'base' and (f / 'imported.json').exists()   # a November run copied in: not this study's spend
             if code == 'base':     # the sqv post-step runs round 2 in the base folder: its cost is sqv's
-                a2, v2 = _round2_cost(f); a -= a2; v -= v2
+                a2, v2 = _round2_cost(f)
+                a, v = (0.0, 0.0) if imported else (a - a2, v - v2)
+                agent += a2; method += v2
                 sq = per_code.setdefault('sqv', {'usd': 0.0, 'agent_usd': 0.0, 'method_usd': 0.0, 'finished': 0, 'running': 0})
                 sq['agent_usd'] += a2; sq['method_usd'] += v2
+            agent += a; method += v
             pc['agent_usd'] += a; pc['method_usd'] += v
             if f.parent.parent.name == 'runs' and not (f / 'probe.json').exists():   # a finished isolation probe: counted, not running
                 if (f / 'result.json').exists():
-                    if (f / 'events.jsonl').exists(): finished.append(a); pc['finished'] += 1   # record-only folders (sqv, fills): no session
+                    if (f / 'events.jsonl').exists() and not imported and a > 0: finished.append(a); pc['finished'] += 1   # record-only folders (sqv, fills, imports) and sessions that used no tokens (HTTP 412): not in the reserve mean
                 elif _recent(f, now): running += 1; pc['running'] += 1
     for pc in per_code.values(): pc['usd'] = pc['agent_usd'] + pc['method_usd']
     reserve_each = (sum(finished) / len(finished)) if finished else RESERVE_DEFAULT_USD
@@ -930,6 +988,20 @@ def cmd_block(a):
     first = (todo or post_todo or [probe])[0]
     if not gate(first):
         print('JOB_SPEND_STOPPED', a.job, flush=True); return 0     # before services start: nothing runs
+    if all(c == 'base' for c, *_ in todo) and not post_todo and not probe:   # imports only: no services, no API call
+        failed = []
+        for c, t, d, q in todo:
+            configure(c, t, pilot)
+            try:
+                if stale_result((c, t, d, q), pilot): exclude(folder_of(c, t, d, q, pilot), N.OUT, stale_result((c, t, d, q), pilot), 'completed')
+                prepare_folder(folder_of(c, t, d, q, pilot), N.OUT); import_base(d, q, pilot)
+            except Exception as e: failed.append([c, t, d, q]); print('IMPORT_FAILED', d, q, type(e).__name__, str(e)[:300], flush=True)
+        missing = [list(i) for i in items if not is_done(i, pilot)]
+        write(job_root() / jobid / 'summary.json', {'job': a.job, 'slurm_job_id': jobid, 'items': len(items), 'imported': len(todo) - len(failed),
+                                                    'failed_imports': failed, 'missing_results': missing, 'elapsed_s': time.monotonic() - t0})
+        if missing: raise SystemExit(1)
+        print('JOB_FINISHED', a.job, 'imports', len(todo), flush=True)
+        return 0
     pre = run_checks(sorted({c for c, *_ in todo + post_todo} | ({probe[0]} if probe else set())), qs, pilot=True, pilot_qs=pilot_qs)
     write(job_root() / jobid / 'checks.json', pre)
     if not pre['passed']: raise SystemExit('preflight failed: ' + ', '.join(k for k, v in pre['checks'].items() if not v['ok']))
@@ -1315,7 +1387,7 @@ def cmd_submit(a):
 
 def cmd_pilot(a):
     post = []
-    if a.base_sqv:      # mini pilot (remaining runs, step 0): 1 base session, then the sqv post-step on it
+    if a.base_sqv:      # mini pilot (remaining runs, step 0): the November base imported, then the sqv post-step on it
         a.questions, a.codes, a.probe, post = a.base_sqv, 'base', 'none', ['sqv']
         if a.name == 'f30-pilot': a.name = 'f30-pilot-bs'
     qs, codes = parse_questions(a.questions), parse_codes(a.codes) or []
@@ -1355,14 +1427,14 @@ def cmd_clean_plugins(a):
 def arguments(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest='cmd', required=True)
-    s = sub.add_parser('preflight'); s.add_argument('--job', help='check only the codes of this job (a0..a4, c0..c4, d0, e0, pilot)')
+    s = sub.add_parser('preflight'); s.add_argument('--job', help='check only the codes of this job (a0..a4, c0, d0, e0, pilot)')
     s = sub.add_parser('pilot'); s.add_argument('--dry-run', action='store_true'); s.add_argument('--time', default='04:00:00')
     s.add_argument('--questions', default=','.join(f'{d}:{q}' for d, q in PILOT_QUESTIONS), help='DS:Q,... outside the 30')
     s.add_argument('--codes', default='', help='codes run on --questions (default none: the isolation probe only)')
     s.add_argument('--name', default='f30-pilot', help='Slurm job name (no code)')
     s.add_argument('--cap-usd', type=float, help='spend stop for this pilot root (USD)')
     s.add_argument('--probe', default='int', help='code whose setup the isolation probe session uses, or none')
-    s.add_argument('--base-sqv', metavar='DS:Q', help='mini pilot: 1 base session + the sqv post-step on DS:Q (outside the 30); name f30-pilot-bs')
+    s.add_argument('--base-sqv', metavar='DS:Q', help='mini pilot: the November base of DS:Q imported + the sqv post-step on it (outside the 30); name f30-pilot-bs')
     s = sub.add_parser('block'); s.add_argument('--job', required=True); s.add_argument('--wall-s', type=int, default=seconds(WALL))
     s.add_argument('--spec', help='pilot only: <status dir>/pilot-specs/<label>.json (questions, codes, probe, label, lock, cap)')
     s.add_argument('--cap-usd', type=float, help='spend stop (USD): no session starts once the scope has spent this much')

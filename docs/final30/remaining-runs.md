@@ -73,3 +73,36 @@ Spend stop at $35 nominal for steps 0-4 together. Each step starts only after th
 - The base run is also a third baseline-condition run; it is reported for the noise floor only, BL stays the two
   pre-registered runs.
 - Date drift: the 22 phase A reruns and all of phase B run later than the 68 finished sessions. Reported as a threat.
+
+## 6. Change (user, 2026-12-04, before any remaining run): the base run comes from November
+
+The base run is not run again. The November terra baseline already gives the agent the same prompt (byte for byte, all
+30 questions: `check_base_source`), the same Codex binary (`b8a11fedf24b...`) and the same harness, and its session folders
+keep `work/` as the agent left it. Cost check behind the change: the $0.40 per session in Sec. 4 was the mean over phase A
+folders including sessions that ended on HTTP 412 with no tokens; the 68 sessions that ran cost $0.59 on average, so the
+plan was about $43-48 nominal, not $32.
+
+- **Source:** `terra-native-104x3/trial1` (the later of the two pre-registered BL runs). Fixed by this rule before any
+  remaining result.
+- **Import (`import_base`, stage `c0`, one job, no services, no API call):** each base folder is a copy of the November
+  session folder without `client/` (Codex home), with `imported.json` (source path, sha256 of result, grading, events,
+  prompt, answer). A base folder without `imported.json` is not accepted (`stale_result`).
+- **Spend:** the November tokens are not study spend and the imported folders are not finished sessions (reserve mean).
+  The SQV round 2 and the verifier in a base folder are counted as sqv.
+- **SQV:** the verifier reads the November events; on a rejection round 2 runs in the copied folder on the November
+  `work/` (in place, as in November), in December. Round 1 and round 2 are a month apart (reported).
+- **FDJ/DOC outside their reach sets (22 and 21 questions):** the November trial1 result.
+
+What changes in the analysis (replaces the noise-floor bullet of Sec. 5): the base run is BL trial1 itself, not a third
+baseline run, so it gives no noise-floor information. On a filled question s_m(q) = s_trial1(q), so d(q) = 2 s_m(q) -
+s_BL(q) = s_trial1(q) - s_orig(q): the baseline run-to-run difference, mean zero. SQV round 1 equals BL trial1 on every
+question; only questions where round 2 ran can differ.
+
+| Step | Sessions | Cost (nominal, $0.59 mean, per-question where measured) |
+|---|---|---|
+| 0. Mini pilot: import + SQV post-step on a non-study question | 0-1 | under $1 |
+| 1. Phase A reruns (INT 7, PRB 8, DER 7) | 22 | ~$11 |
+| 2. Base: import from November | 0 | $0 |
+| 3. SQV post-step (verifier ~$0.03 x 30 + round 2 on rejections) | ~6 | ~$3-4 |
+| 4. FDJ on 8 + DOC on 9 | 17 | ~$11.5 |
+| **Total** | **~45** | **~$27** |

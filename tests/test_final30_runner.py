@@ -50,10 +50,10 @@ def test_job_items():
     assert {(c, t) for c, t, d, q in items} == {(c, 1) for c in ('int', 'prb', 'der')}
     assert {(d, q) for c, t, d, q in items} == set(F.block_plan(QS, block=2))
     assert items == F.job_items('a2', QS) and items != sorted(items)           # seeded random order, not grouped by code
-    assert {(d, q) for c, t, d, q in F.job_items('c2', QS)} == set(F.block_plan(QS, block=2))
-    allq = [i for j in [f'{x}{k}' for x in 'ac' for k in range(5)] + ['d0', 'e0'] for i in F.job_items(j, QS)]
+    assert {(d, q) for c, t, d, q in F.job_items('c0', QS)} == set(QS)                  # base: one import job
+    allq = [i for j in [f'a{k}' for k in range(5)] + ['c0', 'd0', 'e0'] for i in F.job_items(j, QS)]
     assert len(allq) == 90 + 30 + 30 + 17 and len(set(allq)) == len(allq)
-    for bad in ('first', 'n0', 'b0', 'a5', 'd1'):
+    for bad in ('first', 'n0', 'b0', 'a5', 'c1', 'd1'):
         with pytest.raises(AssertionError): F.job_items(bad, QS)
     pilot = F.job_items('pilot', QS)                                            # default pilot: the isolation probe only
     assert pilot == []
@@ -73,7 +73,7 @@ def test_submit_dry_run(fake, capsys):
     jobs = json.loads(out.split('DRY_RUN', 1)[1])
     firsts = {ph: [j for j in jobs if j['job'].startswith(ph) and j['job'][1:].isdigit() and j['part'] == 1] for ph in 'acde'}
     fin = [j for j in jobs if j['job'] == 'finalize']
-    assert [len(firsts[x]) for x in 'acde'] == [5, 5, 1, 1] and len(fin) == 1
+    assert [len(firsts[x]) for x in 'acde'] == [5, 1, 1, 1] and len(fin) == 1
     assert jobs[0]['job'] == 'a0' and jobs[0]['deps'] == [] and jobs[1]['job'] in ('a0', 'a1')
     a_last = {j['job']: j['name'] for j in jobs if j['job'].startswith('a')}
     # the base stage starts only after every phase-A job has ended (afterany: a failed block is flagged by its watcher,
@@ -88,7 +88,7 @@ def test_submit_dry_run(fake, capsys):
         assert '#SBATCH --account=cse584f26_class' in body and '#SBATCH --time=08:00:00' in body or j['job'] in ('finalize', 'watch')
         assert 'DAB_PREP_ROOT' in body                 # unset: der and fdj/doc use different prep roots
         if j['job'][:1] in 'acde' and j['job'][1:].isdigit(): assert '--cap-usd 120.0' in body
-    assert 'final30.py block --job c3' in Path(firsts['c'][3]['script']).read_text()
+    assert 'final30.py block --job c0' in Path(firsts['c'][0]['script']).read_text()
     assert 'SUBMITTED' not in out
 
 
@@ -96,7 +96,7 @@ def test_parallel_chain(fake):
     jobs = F.plan_jobs(parallel=2, parts=1, cap=10)
     b = {j['job']: j for j in jobs if j['job'][:1] in 'ac' and j['job'][1:].isdigit()}
     assert ['afterany', b['a0']['name']] in b['a2']['deps'] and not b['a1']['deps']
-    assert ['afterany', b['c0']['name']] in b['c2']['deps']
+    assert all(['afterany', b[f'a{k}']['name']] in b['c0']['deps'] for k in (3, 4)) and 'c1' not in b
     jobs2 = F.plan_jobs(parallel=2, parts=2, cap=10)
     conts = [j for j in jobs2 if j['job'] == 'a0' and j['part'] == 2]
     assert len(conts) == 1 and conts[0]['deps'] == [['afterany', 'f30-a0']]
@@ -251,7 +251,7 @@ def test_failure_watchers_and_kill_on_invalid_dep(fake):
     for j in jobs:
         if j['deps']: assert '#SBATCH --kill-on-invalid-dep=yes' in j['body'], j['name']
     watch = [j for j in jobs if j['job'] == 'watch']
-    want = {('afternotok', f'f30-{ph}{k}-p2') for ph in 'ac' for k in range(5)} | {('afternotok', f'f30-{j}-p2') for j in ('d0', 'e0')} \
+    want = {('afternotok', f'f30-a{k}-p2') for k in range(5)} | {('afternotok', f'f30-{j}-p2') for j in ('c0', 'd0', 'e0')} \
         | {('afternotok', 'f30-finalize')}
     assert {tuple(j['deps'][0]) for j in watch} == want
     assert 'final30.py mark --marker BLOCK_FAILED_a3' in [j for j in watch if j['deps'] == [['afternotok', 'f30-a3-p2']]][0]['body']
