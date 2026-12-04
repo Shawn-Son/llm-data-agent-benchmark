@@ -4,7 +4,7 @@ Design goals: one place for model names, caching, cost accounting and robust JSO
 parsing; a MockLLM with the same interface so every algorithm is testable offline.
 """
 from __future__ import annotations
-import hashlib, json, os, re, threading, time, urllib.error, urllib.request
+import hashlib, json, os, re, threading, time, urllib.error, urllib.parse, urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Optional
@@ -196,20 +196,24 @@ class HTTPStatusError(RuntimeError):
         super().__init__(f'HTTP {status}: {body[:300]}'); self.status = status; self.body = body
 
 
-def _opener() -> urllib.request.OpenerDirector:
-    """Explicit proxy from HTTPS_PROXY/https_proxy, ignoring NO_PROXY (Great Lakes sets NO_PROXY=.umich.edu, which makes
-    urllib bypass the proxy for the U-M toolkit host, unreachable directly from compute nodes). No proxy env: direct."""
-    return urllib.request.build_opener(urllib.request.ProxyHandler(_proxy_map()))
-
-
 def _proxy_map() -> dict:
+    """Proxy from HTTPS_PROXY/https_proxy, deliberately ignoring NO_PROXY: Great Lakes sets NO_PROXY=.umich.edu, but the
+    U-M toolkit host is reachable from compute nodes only through the proxy. Empty (direct) when no proxy env is set."""
     proxy = os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy')
     return {'https': proxy, 'http': proxy} if proxy else {}
+
+
+def _opener() -> urllib.request.OpenerDirector:
+    # an empty ProxyHandler turns off urllib's env lookup; the proxy is attached to the request itself in _post, because
+    # ProxyHandler.proxy_open would consult NO_PROXY (proxy_bypass) again even for explicit proxies
+    return urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 
 def _post(url: str, headers: dict, body: dict, timeout: float) -> dict:
     """POST JSON, return the parsed JSON reply (module-level so tests can monkeypatch it)."""
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=dict(headers, **{'Content-Type': 'application/json'}), method='POST')
+    proxy = _proxy_map().get('https')
+    if proxy: req.set_proxy(urllib.parse.urlsplit(proxy).netloc, 'https')
     try:
         with _opener().open(req, timeout=timeout) as r: return json.loads(r.read().decode())
     except urllib.error.HTTPError as e:
