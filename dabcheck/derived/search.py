@@ -8,7 +8,9 @@ mechanical checks pass):
   digits     numbers (int/float fields): the digits of the extracted value equal the digits of a number written in the
              source text ('30,522' -> 30522 passes, 522 fails); at most 1% of numeric rows may fail;
   key rise   join keys: the reader is a canonicalizer {"canonical": str}; the overlap of key_norm(canonical) with the
-             partner's key_norm values must exceed the raw source-vs-partner overlap by >= 10 points;
+             partner's key_norm values must exceed the raw source-vs-partner overlap by >= 10 points, and the canonical
+             keys must stay distinct (>= 20% as many keys as values, no key on more than 20% of values: a constant
+             canonicalizer passes the overlap check; first cluster run);
   precision  the LLM judges 30 seeded random rows (value + output) -> {"correct", "reason"}; precision >= 0.95.
 Up to `rounds` rounds; failing rows (at most 10, with the reason) go back to the LLM in the same conversation.
 """
@@ -25,6 +27,7 @@ from .profile import Candidate
 from .sandbox import run_reader
 
 MIN_COVERAGE, MIN_PRECISION, MAX_DIGIT_FAIL, KEY_RISE = 0.5, 0.95, 0.01, 0.10
+MIN_DISTINCT_RATIO, MAX_TOP_SHARE = 0.2, 0.2      # join keys: guard against a constant / collapsing canonicalizer
 N_SAMPLE, N_JUDGE, N_FEEDBACK = 30, 30, 10
 SHOW_CHARS, JUDGE_CHARS = 600, 2000
 TYPES = ('int', 'float', 'str', 'date', 'bool')
@@ -277,6 +280,13 @@ def search_reader(c: Candidate, values: List[str], description: str, llm, rounds
         if c.kind == 'join_key':
             ov = overlaps(outputs, partner_values or [])
             rec['overlap'] = {k: round(x, 4) for k, x in ov.items()}
+            canon = [o.get('canonical') for o in outputs.values() if o and o.get('canonical') is not None]
+            if canon:   # a canonicalizer keeps entities apart: not a constant or a handful of keys for many values
+                top = Counter(canon).most_common(1)[0][1] / len(canon)
+                rec['canonical_distinct_ratio'] = round(len(set(canon)) / len(canon), 4); rec['canonical_top_share'] = round(top, 4)
+                if len(canon) >= 10 and (len(set(canon)) < MIN_DISTINCT_RATIO * len(canon) or top > MAX_TOP_SHARE):
+                    problems.append(f'canonical keys are not distinct enough ({len(set(canon))} distinct for {len(canon)} values; '
+                                    f'the most common covers {top:.0%}): different entities must keep different keys')
             if ov['canonical_norm'] - ov['raw'] < KEY_RISE:
                 problems.append(f"normalized overlap of canonical with {'.'.join(c.partner)} is {ov['canonical_norm']:.1%}, "
                                 f"not >= 10 points above the raw overlap {ov['raw']:.1%}")

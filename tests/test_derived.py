@@ -226,3 +226,31 @@ def test_parse_reader_annotated_fields():
     from dabcheck.derived.search import parse_reader
     src, fields, err = parse_reader('```python\nFIELDS: dict[str, str] = {"n": "int"}\ndef read(value):\n    return {"n": 1}\n```')
     assert fields == {'n': 'int'} and not err
+
+
+def test_key_rules_skip_number_formatting_and_list_partners(toy):
+    con = sqlite3.connect(toy.dir / 'query_dataset' / 'b.db')
+    con.execute('CREATE TABLE ratings (rating TEXT)')       # '7.5' -> '75' after normalization: not an identifier
+    con.executemany('INSERT INTO ratings VALUES (?)', [(f'{i // 10}.{i % 10}',) for i in range(11, 99)])
+    con.execute('CREATE TABLE ids (id INTEGER)')
+    con.executemany('INSERT INTO ids VALUES (?)', [(i,) for i in range(1, 200)])
+    con.execute('CREATE TABLE padded (code TEXT)')          # '00042' -> 42: leading zeros are a real key format
+    con.executemany('INSERT INTO padded VALUES (?)', [(f'{i:05d}',) for i in range(1, 60)])
+    con.execute('CREATE TABLE mails (to_ids TEXT)')         # a JSON list column is not a key partner
+    con.executemany('INSERT INTO mails VALUES (?)', [(f'["CVE-2021-{i:04d}"]',) for i in range(1, 31)])
+    con.commit(); con.close()
+    keys = {(c.table, c.column): c.partner for c in candidates(toy) if c.kind == 'join_key'}
+    assert ('ratings', 'rating') not in keys
+    assert keys.get(('padded', 'code')) == ('b_db', 'ids', 'id')
+    assert all(p is None or p[1] != 'mails' for p in keys.values()) and ('mails', 'to_ids') not in keys
+
+
+def test_constant_canonicalizer_rejected(toy):
+    c = [c for c in candidates(toy) if c.kind == 'join_key'][0]
+    const = '```python\nFIELDS = {"canonical": "str"}\ndef read(value):\n    return {"canonical": "cve_2021_0001"}\n```'
+    llm = MockLLM(lambda u, s, t: const if t == 'der.write' else json.dumps({'correct': True, 'reason': 'ok'}))
+    partner = toy.column(*c.partner)
+    vals = toy.column(c.alias, c.table, c.column, distinct=False)
+    log = []
+    assert search_reader(c, vals, '', llm, partner_values=partner, log=log) is None
+    assert 'distinct' in log[-1]['reason']

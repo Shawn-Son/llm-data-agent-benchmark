@@ -3,7 +3,8 @@
 A column is a candidate when, on a seeded sample of at most `sample` non-null values,
   (a) number_in_text: >= 30% of values hold a number inside other text and the mean length is > 15,
   (b) join_key:       its distinct-value overlap with another table's column rises by >= 10 points after
-                      P2's normalization (dabcheck.probes.norm.key_norm),
+                      P2's normalization (dabcheck.probes.norm.key_norm); a match of a formatted number ('7.5' -> '75')
+                      does not count, and a JSON-list column is not a partner (both gave junk keys in the first run),
   (c) date_text:      >= 30% of values parse as dates but fewer than 90% are ISO.
 Only the dataset's databases are read (DABDataset); no description, hint, question or answer file.
 """
@@ -69,6 +70,22 @@ def has_number_in_text(v: str) -> bool:
     s = v.strip()
     return (any(ch.isdigit() for ch in s) and any(ch.isalpha() for ch in s) and any(ch.isspace() for ch in s)
             and not is_iso(s) and not s.lower().startswith(('http://', 'https://', 'www.')))
+
+
+_NUMBERLIKE = re.compile(r'[\s\d.,:;+\-/%$#()]*')
+
+
+def key_match_counts(v: str) -> bool:
+    """A normalized match of source value v counts as a key match unless v is a formatted number ('7.5', '(#1.66)',
+    '3:45'): normalization would turn those into other numbers. Digits with leading zeros ('00042') do count."""
+    s = v.strip()
+    return s.isdigit() or not _NUMBERLIKE.fullmatch(s)
+
+
+def looks_like_container(values) -> bool:
+    """JSON lists / objects (a column of id lists is not a key partner)."""
+    vals = [str(v).lstrip() for v in values][:200]
+    return bool(vals) and sum(1 for v in vals if v[:1] in ('[', '{')) >= 0.5 * len(vals)
 
 
 # ---------------------------------------------------------------- reading the dataset
@@ -204,7 +221,7 @@ def candidates(ds: DABDataset, sample: int = 2000, seed: int = 0) -> List[Candid
     # Inverted indexes (value -> columns holding it); a value held by more than MAX_POSTINGS columns (dates shared by
     # thousands of per-ticker tables, 'yes'/'no', ...) says nothing about which column is A's partner and is skipped.
     best: Dict[frozenset, Candidate] = {}
-    keys = [c for c in cols if c.mean_len <= MAX_KEY_LEN and len(c.raw) >= MIN_KEY_DISTINCT]
+    keys = [c for c in cols if c.mean_len <= MAX_KEY_LEN and len(c.raw) >= MIN_KEY_DISTINCT and not looks_like_container(c.sample)]
     raw_ix: Dict[str, List[int]] = defaultdict(list); norm_ix: Dict[str, List[int]] = defaultdict(list)
     for j, b in enumerate(keys):
         for v in b.raw: raw_ix[v].append(j)
@@ -219,7 +236,7 @@ def candidates(ds: DABDataset, sample: int = 2000, seed: int = 0) -> List[Candid
         for v in dist:
             raw_hits.update(raw_ix.get(v, ()))
             nv = key_norm(v)
-            if nv: norm_hits.update(norm_ix.get(nv, ()))
+            if nv and key_match_counts(v): norm_hits.update(norm_ix.get(nv, ()))
         for j, nh in norm_hits.items():
             b = keys[j]
             if (a.alias, a.table) == (b.alias, b.table): continue
