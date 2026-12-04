@@ -53,23 +53,60 @@
     "ranking/rule": 1
    },
    "gate_pass": true,
-   "summary_sha256": "8f1c961072773e2df6f095f0b2c94d84f94d5a7ea51768179ad2d8ff4f532960"
+   "summary_sha256": "8f1c961072773e2df6f095f0b2c94d84f94d5a7ea51768179ad2d8ff4f532960",
+   "label": "1 (before the chained-command extractor fix)",
+   "code_commit": "da62358",
+   "unchecked_steps": 727
+  },
+  {
+   "iteration": "1b",
+   "label": "after the chained-command extractor fix (defect fix, not gate tuning; rules unchanged)",
+   "code_commit": "2921eb3",
+   "slurm_job": 223086,
+   "rule_change": null,
+   "runs_replayed": 148,
+   "right_runs": 93,
+   "other_runs": 55,
+   "median_would_warns_per_right_run": 1,
+   "mean_would_warns_per_right_run": 0.806,
+   "right_runs_with_a_would_warn": 48,
+   "median_would_warns_per_other_run": 0,
+   "steps": 1487,
+   "checked_steps": 760,
+   "unchecked_steps": 727,
+   "unchecked_no_ops": 727,
+   "would_warn_steps": 109,
+   "delivered_steps_simulated": 89,
+   "error_steps": 0,
+   "nominal_cost_usd": 3.2697,
+   "gate_pass": true,
+   "effect_of_fix": "none on these traces: per-step unchecked status and n_ops are identical to iteration 1 for all 1,487 steps. Of the 151 no_ops steps whose command contains SELECT ... FROM, no shell-chain piece yields an op; they are exploration queries with no filter/aggregate/ranking op (select * / limit / schema) or SQL inside Python heredocs. The would-warn difference (112 -> 109) is checker LLM nondeterminism (cache off)."
   }
  ],
- "decision": "gate passed on iteration 1: INT and GEN run checker v2 (MIDRUN_CHECKER default 2); no rule changed",
+ "decision": "gate passed on iterations 1 and 1b: INT and GEN run checker v2 (MIDRUN_CHECKER default 2); no rule changed",
  "hook_smoke": "hook.py --harness codex --condition M --checker 2 --model gpt-5.6-terra on a compute node with NO_PROXY='': role explore, error null, 2.0 s, nominal $0.0025",
  "study_cards": {
   "dir": "$DAB_SCRATCH/dab-final30/cards",
   "questions": "the 30 of docs/final30_questions.json + pilot cve q1, krama q10",
   "slurm_job": 222805,
   "built": 32,
-  "ok": 31,
-  "empty": 1,
-  "empty_tasks": [
-   "crmarenapro/7 (one of the 30; build failed 3 times; contents not opened)"
-  ],
-  "nominal_cost_usd": 0.5175,
-  "manifest_sha256": "b58521eb61ac58927aecd6ade97a85ea5c93065511c11a04d2b2d4dfdf1a7ea0",
-  "note": "built with build_all(force=False); card contents not opened (only MANIFEST statuses read)"
- }
+  "ok": 32,
+  "empty": 0,
+  "empty_tasks": [],
+  "nominal_cost_usd": 0.5461,
+  "manifest_sha256": "af299919f934c5544a12e2ffa404422969c03fe14d9069b952a552256712d53b",
+  "note": "built with build_all(force=False); card contents not opened (only MANIFEST statuses read)",
+  "rebuild": {
+   "slurm_job": 223084,
+   "task": "crmarenapro/7",
+   "attempts_allowed": 3,
+   "result": "ok",
+   "nominal_cost_usd": 0.0286,
+   "how": "deleted the empty card file; build_all(force=False) rebuilt only that task; status read from MANIFEST only"
+  },
+  "manifest_sha256_before_rebuild": "b58521eb61ac58927aecd6ade97a85ea5c93065511c11a04d2b2d4dfdf1a7ea0"
+ },
+ "known_limitations": [
+  "Codex file_change items carry no content: the replay reads the scripts a step runs from the run's work/ directory, i.e. their final state; a script edited later in the run is checked in its final version (the live hook reads the version current at the step)."
+ ]
 }
