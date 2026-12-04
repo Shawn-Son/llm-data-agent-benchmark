@@ -3,7 +3,8 @@
     <venv>/bin/python -I <PROJECT>/dabcheck/midrun/hook.py --folder F --condition B|M|G|P|S|R --model M [--noop]
     [--harness claude|codex]
 
-Condition R (final30 data probes) is accepted and logs one step record with no delivery until Task 7 implements it.
+Condition R (final30 data probes, dabcheck.probes) needs no card and no LLM: it reruns the step's own statements with one
+harmless change each and delivers DATA PROBE notices (once per key, at most 3 per question; state probe_state.json).
 `--harness codex` (final30, Codex CLI) emits the same JSON shape with additionalContext cut to 2,000 characters.
 
 Contract: the process always exits 0 (exit 2 would feed stderr to the model). On any failure it prints nothing to
@@ -118,9 +119,8 @@ def _run(argv, stdin):
         _append(folder, [{**base, 'unchecked': why, **extra, 'would_warn': False, 'delivered': False, **tail}])
         return None
 
-    if args.condition == 'R':   # data probes: implemented in final30 Task 7; for now a logged step, nothing delivered
-        _append(folder, [{**base, 'probe': 'not_implemented', 'would_warn': False, 'delivered': False, **tail}])
-        return None
+    if args.condition == 'R':   # data probes (final30 Task 7): deterministic, no card and no LLM
+        return _run_probes(args, data, folder, base, tail, step)
 
     if not isinstance(tool_name, str): return unchecked('bad_input')
     if 'tool_response' not in data: return unchecked('no_tool_response')
@@ -168,6 +168,58 @@ def _run(argv, stdin):
     check_ops(card, ops, llm, budget_exhausted=remaining <= 0, on_verdict=on_verdict)
     if not texts: return None
     return _output(args, '\n\n'.join(texts))
+
+
+PROBE_DEADLINE_S = 60.0     # the probes stop here; the hook's own timeout is 120 s
+
+
+def _sockets(work: Path):
+    """The job's postgres socket dir: env PGHOST (set for the agent and inherited by the hook), else connections.json."""
+    host = os.environ.get('PGHOST')
+    if not host:
+        try: host = json.loads((work / 'connections.json').read_text())['postgres']['host']
+        except Exception: host = None
+    return Path(host) if host and Path(host).is_dir() else None
+
+
+def _run_probes(args, data, folder, base, tail, step):
+    """Condition R: P1-P4 on the step's statements; new findings delivered as DATA PROBE notices (dabcheck.probes)."""
+    def row(**kw): return {**base, 'probe': None, **kw, **tail}
+
+    if not isinstance(data.get('tool_name'), str):
+        _append(folder, [row(unchecked='bad_input', would_notice=False, delivered=False)]); return None
+    from dabcheck.midrun.steps import step_text, extract_ops
+    work = folder / 'work'
+    text = step_text(data, work)
+    if text is None:
+        _append(folder, [row(unchecked='not_checked_tool', would_notice=False, delivered=False)]); return None
+    from dataclasses import asdict
+    from dabcheck.probes import TaskDatabases, ProbeState, probe_step, render
+    log, t0 = [], time.monotonic()
+    try:
+        dbs = TaskDatabases.from_task(work, _sockets(work))
+    except Exception as e:      # no db_config.yaml: nothing to probe
+        _append(folder, [row(unchecked='no_databases', error=f'{type(e).__name__}: {str(e)[:200]}', would_notice=False,
+                             delivered=False)]); return None
+    try:
+        findings = probe_step(text, extract_ops(text), dbs, deadline_s=PROBE_DEADLINE_S, log=log)
+    finally:
+        dbs.close()
+    latency = round(time.monotonic() - t0, 3)
+    chosen, out = [], None
+    if findings:
+        state = ProbeState(folder / 'probe_state.json')
+        chosen = state.select(findings)
+        if chosen:
+            room = (CODEX_CONTEXT_LIMIT - 2 * (len(chosen) - 1)) // len(chosen)
+            out = _output(args, '\n\n'.join(render(step, f, room) for f in chosen))
+            state.mark(chosen)
+    rows = [row(**{**asdict(f), 'rows': f.rows[:20]}, would_notice=True, delivered=any(f is c for c in chosen))
+            for f in findings]
+    if not rows: rows = [row(would_notice=False, delivered=False)]
+    rows[0].update(latency_s=latency, probe_log=log[:50])
+    _append(folder, rows)
+    return out
 
 
 def _run_v2(args, data, folder, card, text, ops, llm, llm_error, remaining, ledger, qkey, base, tail, step):

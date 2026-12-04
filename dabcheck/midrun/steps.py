@@ -675,20 +675,39 @@ def _py_ops(src: str) -> List[Op]:
     return _PyScan(src, tree).run()
 
 
+def _segments(text: str):
+    """(SQL chunks, Python sources) of each segment of a step's text, in the order extract_ops reads them."""
+    text = text.replace('\x00', '')
+    pieces = FILE_MARK.split(text)
+    segments = [(pieces[0], False)] + [(pieces[i + 1], True) for i in range(1, len(pieces) - 1, 2)]
+    for seg, is_file in segments:
+        sources, rest = _python_sources(seg, is_file)
+        # SQL in the shell text, in each command of a chained shell line, and inside each (unescaped) source
+        pieces_ = split_shell_chain(rest) if (rest and not is_file) else []
+        yield [c for c in [rest] + (pieces_ if len(pieces_) > 1 else []) + sources if c], sources
+
+
+def sql_statements(text: str) -> List[str]:
+    """Every SELECT / WITH statement of a step's text (the statements extract_ops reads), once each. Never raises."""
+    try:
+        if not isinstance(text, str) or not text.strip(): return []
+        out: List[str] = []
+        for chunks, _ in _segments(text):
+            for chunk in chunks:
+                for s, _tree in _sql_statements(chunk):
+                    if s not in out: out.append(s)
+        return out
+    except Exception:
+        return []
+
+
 def extract_ops(text: str) -> List[Op]:
     """Operations in a step's text, each mapped to one card field. Never raises."""
     try:
         if not isinstance(text, str) or not text.strip(): return []
-        text = text.replace('\x00', '')
-        pieces = FILE_MARK.split(text)
-        segments = [(pieces[0], False)] + [(pieces[i + 1], True) for i in range(1, len(pieces) - 1, 2)]
         ops: List[Op] = []
-        for seg, is_file in segments:
-            sources, rest = _python_sources(seg, is_file)
-            # SQL in the shell text, in each command of a chained shell line, and inside each (unescaped) source
-            pieces_ = split_shell_chain(rest) if (rest and not is_file) else []
-            for chunk in [rest] + (pieces_ if len(pieces_) > 1 else []) + sources:
-                if not chunk: continue
+        for chunks, sources in _segments(text):
+            for chunk in chunks:
                 for s, tree in _sql_statements(chunk):
                     try: ops += _sql_ops(s, tree)
                     except Exception: pass
