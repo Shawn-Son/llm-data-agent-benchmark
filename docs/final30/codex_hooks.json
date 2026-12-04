@@ -1,0 +1,270 @@
+{
+ "purpose": "final30 Task 1: Codex PostToolUse hook spike (gate for Tasks 3, 6, 7)",
+ "date": "2026-12-03",
+ "codex_version": "codex-cli 0.166.0",
+ "binary_sha256": "b8a11fedf24b2dfb59a70c9e52b030f9a508dcd49cd2dd0d41956f4c785156b8",
+ "script": "experiments/codex_hook_spike.py (commit b8ac71c), slurm/final30-hook-spike.sbatch",
+ "CODEX_SHELL_TOOLS": [
+  "Bash"
+ ],
+ "hooks_json_path": "$CODEX_HOME/hooks.json",
+ "hooks_json_layout": {
+  "hooks": {
+   "PostToolUse": [
+    {
+     "matcher": "*",
+     "hooks": [
+      {
+       "type": "command",
+       "command": "<python> <hook.py> <folder>",
+       "timeout": 120
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "hook_trust": {
+  "needed": true,
+  "without_flag": "hook did not fire (0 calls), no warning or prompt; session completed, answer NONE (job 218047)",
+  "with_flag": "`codex exec --dangerously-bypass-hook-trust` (placed after `exec`): hook fired on the one command (job 218101)",
+  "side_effect": "with the flag, events.jsonl gets two item.completed items of type 'error' with message \"`--dangerously-bypass-hook-trust` is enabled. Enabled hooks may run without review for this invocation.\" before turn.started; event/stat parsers must not count them as API errors"
+ },
+ "hook_stdin": {
+  "keys": [
+   "cwd",
+   "hook_event_name",
+   "model",
+   "permission_mode",
+   "session_id",
+   "tool_input",
+   "tool_name",
+   "tool_response",
+   "tool_use_id",
+   "transcript_path",
+   "turn_id"
+  ],
+  "tool_name": "Bash",
+  "tool_input": {
+   "command": "echo hi"
+  },
+  "tool_input_note": "tool_input.command is the command as the model wrote it (events.jsonl shows it wrapped as /bin/bash -lc 'echo hi')",
+  "tool_response": "hi\n",
+  "tool_response_note": "a plain string (the command's output), not an object; no exit code in the payload",
+  "permission_mode": "bypassPermissions",
+  "hook_event_name": "PostToolUse",
+  "cwd": "task work directory (GPFS-resolved path in the hook process cwd)",
+  "transcript_path": "$CODEX_HOME/sessions/YYYY/MM/DD/rollout-*.jsonl",
+  "example": {
+   "session_id": "01a23f63-3de1-7901-9c1d-94e89a30c821",
+   "turn_id": "01a23f63-4043-75e0-af40-7cf7a580c7c3",
+   "transcript_path": "/gpfs/accounts/cse584f26_class_root/cse584f26_class/minhyeok/final30-spike/20261203T234955-bypass/client/sessions/2026/12/03/rollout-2026-12-03T23-49-58-01a23f63-3de1-7901-9c1d-94e89a30c821.jsonl",
+   "cwd": "/scratch/cse584f26_class_root/cse584f26_class/minhyeok/final30-spike/20261203T234955-bypass/work",
+   "hook_event_name": "PostToolUse",
+   "model": "gpt-5.6-terra",
+   "permission_mode": "bypassPermissions",
+   "tool_name": "Bash",
+   "tool_input": {
+    "command": "echo hi"
+   },
+   "tool_response": "hi\n",
+   "tool_use_id": "exec-6725e020-c090-445f-aacd-5511064f298f"
+  }
+ },
+ "additional_context": {
+  "reached_model": true,
+  "how": "injected as a role=developer message after the tool result (content_item_kinds ['hooks.additional_context'] in the rollout transcript); not visible in exec --json events.jsonl",
+  "final_answer": "SPIKE-TOKEN-7351",
+  "control_without_hook": "NONE"
+ },
+ "hook_process": {
+  "runs_outside_sandbox": true,
+  "postgres_socket": "connected",
+  "postgres_query_as_dab_readonly": 1,
+  "toolkit": "reached: http 999 from GET https://api.toolkit.umgpt.umich.edu/v1/models without auth (any HTTP status = host reachable)",
+  "env": "inherits the session env (CODEX_HOME, PGHOST set)",
+  "checks": [
+   {
+    "time": 1796359801.499331,
+    "pid": 3972934,
+    "cwd": "/gpfs/accounts/cse584f26_class_root/cse584f26_class/minhyeok/final30-spike/20261203T234955-bypass/work",
+    "uid": 114455547,
+    "env_codex_home": "/scratch/cse584f26_class_root/cse584f26_class/minhyeok/final30-spike/20261203T234955-bypass/client",
+    "env_pghost": "/tmp/dab-spike-218101-20261203T234955/sockets",
+    "postgres_socket": "connected",
+    "postgres_query": 1,
+    "toolkit": "http 999"
+   }
+  ]
+ },
+ "runs": {
+  "no_trust_flag": {
+   "spike": "final30 Task 1: Codex PostToolUse hook",
+   "date": "20261203T234859",
+   "slurm_job_id": "218047",
+   "codex_version": "codex-cli 0.166.0",
+   "binary_sha256": "b8a11fedf24b2dfb59a70c9e52b030f9a508dcd49cd2dd0d41956f4c785156b8",
+   "command": [
+    "codex",
+    "-C",
+    "/scratch/cse584f26_class_root/cse584f26_class/minhyeok/final30-spike/20261203T234859/work",
+    "--ask-for-approval",
+    "never",
+    "exec",
+    "--json",
+    "--skip-git-repo-check",
+    "--model",
+    "gpt-5.6-terra",
+    "--output-last-message",
+    "/scratch/cse584f26_class_root/cse584f26_class/minhyeok/final30-spike/20261203T234859/work/answer.txt",
+    "-"
+   ],
+   "bypass_hook_trust_flag": false,
+   "hooks_json_path": "$CODEX_HOME/hooks.json",
+   "hooks_json": {
+    "hooks": {
+     "PostToolUse": [
+      {
+       "matcher": "*",
+       "hooks": [
+        {
+         "type": "command",
+         "command": "/home/minhyeok/dab-final30/strict/.venv/bin/python /scratch/cse584f26_class_root/cse584f26_class/minhyeok/final30-spike/20261203T234859/spike_hook.py /scratch/cse584f26_class_root/cse584f26_class/minhyeok/final30-spike/20261203T234859",
+         "timeout": 120
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "run_folder": "/scratch/cse584f26_class_root/cse584f26_class/minhyeok/final30-spike/20261203T234859",
+   "session_status": "completed",
+   "returncode": 0,
+   "duration_s": 18.1,
+   "hook_fired": false,
+   "hook_calls": 0,
+   "tool_names": [],
+   "hook_stdin_keys": [],
+   "hook_stdin_examples": [],
+   "tool_input_shape": [],
+   "tool_response_shape": [],
+   "hook_checks": [],
+   "event_item_types": [
+    "agent_message",
+    "command_execution"
+   ],
+   "token_in_events": false,
+   "final_answer": "NONE",
+   "token_in_final_answer": false
+  },
+  "bypass_trust": {
+   "spike": "final30 Task 1: Codex PostToolUse hook",
+   "date": "20261203T234955",
+   "slurm_job_id": "218101",
+   "codex_version": "codex-cli 0.166.0",
+   "binary_sha256": "b8a11fedf24b2dfb59a70c9e52b030f9a508dcd49cd2dd0d41956f4c785156b8",
+   "command": [
+    "codex",
+    "-C",
+    "/scratch/cse584f26_class_root/cse584f26_class/minhyeok/final30-spike/20261203T234955-bypass/work",
+    "--ask-for-approval",
+    "never",
+    "exec",
+    "--dangerously-bypass-hook-trust",
+    "--json",
+    "--skip-git-repo-check",
+    "--model",
+    "gpt-5.6-terra",
+    "--output-last-message",
+    "/scratch/cse584f26_class_root/cse584f26_class/minhyeok/final30-spike/20261203T234955-bypass/work/answer.txt",
+    "-"
+   ],
+   "bypass_hook_trust_flag": true,
+   "hooks_json_path": "$CODEX_HOME/hooks.json",
+   "hooks_json": {
+    "hooks": {
+     "PostToolUse": [
+      {
+       "matcher": "*",
+       "hooks": [
+        {
+         "type": "command",
+         "command": "/home/minhyeok/dab-final30/strict/.venv/bin/python /scratch/cse584f26_class_root/cse584f26_class/minhyeok/final30-spike/20261203T234955-bypass/spike_hook.py /scratch/cse584f26_class_root/cse584f26_class/minhyeok/final30-spike/20261203T234955-bypass",
+         "timeout": 120
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "run_folder": "/scratch/cse584f26_class_root/cse584f26_class/minhyeok/final30-spike/20261203T234955-bypass",
+   "session_status": "completed",
+   "returncode": 0,
+   "duration_s": 18.7,
+   "hook_fired": true,
+   "hook_calls": 1,
+   "tool_names": [
+    "Bash"
+   ],
+   "hook_stdin_keys": [
+    "cwd",
+    "hook_event_name",
+    "model",
+    "permission_mode",
+    "session_id",
+    "tool_input",
+    "tool_name",
+    "tool_response",
+    "tool_use_id",
+    "transcript_path",
+    "turn_id"
+   ],
+   "hook_stdin_examples": [
+    {
+     "session_id": "01a23f63-3de1-7901-9c1d-94e89a30c821",
+     "turn_id": "01a23f63-4043-75e0-af40-7cf7a580c7c3",
+     "transcript_path": "/gpfs/accounts/cse584f26_class_root/cse584f26_class/minhyeok/final30-spike/20261203T234955-bypass/client/sessions/2026/12/03/rollout-2026-12-03T23-49-58-01a23f63-3de1-7901-9c1d-94e89a30c821.jsonl",
+     "cwd": "/scratch/cse584f26_class_root/cse584f26_class/minhyeok/final30-spike/20261203T234955-bypass/work",
+     "hook_event_name": "PostToolUse",
+     "model": "gpt-5.6-terra",
+     "permission_mode": "bypassPermissions",
+     "tool_name": "Bash",
+     "tool_input": {
+      "command": "echo hi"
+     },
+     "tool_response": "hi\n",
+     "tool_use_id": "exec-6725e020-c090-445f-aacd-5511064f298f"
+    }
+   ],
+   "tool_input_shape": [
+    {
+     "command": "echo hi"
+    }
+   ],
+   "tool_response_shape": [
+    "hi\n"
+   ],
+   "hook_checks": [
+    {
+     "time": 1796359801.499331,
+     "pid": 3972934,
+     "cwd": "/gpfs/accounts/cse584f26_class_root/cse584f26_class/minhyeok/final30-spike/20261203T234955-bypass/work",
+     "uid": 114455547,
+     "env_codex_home": "/scratch/cse584f26_class_root/cse584f26_class/minhyeok/final30-spike/20261203T234955-bypass/client",
+     "env_pghost": "/tmp/dab-spike-218101-20261203T234955/sockets",
+     "postgres_socket": "connected",
+     "postgres_query": 1,
+     "toolkit": "http 999"
+    }
+   ],
+   "event_item_types": [
+    "agent_message",
+    "command_execution",
+    "error"
+   ],
+   "token_in_events": true,
+   "final_answer": "SPIKE-TOKEN-7351",
+   "token_in_final_answer": true
+  }
+ }
+}
