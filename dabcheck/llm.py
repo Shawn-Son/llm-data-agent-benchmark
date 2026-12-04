@@ -4,7 +4,7 @@ Design goals: one place for model names, caching, cost accounting and robust JSO
 parsing; a MockLLM with the same interface so every algorithm is testable offline.
 """
 from __future__ import annotations
-import hashlib, json, os, re, threading, time
+import hashlib, json, os, re, threading, time, urllib.error, urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Optional
@@ -12,10 +12,16 @@ from typing import Any, Callable, Optional
 DEFAULT_MODEL = os.environ.get('DABCHECK_MODEL', 'claude-sonnet-5-5')   # generation, critique
 CHEAP_MODEL = os.environ.get('DABCHECK_CHEAP_MODEL', 'claude-haiku-5-5')  # per-row extraction, labelling
 KEY_FILE = Path(os.environ.get('DABCHECK_KEY_FILE', '~/.config/dab/anthropic_key')).expanduser()
+TOOLKIT_URL = os.environ.get('DABCHECK_TOOLKIT_URL', 'https://api.toolkit.umgpt.umich.edu/v1')
+TOOLKIT_KEY_FILE = Path(os.environ.get('DABCHECK_TOOLKIT_KEY_FILE', '~/.config/dab/key')).expanduser()
 CACHE_DIR = Path(os.environ.get('DABCHECK_CACHE', '~/.cache/dabcheck')).expanduser()
 
 # USD per million tokens (input, output); used only for the running estimate in LLM.usage.
 PRICES = {'claude-haiku-5-5': (0.10, 0.50), 'claude-sonnet-5-5': (2.0, 10.0), 'claude-opus-5-5': (4.0, 20.0)}
+
+# Nominal USD per million tokens (input, output) for the toolkit model: not a real bill, used only for caps
+# (budget_usd) and always reported as "nominal".
+NOMINAL_PRICE = {'gpt-5.6-terra': (1.25, 10.0)}
 
 
 def load_api_key() -> Optional[str]:
@@ -67,7 +73,7 @@ class Usage:
 
     def add(self, model: str, inp: int, out: int, cache_read: int = 0):
         self.calls += 1; self.input_tokens += inp; self.output_tokens += out; self.cache_read_tokens += cache_read
-        pi, po = PRICES.get(model, (2.0, 10.0))
+        pi, po = NOMINAL_PRICE.get(model) or PRICES.get(model, (2.0, 10.0))
         self.cost_usd += ((inp - cache_read) * pi + cache_read * pi * 0.1 + out * po) / 1e6
 
     def as_dict(self): return dict(self.__dict__)
@@ -185,6 +191,96 @@ class LLM(BaseLLM):
         return text
 
 
+class HTTPStatusError(RuntimeError):
+    def __init__(self, status: int, body: str = ''):
+        super().__init__(f'HTTP {status}: {body[:300]}'); self.status = status; self.body = body
+
+
+def _post(url: str, headers: dict, body: dict, timeout: float) -> dict:
+    """POST JSON, return the parsed JSON reply (module-level so tests can monkeypatch it)."""
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=dict(headers, **{'Content-Type': 'application/json'}), method='POST')
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r: return json.loads(r.read().decode())
+    except urllib.error.HTTPError as e:
+        raise HTTPStatusError(e.code, e.read().decode('utf-8', 'replace')) from None
+
+
+def load_toolkit_key() -> Optional[str]:
+    if TOOLKIT_KEY_FILE.exists():
+        key = TOOLKIT_KEY_FILE.read_text().strip()
+        if key: return key
+    return None
+
+
+class ToolkitLLM(BaseLLM):
+    """U-M GPT Toolkit Responses API client (gpt-5.6-terra). Same cache / allowed_models / budget semantics as
+    LLM; cost is the NOMINAL_PRICE estimate, used only for caps."""
+
+    def __init__(self, model: str = 'gpt-5.6-terra', cheap_model: Optional[str] = None, api_key: Optional[str] = None,
+                 cache: bool = True, cache_dir: Path = CACHE_DIR, max_retries: int = 3,
+                 allowed_models: Optional[set] = None, budget_usd: Optional[float] = None,
+                 base_url: str = TOOLKIT_URL, timeout: float = 600):
+        self.model = model; self.cheap_model = cheap_model or model
+        self.allowed_models = set(allowed_models) if allowed_models else None
+        self.budget_usd = budget_usd
+        if self.allowed_models:
+            for m in (self.model, self.cheap_model):
+                if m not in self.allowed_models: raise ValueError(f'model {m} is not in allowed_models {sorted(self.allowed_models)}')
+        self.api_key = api_key or load_toolkit_key()
+        if not self.api_key:
+            raise RuntimeError(f'No toolkit API key: write it to {TOOLKIT_KEY_FILE}')
+        self.base_url = base_url.rstrip('/'); self.max_retries = max_retries; self.timeout = timeout
+        self.cache = cache; self.cache_dir = Path(cache_dir); self.usage = Usage()
+        self._lock = threading.Lock()
+        if cache: self.cache_dir.mkdir(parents=True, exist_ok=True)
+
+    def _cache_path(self, model, system, user, max_tokens, effort):
+        h = hashlib.sha256(json.dumps(['toolkit', model, system, user, max_tokens, effort]).encode()).hexdigest()
+        return self.cache_dir / (h[:2]) / (h + '.json')
+
+    def complete(self, user, system='', *, model=None, max_tokens=4096, effort='low', tag=''):
+        return self.chat([{'role': 'user', 'content': user}], system, model=model, max_tokens=max_tokens, effort=effort, tag=tag)
+
+    def _request(self, body):
+        headers = {'Authorization': f'Bearer {self.api_key}'}
+        for attempt in range(self.max_retries + 1):
+            try: return _post(f'{self.base_url}/responses', headers, body, self.timeout)
+            except HTTPStatusError as e:
+                if (e.status == 429 or e.status >= 500) and attempt < self.max_retries:
+                    time.sleep(min(30, 2 ** attempt * 2)); continue
+                raise
+            except (urllib.error.URLError, TimeoutError, ConnectionError):
+                if attempt < self.max_retries: time.sleep(min(30, 2 ** attempt * 2)); continue
+                raise
+
+    def chat(self, messages, system='', *, model=None, max_tokens=4096, effort='low', tag=''):
+        model = model or self.model
+        if self.allowed_models is not None and model not in self.allowed_models:
+            raise ValueError(f'call for model {model} refused: allowed models are {sorted(self.allowed_models)} ({tag})')
+        key = json.dumps(messages, ensure_ascii=False)
+        path = self._cache_path(model, system, key, max_tokens, effort) if self.cache else None
+        if path and path.exists():
+            with self._lock: self.usage.cached_calls += 1
+            return json.loads(path.read_text())['text']
+        if self.budget_usd is not None and self.usage.cost_usd >= self.budget_usd:
+            raise BudgetExceeded(f'budget ${self.budget_usd:.2f} reached (nominal spend ${self.usage.cost_usd:.4f}; {tag})')
+        body = {'model': model, 'input': [{'role': m['role'], 'content': m['content']} for m in messages],
+                'max_output_tokens': max_tokens, 'reasoning': {'effort': effort}}
+        if system: body['instructions'] = system
+        resp = self._request(body)
+        text = ''.join(c.get('text', '') for item in resp.get('output') or [] if item.get('type') == 'message'
+                       for c in item.get('content') or [] if c.get('type') == 'output_text')
+        truncated = resp.get('status') == 'incomplete' and (resp.get('incomplete_details') or {}).get('reason') == 'max_output_tokens'
+        if truncated: text += TRUNCATED
+        u = resp.get('usage') or {}
+        cached = (u.get('input_tokens_details') or {}).get('cached_tokens', 0) or 0
+        with self._lock: self.usage.add(model, u.get('input_tokens', 0) or 0, u.get('output_tokens', 0) or 0, cached)
+        if path and not truncated:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps({'model': model, 'tag': tag, 'text': text, 'time': time.time()}))
+        return text
+
+
 class MockLLM(BaseLLM):
     """Deterministic stand-in for tests and dry runs.
 
@@ -214,13 +310,22 @@ class MockLLM(BaseLLM):
 
 
 _default: Optional[BaseLLM] = None
+_default_provider: Optional[str] = None
 
 
-def get_llm(required: bool = True) -> Optional[BaseLLM]:
-    """Process-wide LLM; None (or an error) when no API key is configured."""
-    global _default
-    if _default is None:
-        try: _default = LLM()
+def get_llm(required: bool = True, provider: Optional[str] = None) -> Optional[BaseLLM]:
+    """Process-wide LLM; None (or an error) when no API key is configured.
+    `provider` ('anthropic' | 'toolkit') defaults to env DABCHECK_PROVIDER, else 'anthropic'."""
+    global _default, _default_provider
+    provider = provider or os.environ.get('DABCHECK_PROVIDER') or 'anthropic'
+    if provider not in ('anthropic', 'toolkit'): raise ValueError(f'unknown provider {provider!r}')
+    if _default is None or _default_provider != provider:
+        try:
+            if provider == 'toolkit':
+                m = DEFAULT_MODEL if not DEFAULT_MODEL.startswith('claude') else 'gpt-5.6-terra'
+                _default = ToolkitLLM(model=m, cheap_model=m)
+            else: _default = LLM()
+            _default_provider = provider
         except RuntimeError:
             if required: raise
             return None
