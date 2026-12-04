@@ -22,7 +22,12 @@ ADDENDUM = {
     'docetl': ('PRECOMPUTED EXTRACTIONS (experimental condition "docetl"): before your session, an LLM extraction pipeline (DocETL) '
                'was run on the text columns of this dataset that hold numbers or names. Its outputs are in ./{d}/ ; read ./{d}/README.md '
                'first. They are machine-generated and may contain errors.'),
+    'der': ('DERIVED TABLES (experimental condition "der"): before your session, reader programs were written for messy text '
+            'columns of this dataset (numbers inside text, dates in mixed formats, join keys written differently in two tables) '
+            'and kept only if they passed a check on the data. Their outputs are in the read-only SQLite database '
+            './{d}/derived.sqlite ; read ./{d}/README.md first. They are machine-generated and may contain errors.'),
 }
+DERIVED_DIRNAME = 'derived'      # DER stages into <work>/derived/ (dabcheck.derived.stage_derived)
 
 
 def prep_dir(prep_root: Path, method: str, dataset: str) -> Path:
@@ -55,7 +60,14 @@ def stage_prep(prep_root: Path, method: str, dataset: str, work: Path) -> Option
 
 
 def prompt_addendum(method: str) -> str:
-    return ADDENDUM[method].format(d=PREP_DIRNAME)
+    return ADDENDUM[method].format(d=DERIVED_DIRNAME if method == 'der' else PREP_DIRNAME)
+
+
+def stage_derived(prep_root: Path, dataset: str, work: Path) -> Optional[Path]:
+    """DER: copy <prep_root>/derived/<dataset>/{derived.sqlite, README.md} read-only to <work>/derived/; None if nothing
+    was accepted."""
+    from .derived import stage_derived as _stage
+    return _stage(prep_root, dataset, work)
 
 
 # ---------------------------------------------------------------- sqlverify

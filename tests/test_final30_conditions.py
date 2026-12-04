@@ -145,9 +145,24 @@ def test_codex_setup_stages_prep(fake, monkeypatch):
     assert N.prep_root() == N.SCRATCH / 'dab-prep-terra'
 
 
-def test_codex_der_not_ready(fake):
+def test_codex_setup_stages_derived(fake, monkeypatch):
+    import sqlite3
+    monkeypatch.delenv('DAB_PREP_ROOT', raising=False)
     N.configure(harness='codex', trial=1, method='der')
-    with pytest.raises(NotImplementedError): N.setup(N.OUT / 'runs/toy/query1', 'toy', None)
+    assert N.prep_method() == 'derived' and N.prep_root() == N.SCRATCH / 'dab-derived'
+    work, home, env = N.setup(N.OUT / 'runs/toy/query1', 'toy', None)        # nothing built: baseline prompt
+    assert not (work / 'derived').exists() and N.task_source('toy', 1, work) == (N.task_source('toy', 1, work)[0], False)
+    prep = fake / 'prep'
+    monkeypatch.setenv('DAB_PREP_ROOT', str(prep))
+    d = prep / 'derived' / 'toy'; d.mkdir(parents=True)
+    sqlite3.connect(d / 'derived.sqlite').execute('CREATE TABLE t (a)').connection.commit()
+    (d / 'README.md').write_text('readme')
+    (d / 'MANIFEST.json').write_text(json.dumps({'candidates': [{'status': 'accepted', 'table_out': 't'}]}))
+    work, home, env = N.setup(N.OUT / 'runs/toy/query2', 'toy', None)
+    assert (work / 'derived/derived.sqlite').exists() and not (work / 'dabcheck_prep').exists()
+    assert not (home / 'hooks.json').exists()
+    source, staged = N.task_source('toy', 1, work)
+    assert staged and './derived/README.md' in source and not source.endswith(FOOTER)
 
 
 def test_task_source_footer(fake):

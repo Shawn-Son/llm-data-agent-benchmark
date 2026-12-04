@@ -78,7 +78,7 @@ def prep_method():
 
 def prep_root():
     """Dataset-level preprocessing root: the terra prep (env DAB_PREP_ROOT) for final30, else the Haiku prep."""
-    if is_final30():return Path(os.environ.get('DAB_PREP_ROOT') or SCRATCH/'dab-prep-terra')
+    if is_final30():return Path(os.environ.get('DAB_PREP_ROOT') or SCRATCH/('dab-derived' if METHOD=='der' else 'dab-prep-terra'))
     return PREP_ROOT
 
 def sqlverify_active():return METHOD=='sqlverify' or (is_final30() and METHOD=='sqv')
@@ -130,7 +130,8 @@ def setup(folder,dataset,sockets):
         from dabcheck.harness import stage_package
         stage_package(work)  # code-only checks; the sandbox has no network, so no LLM calls happen inside it
     if prep_method()=='derived':
-        raise NotImplementedError('der staging comes from dabcheck.derived.stage_derived (final30 Task 8)')
+        from dabcheck.methods import stage_derived
+        stage_derived(prep_root(),dataset,work)  # <prep_root>/derived/<dataset>/ -> <work>/derived/ (read-only); None if nothing accepted
     if prep_method() in ('fdj','docetl'):
         from dabcheck.methods import stage_prep
         stage_prep(prep_root(),prep_method(),dataset,work)  # dataset-level outputs computed before the sweep; None if nothing usable
@@ -391,10 +392,10 @@ def task_source(ds,qid,work):
         from dabcheck.harness import prompt_addendum
         source+='\n\n'+prompt_addendum()
     pm=prep_method()
-    staged=pm in ('fdj','docetl') and (work/'dabcheck_prep').is_dir()
+    staged=(pm in ('fdj','docetl') and (work/'dabcheck_prep').is_dir()) or (pm=='derived' and (work/'derived').is_dir())
     if staged:   # only datasets with usable preprocessing outputs get the note; the others keep the baseline prompt
         from dabcheck.methods import prompt_addendum as method_addendum
-        source+='\n\n'+method_addendum(pm)
+        source+='\n\n'+method_addendum('der' if pm=='derived' else pm)
     if is_final30():source=F30.task_prompt(source,METHOD)   # shared footer for hooked codes only
     return source,staged
 
