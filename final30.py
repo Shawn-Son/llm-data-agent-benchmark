@@ -5,24 +5,29 @@ A thin orchestrator over native104 (sessions, grading, the Codex sandbox and the
 
 Commands (python final30.py <cmd> -h):
   preflight  static checks: Codex binary sha256 (aborts unless b8a11fedf24b...), CLI version, toolkit key file (exists,
-             mode; never read), DAB pin and data manifest, question files, prep roots (fdj/doc/der), INT/GEN cards
+             mode; never read), DAB pin and data manifest, question files, prep roots (fdj/doc/der), INT cards
              (MANIFEST statuses only), runtime images, Python dependencies
-  pilot      write (and sbatch) the pilot job: --questions (default cve:1,krama:10, outside the 30) under --codes (default all 8),
-             trial 1, in <scratch>/dab-artifacts/terra-final30-pilot/r-<hex>; then (--probe CODE, default int) one isolation
-             probe session with that code's setup; --name sets the Slurm job name and lock (never a code)
-  block      one job: first (the N0 job: all 30 questions under n0), b0..b4 (6 questions x 14 condition-trials) or pilot; seeded random order,
-             6 sessions at a time, own mongod port; sessions with a result.json are skipped, partial ones moved to
-             excluded-attempts and rerun; no session starts unless its 90 min cap (2 x for sqv) fits before the wall
+  pilot      write (and sbatch) a pilot job; default: only the isolation probe session (--probe int on cve:1);
+             --questions/--codes add sessions (outside the 30), --name sets the Slurm job name, lock and root
+             terra-final30-<label> (never a code), --cap-usd the pilot's spend stop. Settings go to a spec file in the
+             status dir; the job's command lines carry only its path
+  block      one job: a0..a4 (phase A: int, prb, der) or b0..b4 (phase B: fdj, doc, sqv), 6 questions x 3 codes each,
+             seeded random order, 6 sessions at a time, own mongod port; sessions with a result.json are skipped, partial
+             ones moved to excluded-attempts and rerun; no session starts unless its 90 min cap (2 x for sqv) fits before
+             the wall, nor once the scope's spend (final30.py spend) reaches --cap-usd (SPEND_STOP marker)
   task       one session (block runs these as subprocesses; --run <opaque run id>, resolved through run-map.json)
   isolation  the isolation probe session (block runs it after the pilot sessions; writes probe.json; the
              subcommand avoids the word 'probe' on a command line the agent might list)
+  spend      study (or --pilot LABEL) spend from the files on disk, per phase and code
+  finalize   per code (6 x trial 1): coverage, reports (runs.csv ...), method_runs.csv (hook log counts, staged files
+             read, round 2), archive; then results/terra-final30/per_question.csv (s_m(q) in {0, 1}) and funnel.json
+  submit     write (and sbatch) phase A's 5 blocks, phase B's 5 blocks (after every A block has ended), finalize and the
+             failure watchers; --cap-usd is required
 
+Scope change 2026-12-04 (spec Sec. 8): 6 methods x 1 trial, phase A then phase B, N0 and GEN dropped, spend stop.
 Isolation (go-no-go item 10): runs live in <scratch>/dab-artifacts/terra-final30/r-<8 hex> (study) and terra-final30-pilot/
 r-<8 hex> (pilot), hex = sha256(salt:code:trial)[:8] (dabcheck/final30/conditions.py); the code <-> folder map is
 <scratch>/dab-artifacts/terra-final30-status/run-map.json. results/ and archives keep code names (never visible to the agent).
-  finalize   per condition-trial: coverage, reports (runs.csv ...), method_runs.csv (hook log counts, staged files read,
-             round 2), archive; then results/terra-final30/per_question.csv (s_m(q)) and funnel.json
-  submit     write (and sbatch) N0, then the 5 block jobs (afterok on N0) and one finalize job
 """
 from pathlib import Path
 import argparse, collections, concurrent.futures, csv, datetime, errno, fcntl, hashlib, importlib.metadata, json, os, random, re, shutil, stat
@@ -34,10 +39,15 @@ from run import official_grade, stats, all_tasks, write, digest, PIN   # codex10
 from report import generate
 from dabcheck.final30 import conditions as F30
 
-PLAN = [('n0', 1)] + [(c, t) for c in ('fdj', 'doc', 'sqv', 'int', 'gen', 'prb', 'der') for t in (1, 2)]
+# Scope change 2026-12-04 (spec Sec. 8): 6 methods x 1 trial; phase A runs to its end before phase B starts; N0 and GEN
+# are dropped. Phase and block tokens (a0..a4, b0..b4) are neutral: they appear in argv, Slurm job names and locks.
+PHASES = {'a': ('int', 'prb', 'der'), 'b': ('fdj', 'doc', 'sqv')}
+PLAN = [(c, 1) for ph in PHASES.values() for c in ph]
+PHASE_OF = {c: ph for ph, cs in PHASES.items() for c in cs}
 QUESTIONS_FILE = PROJECT / 'docs/final30_questions.json'
-PILOT_QUESTIONS = [('cve', 1), ('krama', 10)]
-BASE_JOB = 'first'              # the N0 job (all 30 questions under n0): a neutral token in argv, job name and lock
+PILOT_QUESTIONS = [('cve', 1)]  # default pilot: the isolation probe session only (int setup; cve q1 has a frozen card)
+PRICE_MODEL = 'gpt-5.6-terra'
+RESERVE_DEFAULT_USD = 0.5       # per running session, until a session of the scope has finished
 BINARY_PREFIX = 'b8a11fedf24b'
 CLI_VERSION = '0.166.0'
 SESSION_CAP_S = 5400            # native104.run_session timeout (90 min); sqv may run two sessions
@@ -83,15 +93,15 @@ def block_plan(qs, block, blocks=BLOCKS, seed=SEED):
 
 
 def job_items(job, qs, seed=SEED, pilot_qs=None, codes=None):
-    """(code, trial, dataset, query) of one job in a seeded random order: n0 | b0..b4 | pilot (pilot_qs and codes
-    default to PILOT_QUESTIONS and all codes)."""
-    if job == BASE_JOB: items, s = [('n0', 1, d, q) for d, q in sorted(qs)], seed * 1000
-    elif job == 'pilot':
-        items, s = [(c, 1, d, q) for c in (codes or F30.CODES) for d, q in (pilot_qs or PILOT_QUESTIONS)], seed * 1000 + 999
+    """(code, trial, dataset, query) of one job in a seeded random order: a0..a4 (phase A), b0..b4 (phase B) or pilot
+    (codes default to none: the default pilot is the isolation probe only; pilot_qs default to PILOT_QUESTIONS)."""
+    if job == 'pilot':
+        items, s = [(c, 1, d, q) for c in (codes or []) for d, q in (pilot_qs or PILOT_QUESTIONS)], seed * 1000 + 999
     else:
-        assert job[0] == 'b' and job[1:].isdigit() and int(job[1:]) < BLOCKS, job
-        k = int(job[1:])
-        items, s = [(c, t, d, q) for c, t in PLAN[1:] for d, q in block_plan(qs, k, BLOCKS, seed)], seed * 1000 + 1 + k
+        assert len(job) >= 2 and job[0] in PHASES and job[1:].isdigit() and int(job[1:]) < BLOCKS, job
+        ph, k = job[0], int(job[1:])
+        items = [(c, t, d, q) for c, t in PLAN if PHASE_OF[c] == ph for d, q in block_plan(qs, k, BLOCKS, seed)]
+        s = seed * 1000 + (1 if ph == 'b' else 101) + k
     random.Random(s).shuffle(items)
     return items
 
@@ -237,15 +247,18 @@ def is_done(item, pilot=False, rerun_infra=False):
 def need_s(item, margin=MARGIN_S): return SESSION_CAP_S * (2 if item[0] == 'sqv' else 1) + margin
 
 
-def run_plan(items, run, workers=CONCURRENCY, deadline=float('inf'), clock=time.monotonic, margin=MARGIN_S):
+def run_plan(items, run, workers=CONCURRENCY, deadline=float('inf'), clock=time.monotonic, margin=MARGIN_S, gate=None):
     """Run items in order, `workers` at a time; an item starts only if its worst-case duration fits before `deadline`
-    (it is skipped otherwise: the continuation job runs it). Returns ({item: result}, skipped items in order)."""
+    (it is skipped otherwise: the continuation job runs it) and `gate(item)` (the spend stop) allows it; once the gate
+    refuses, nothing else starts. Returns ({item: result}, skipped items in order)."""
     pending, results, skipped, lock = list(items), {}, set(), threading.Lock()
 
     def take():
         with lock:
             while pending:
                 it = pending.pop(0)
+                if gate is not None and not gate(it):
+                    skipped.add(it); skipped.update(pending); pending.clear(); return None
                 if clock() + need_s(it, margin) <= deadline: return it
                 skipped.add(it)
             return None
@@ -344,7 +357,7 @@ def run_checks(codes=F30.CODES, qs=None, pilot=True, pilot_qs=None):
 
 
 def cmd_preflight(a):
-    codes = sorted({c for c, *_ in job_items(a.job, questions())}) if a.job else F30.CODES
+    codes = sorted({c for c, *_ in job_items(a.job, questions())}) if a.job else sorted({c for c, t in PLAN})
     r = run_checks(codes)
     print('PREFLIGHT', json.dumps(r, indent=1), flush=True)
     if not r['passed']: raise SystemExit('preflight failed: ' + ', '.join(k for k, v in r['checks'].items() if not v['ok']))
@@ -457,6 +470,82 @@ def cmd_probe(a):
     return res
 
 
+# ------------------------------------------------------------------ spend stop (scope change 2026-12-04)
+
+def _events_usage(path):
+    """(input_tokens, output_tokens) summed over turn.completed events; cached input is part of input_tokens."""
+    i = o = 0
+    for e in _jsonl(path):
+        if e.get('type') == 'turn.completed' and isinstance(e.get('usage'), dict):
+            i += int(e['usage'].get('input_tokens') or 0); o += int(e['usage'].get('output_tokens') or 0)
+    return i, o
+
+
+def _session_cost(folder):
+    """(agent USD at the nominal terra price, cached input counted at the full input price; SQV verifier USD)."""
+    from dabcheck.llm import NOMINAL_PRICE
+    pi, po = NOMINAL_PRICE[PRICE_MODEL]
+    i, o = 0, 0
+    for n in ('events.jsonl', 'events_round2.jsonl'):
+        a, b = _events_usage(Path(folder) / n); i += a; o += b
+    try: verify = float(json.loads((Path(folder) / 'verify.json').read_text()).get('cost_usd') or 0)
+    except (OSError, ValueError): verify = 0.0
+    return (i * pi + o * po) / 1e6, verify
+
+
+def _ledger_usd(path):
+    """INT/PRB checker ledger: the current total plus the spend moved aside for excluded attempts."""
+    try: d = json.loads(Path(path).read_text())
+    except (OSError, ValueError): return 0.0
+    return float(d.get('total') or 0) + sum(float(x.get('usd') or 0) for x in d.get('excluded', []))
+
+
+def spend(pilot=False):
+    """Spend of one scope (the study root, or one pilot root) from the files on disk, so every concurrent job sees the
+    same total: Codex turn.completed usage of every session (both rounds, excluded attempts included) at the nominal
+    price, SQV verifier cost (verify.json), the checker ledgers, and a reserve for each running session (no result.json)
+    at the mean agent cost of the finished sessions (RESERVE_DEFAULT_USD before any has finished)."""
+    root = N.METHOD_ARTIFACTS / F30.run_root(pilot)
+    rmap = run_map()
+    per_code, finished, running = {}, [], 0
+    agent = method = 0.0
+    for rd in sorted(root.glob('r-*')) if root.is_dir() else []:
+        code = (rmap.get(rd.name) or {}).get('code', 'unknown')
+        pc = per_code.setdefault(code, {'usd': 0.0, 'agent_usd': 0.0, 'method_usd': 0.0, 'finished': 0, 'running': 0})
+        led = _ledger_usd(rd / 'midrun-ledger.json'); pc['method_usd'] += led; method += led
+        for f in list(rd.glob('runs/*/query*')) + list(rd.glob('excluded-attempts/*/*/query*')):
+            if not f.is_dir(): continue
+            a, v = _session_cost(f)
+            pc['agent_usd'] += a; pc['method_usd'] += v; agent += a; method += v
+            if f.parent.parent.name == 'runs':
+                if (f / 'result.json').exists(): finished.append(a); pc['finished'] += 1
+                else: running += 1; pc['running'] += 1
+    for pc in per_code.values(): pc['usd'] = pc['agent_usd'] + pc['method_usd']
+    reserve_each = (sum(finished) / len(finished)) if finished else RESERVE_DEFAULT_USD
+    reserved = running * reserve_each
+    per_phase = {ph: sum(per_code.get(c, {}).get('usd', 0.0) for c in cs) for ph, cs in PHASES.items()}
+    return {'scope': str(root), 'price_model': PRICE_MODEL, 'agent_usd': agent, 'method_usd': method, 'finished': len(finished),
+            'running': running, 'reserve_each_usd': reserve_each if running else 0, 'reserved_usd': reserved,
+            'total_usd': agent + method + reserved, 'per_code': per_code, 'per_phase': per_phase}
+
+
+def spend_stop(job, jobid, cap, sp, pilot, item):
+    rec = {'job': job, 'slurm_job_id': jobid, 'cap_usd': cap, 'total_usd': sp['total_usd'], 'agent_usd': sp['agent_usd'],
+           'method_usd': sp['method_usd'], 'reserved_usd': sp['reserved_usd'], 'running': sp['running'], 'finished': sp['finished'],
+           'per_phase': sp['per_phase'], 'next_item_not_started': list(item) if item else None,
+           'at': datetime.datetime.now(datetime.timezone.utc).isoformat()}
+    print('SPEND_STOP', json.dumps(rec), flush=True)
+    marker = study_dir() / ('SPEND_STOP.json' if not pilot else f'SPEND_STOP-{pilot}.json')
+    marker.parent.mkdir(parents=True, exist_ok=True); write(marker, rec)
+    return rec
+
+
+def cmd_spend(a):
+    sp = spend(a.pilot or False)
+    print('SPEND', json.dumps(sp, indent=1), flush=True)
+    return sp
+
+
 # ------------------------------------------------------------------ one job
 
 def self_cmd(*args): return [sys.executable, '-u', str(PROJECT / 'final30.py')] + [str(x) for x in args]
@@ -482,8 +571,8 @@ def pilot_spec_path(label): return study_dir() / 'pilot-specs' / f'{label}.json'
 def load_pilot_spec(path):
     """A pilot's codes, questions, probe code, label and lock: kept in the status dir (outside every run tree) so the
     block and finalize command lines carry only this file's path."""
-    if not path: return {'questions': list(PILOT_QUESTIONS), 'codes': list(F30.CODES), 'probe': 'none', 'label': 'pilot', 'lock': 'pilot'}
-    v = json.loads(Path(path).read_text())
+    if not path: return {'questions': list(PILOT_QUESTIONS), 'codes': [], 'probe': 'none', 'label': 'pilot', 'lock': 'pilot', 'cap_usd': None}
+    v = json.loads(Path(path).read_text()); v.setdefault('cap_usd', None)
     v['questions'] = [(d, int(q)) for d, q in v['questions']]
     for c in v['codes'] + ([v['probe']] if v['probe'] != 'none' else []): assert c in F30.CODES, c
     F30.run_root(v['label'])
@@ -534,6 +623,9 @@ def cmd_block(a):
     spec = load_pilot_spec(a.spec) if a.job == 'pilot' else None
     pilot = spec['label'] if spec else False      # a labelled pilot has its own root (terra-final30-<label>)
     lockname = spec['lock'] if spec else a.job
+    cap = spec['cap_usd'] if spec else a.cap_usd
+    if not spec and cap is None: raise SystemExit('a study block needs --cap-usd (the spend stop)')
+    if spec and a.cap_usd is not None: cap = a.cap_usd
     lock = block_lock(lockname)
     if lock is None:
         print('JOB_LOCKED', a.job, 'another job holds', str(lock_path(lockname)), '- exiting without running', flush=True)
@@ -545,9 +637,20 @@ def cmd_block(a):
     if probe_code != 'none':
         d, q = (pilot_qs or PILOT_QUESTIONS)[0]
         if not (probe_folder(probe_code, d, q, pilot) / 'probe.json').exists(): probe = (probe_code, d, q)
-    print('JOB', a.job, 'items', len(items), 'todo', len(todo), 'probe', probe, flush=True)
+    print('JOB', a.job, 'items', len(items), 'todo', len(todo), 'probe', probe, 'cap_usd', cap, flush=True)
     if not todo and not probe:
         print('JOB_COMPLETE', a.job, flush=True); return 0
+    stopped = {}
+
+    def gate(item):
+        """The spend stop: computed from the files of every job of this scope (study or this pilot) before each start."""
+        if cap is None: return True
+        sp = spend(pilot)
+        if sp['total_usd'] < cap: return True
+        if not stopped: stopped.update(spend_stop(a.job, jobid, cap, sp, pilot, item))
+        return False
+    if (todo or probe) and not gate(todo[0] if todo else probe):
+        print('JOB_SPEND_STOPPED', a.job, flush=True); return 0     # before services start: nothing runs
     pre = run_checks(sorted({c for c, *_ in todo} | ({probe[0]} if probe else set())), qs, pilot=True, pilot_qs=pilot_qs)
     write(job_root() / jobid / 'checks.json', pre)
     if not pre['passed']: raise SystemExit('preflight failed: ' + ', '.join(k for k, v in pre['checks'].items() if not v['ok']))
@@ -562,9 +665,9 @@ def cmd_block(a):
 
     def one(item):
         return subprocess.run(task_args(item, sockets, port, pf_path, pilot, a.rerun_infra)).returncode
-    results, skipped = run_plan(todo, one, CONCURRENCY, t0 + a.wall_s)
+    results, skipped = run_plan(todo, one, CONCURRENCY, t0 + a.wall_s, gate=gate)
     probe_rc = None
-    if probe:   # after every session: the probe agent is then the only agent on the node
+    if probe and gate(probe):   # after every session: the probe agent is then the only agent on the node
         c, d, q = probe
         probe_rc = subprocess.run(probe_args(c, d, q, sockets, port, pf_path, pilot)).returncode
     missing = [i for i in items if not is_done(i, pilot)]
@@ -573,8 +676,11 @@ def cmd_block(a):
                'failed_subprocesses': failed, 'missing_results': [list(i) for i in missing], 'elapsed_s': time.monotonic() - t0,
                'probe': None if not probe else {'code': probe[0], 'task': f'{probe[1]}:{probe[2]}', 'returncode': probe_rc,
                                                  'folder': str(probe_folder(*probe, pilot))}}
+    summary['spend_stop'] = stopped or None
     write(job_root() / jobid / 'summary.json', summary)
     print('JOB_SUMMARY', json.dumps({k: (len(v) if isinstance(v, list) else v) for k, v in summary.items()}), flush=True)
+    if stopped:                            # the marker says why; continuations stop at their first check
+        print('JOB_SPEND_STOPPED', a.job, flush=True); return 0
     if skipped: raise SystemExit(3)        # the continuation job runs what is left
     if missing: raise SystemExit(1)
     print('JOB_FINISHED', a.job, flush=True)
@@ -763,7 +869,7 @@ def cmd_finalize(a):
     spec = load_pilot_spec(a.spec) if a.pilot else None
     pilot_qs, codes = (spec['questions'], spec['codes']) if spec else (None, None)
     pilot = spec['label'] if spec else False
-    pairs = [(c, 1) for c in (codes or F30.CODES)] if a.pilot else list(PLAN)
+    pairs = [(c, 1) for c in (codes or [])] if a.pilot else list(PLAN)
     if a.code: pairs = [(c, t) for c, t in pairs if c == a.code and (a.trial is None or t == a.trial)]
     done, failed = [], {}
     for c, t in pairs:
@@ -808,8 +914,12 @@ def header(name, time_, cpus=SLURM['cpus'], mem=SLURM['mem'], dependent=False):
 PY = 'strict/.venv/bin/python -u'
 
 
-def plan_jobs(parallel=PARALLEL, parts=PARTS, blocks=BLOCKS):
-    """N0 (and its continuation parts), then the block jobs (afterok on N0; at most `parallel` at a time), then finalize."""
+def plan_jobs(parallel=PARALLEL, parts=PARTS, blocks=BLOCKS, cap=None):
+    """Phase A blocks a0..a4, then phase B blocks b0..b4, then finalize; at most `parallel` blocks at a time, each with
+    `parts` continuation parts. Phase B's first blocks wait (afterany) on every phase-A block's last part: B starts only
+    after all of A has ended, and a failed A block does not stall B (its watcher writes BLOCK_FAILED_a<k>; finalize
+    reports it as NOT_FINALIZED). afterok would instead cancel all of B (kill-on-invalid-dep) on one failed A block."""
+    assert cap is not None and cap > 0, 'a spend cap (USD) is required'
     jobs = []
 
     def add(job, part, deps, body, time_=WALL, **kw):
@@ -822,17 +932,18 @@ def plan_jobs(parallel=PARALLEL, parts=PARTS, blocks=BLOCKS):
         prev = None
         for p in range(1, parts + 1):
             prev = add(job, p, first_deps if p == 1 else [['afterany', prev]] + list(always),
-                       f'{PY} final30.py block --job {job} --wall-s {seconds(WALL)} --parallel {parallel}\n')
+                       f'{PY} final30.py block --job {job} --cap-usd {float(cap)} --wall-s {seconds(WALL)} --parallel {parallel}\n')
         return prev
-    n0 = chain(BASE_JOB, [])
-    need_n0 = [['afterok', n0]]          # with --kill-on-invalid-dep a failed N0 cancels every later job
-    last = []
-    for k in range(blocks):
-        deps = need_n0 + ([['afterany', last[k - parallel]]] if k >= parallel else [])
-        last.append(chain(f'b{k}', deps, need_n0))
-    fin = add('finalize', 1, need_n0 + [['afterany', n] for n in last], f'{PY} final30.py finalize\n', '04:00:00', cpus=2, mem='16G')
+    last = {}
+    for ph in PHASES:
+        before = [['afterany', n] for n in last.values()]        # every block of the earlier phase(s), last part
+        mine = []
+        for k in range(blocks):
+            mine.append(chain(f'{ph}{k}', before + ([['afterany', mine[k - parallel]]] if k >= parallel else [])))
+        last.update({f'{ph}{k}': n for k, n in enumerate(mine)})
+    fin = add('finalize', 1, [['afterany', n] for n in last.values()], f'{PY} final30.py finalize\n', '04:00:00', cpus=2, mem='16G')
     # watchers: run only if the watched job ends non-zero (else cancelled as an invalid dependency); they write a marker
-    for marker, watched in [('FIRST_FAILED', n0)] + [(f'BLOCK_FAILED_b{k}', n) for k, n in enumerate(last)] + [('FINALIZE_FAILED', fin)]:
+    for marker, watched in [(f'BLOCK_FAILED_{j}', n) for j, n in last.items()] + [('FINALIZE_FAILED', fin)]:
         name = f'f30-watch-{marker.lower()}'
         jobs.append({'job': 'watch', 'part': 1, 'name': name, 'deps': [['afternotok', watched]], 'script': str(SLURM_DIR / f'{name}.sbatch'),
                      'body': header(name, '00:10:00', cpus=1, mem='1G', dependent=True)
@@ -844,10 +955,7 @@ def watch_markers(jobs):
     return [j['body'].split('--marker ', 1)[1].split()[0] for j in jobs if j['job'] == 'watch']
 
 
-RECOVERY = {'FIRST_FAILED': 'The N0 job (f30-first, all 30 questions under n0) did not finish: every block, continuation and finalize job '
-                         'was cancelled (kill-on-invalid-dep). Inspect strict-status/f30-first*.log and the job summary under '
-                         'terra-final30-jobs/, rerun it (sbatch slurm/f30-first.sbatch), then submit the block jobs again (final30.py submit; finished sessions are skipped).',
-            'FINALIZE_FAILED': 'finalize exited non-zero: run final30.py finalize --status, fix or rerun the incomplete condition-trials, '
+RECOVERY = {'FINALIZE_FAILED': 'finalize exited non-zero: run final30.py finalize --status, fix or rerun the incomplete condition-trials, '
                                'then sbatch slurm/f30-finalize.sbatch without dependencies.'}
 
 
@@ -885,12 +993,13 @@ def submit_jobs(jobs, dry_run):
 
 
 def cmd_submit(a):
-    return submit_jobs(plan_jobs(a.parallel, a.parts), a.dry_run)
+    if a.cap_usd is None or a.cap_usd <= 0: raise SystemExit('submit needs --cap-usd X (the study spend stop, USD)')
+    return submit_jobs(plan_jobs(a.parallel, a.parts, cap=a.cap_usd), a.dry_run)
 
 
 def cmd_pilot(a):
-    qs, codes = parse_questions(a.questions), parse_codes(a.codes)
-    if not qs or not codes: raise SystemExit('--questions and --codes must not be empty')
+    qs, codes = parse_questions(a.questions), parse_codes(a.codes) or []
+    if not qs or not (codes or a.probe != 'none'): raise SystemExit('a pilot needs --questions and --codes and/or --probe')
     if a.probe != 'none' and a.probe not in F30.CODES: raise SystemExit(f'--probe must be a code or none, not {a.probe!r}')
     if F30.leaks(a.name): raise SystemExit(f'--name {a.name!r} names a condition ({F30.leaks(a.name)}): Slurm job names must stay neutral')
     if set(qs) & set(questions()): raise SystemExit(f'pilot questions must be outside the 30 study questions: {sorted(set(qs) & set(questions()))}')
@@ -898,7 +1007,7 @@ def cmd_pilot(a):
     try: F30.run_root(label)
     except AssertionError as e: raise SystemExit(str(e))
     spec = pilot_spec_path(label); spec.parent.mkdir(parents=True, exist_ok=True)
-    write(spec, {'questions': [list(x) for x in qs], 'codes': codes, 'probe': a.probe, 'label': label, 'lock': name})
+    write(spec, {'questions': [list(x) for x in qs], 'codes': codes, 'probe': a.probe, 'label': label, 'lock': name, 'cap_usd': a.cap_usd})
     body = (f'{PY} final30.py block --job pilot --spec {spec} --wall-s {seconds(a.time)} || echo "BLOCK_EXIT $?"\n'
             f'{PY} final30.py finalize --pilot --spec {spec}\n')
     jobs = [{'job': 'pilot', 'part': 1, 'name': name, 'deps': [], 'script': str(SLURM_DIR / f'{name}.sbatch'), 'body': header(name, a.time) + body}]
@@ -908,13 +1017,16 @@ def cmd_pilot(a):
 def arguments(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest='cmd', required=True)
-    s = sub.add_parser('preflight'); s.add_argument('--job', help=f'check only the codes of this job ({BASE_JOB}, b0..b4, pilot)')
+    s = sub.add_parser('preflight'); s.add_argument('--job', help='check only the codes of this job (a0..a4, b0..b4, pilot)')
     s = sub.add_parser('pilot'); s.add_argument('--dry-run', action='store_true'); s.add_argument('--time', default='04:00:00')
     s.add_argument('--questions', default=','.join(f'{d}:{q}' for d, q in PILOT_QUESTIONS), help='DS:Q,... outside the 30')
-    s.add_argument('--codes', default=','.join(F30.CODES)); s.add_argument('--name', default='f30-pilot', help='Slurm job name (no code)')
+    s.add_argument('--codes', default='', help='codes run on --questions (default none: the isolation probe only)')
+    s.add_argument('--name', default='f30-pilot', help='Slurm job name (no code)')
+    s.add_argument('--cap-usd', type=float, help='spend stop for this pilot root (USD)')
     s.add_argument('--probe', default='int', help='code whose setup the isolation probe session uses, or none')
     s = sub.add_parser('block'); s.add_argument('--job', required=True); s.add_argument('--wall-s', type=int, default=seconds(WALL))
-    s.add_argument('--spec', help='pilot only: <status dir>/pilot-specs/<label>.json (questions, codes, probe, label, lock)')
+    s.add_argument('--spec', help='pilot only: <status dir>/pilot-specs/<label>.json (questions, codes, probe, label, lock, cap)')
+    s.add_argument('--cap-usd', type=float, help='spend stop (USD): no session starts once the scope has spent this much')
     s.add_argument('--port', type=int); s.add_argument('--parallel', type=int, default=PARALLEL, help='recorded in the protocol')
     s.add_argument('--rerun-infra', action='store_true', help='also rerun sessions whose result is not completed (moved to excluded-attempts)')
     s = sub.add_parser('task'); s.add_argument('--run', required=True, help='opaque run id (run-map.json)')
@@ -928,15 +1040,16 @@ def arguments(argv=None):
     s.add_argument('--sockets'); s.add_argument('--port', type=int); s.add_argument('--preflight', required=True)
     s.add_argument('--pilot', default='pilot')
     s = sub.add_parser('mark'); s.add_argument('--marker', required=True); s.add_argument('--job', required=True)
-    s = sub.add_parser('submit'); s.add_argument('--dry-run', action='store_true')
+    s = sub.add_parser('submit'); s.add_argument('--dry-run', action='store_true'); s.add_argument('--cap-usd', type=float)
     s.add_argument('--parallel', type=int, default=PARALLEL); s.add_argument('--parts', type=int, default=PARTS)
+    s = sub.add_parser('spend'); s.add_argument('--pilot', help='a pilot label (default: the study)')
     return p.parse_args(argv)
 
 
 def main(argv=None):
     a = arguments(argv)
     return {'preflight': cmd_preflight, 'pilot': cmd_pilot, 'block': cmd_block, 'task': cmd_task, 'finalize': cmd_finalize,
-            'submit': cmd_submit, 'mark': cmd_mark, 'isolation': cmd_probe}[a.cmd](a)
+            'submit': cmd_submit, 'mark': cmd_mark, 'isolation': cmd_probe, 'spend': cmd_spend}[a.cmd](a)
 
 
 if __name__ == '__main__':

@@ -27,8 +27,10 @@ def fake(tmp_path, monkeypatch):
 
 
 def test_plan_constant():
-    assert F.PLAN == [('n0', 1)] + [(c, t) for c in ('fdj', 'doc', 'sqv', 'int', 'gen', 'prb', 'der') for t in (1, 2)]
-    assert len(F.PLAN) == 15 and set(F.PILOT_QUESTIONS).isdisjoint(QS) and len(QS) == 30
+    # scope change 2026-12-04: 6 methods x 1 trial; phase A (int, prb, der) runs before phase B (fdj, doc, sqv); N0/GEN dropped
+    assert F.PHASES == {'a': ('int', 'prb', 'der'), 'b': ('fdj', 'doc', 'sqv')}
+    assert F.PLAN == [(c, 1) for c in ('int', 'prb', 'der', 'fdj', 'doc', 'sqv')]
+    assert set(F.PILOT_QUESTIONS).isdisjoint(QS) and len(QS) == 30
 
 
 def test_block_plan_partition_and_determinism():
@@ -42,16 +44,20 @@ def test_block_plan_partition_and_determinism():
 
 
 def test_job_items():
-    items = F.job_items('b2', QS)
-    assert len(items) == 14 * 6 and len(set(items)) == 84
-    assert {(c, t) for c, t, d, q in items} == set(F.PLAN[1:])
-    assert {(d, q) for c, t, d, q in items} == set(F.block_plan(QS, block=2))
-    assert items == F.job_items('b2', QS)
-    assert items != sorted(items)                                   # seeded random order, not grouped by condition
-    n0 = F.job_items('first', QS)                                   # the N0 job: its token never names the code
-    assert len(n0) == 30 and {(c, t) for c, t, d, q in n0} == {('n0', 1)}
-    pilot = F.job_items('pilot', QS)
-    assert len(pilot) == 16 and {c for c, *_ in pilot} == set(F.F30.CODES) and {(d, q) for *_, d, q in pilot} == set(F.PILOT_QUESTIONS)
+    for ph, codes in F.PHASES.items():
+        items = F.job_items(f'{ph}2', QS)
+        assert len(items) == 3 * 6 and len(set(items)) == 18
+        assert {(c, t) for c, t, d, q in items} == {(c, 1) for c in codes}
+        assert {(d, q) for c, t, d, q in items} == set(F.block_plan(QS, block=2))
+        assert items == F.job_items(f'{ph}2', QS) and items != sorted(items)   # seeded random order, not grouped by code
+    assert F.job_items('a2', QS) != F.job_items('b2', QS)
+    allq = [i for ph in 'ab' for k in range(5) for i in F.job_items(f'{ph}{k}', QS)]
+    assert len(allq) == 180 and len(set(allq)) == 180                          # 6 methods x 30 questions, each once
+    for bad in ('first', 'n0', 'c0', 'a5'):
+        with pytest.raises(AssertionError): F.job_items(bad, QS)
+    pilot = F.job_items('pilot', QS)                                            # default pilot: the isolation probe only
+    assert pilot == []
+    assert sorted(F.job_items('pilot', QS, pilot_qs=[('cve', 1)], codes=['sqv'])) == [('sqv', 1, 'cve', 1)]
 
 
 def test_out_dirs(fake):
@@ -61,37 +67,39 @@ def test_out_dirs(fake):
 
 
 def test_submit_dry_run(fake, capsys):
-    F.main(['submit', '--dry-run'])
+    with pytest.raises(SystemExit): F.main(['submit', '--dry-run'])           # a spend cap is required
+    F.main(['submit', '--dry-run', '--cap-usd', '120'])
     out = capsys.readouterr().out
     jobs = json.loads(out.split('DRY_RUN', 1)[1])
-    n0 = [j for j in jobs if j['job'] == 'first']
-    blocks = [j for j in jobs if j['job'].startswith('b') and j['part'] == 1]
+    firsts = {ph: [j for j in jobs if j['job'].startswith(ph) and j['job'][1:].isdigit() and j['part'] == 1] for ph in 'ab'}
     fin = [j for j in jobs if j['job'] == 'finalize']
-    assert len(n0) >= 1 and len(blocks) == 5 and len(fin) == 1
-    assert jobs[0]['job'] == 'first' and jobs[0]['deps'] == []
-    n0_last = n0[-1]['name']
-    for b in blocks: assert ['afterok', n0_last] in b['deps']
-    last_parts = {}
-    for j in jobs:
-        if j['job'].startswith('b'): last_parts[j['job']] = j['name']
+    assert len(firsts['a']) == 5 and len(firsts['b']) == 5 and len(fin) == 1
+    assert jobs[0]['job'] == 'a0' and jobs[0]['deps'] == [] and jobs[1]['job'] in ('a0', 'a1')
+    a_last = {j['job']: j['name'] for j in jobs if j['job'].startswith('a')}
+    # phase B starts only after every phase-A job has ended (afterany: a failed A block is flagged by its watcher,
+    # it does not stall B)
+    for b in firsts['b']:
+        assert all(['afterany', n] in b['deps'] for n in a_last.values()), b['name']
+    last_parts = {j['job']: j['name'] for j in jobs if j['job'][:1] in 'ab' and j['job'][1:].isdigit()}
     assert sorted(d for d in fin[0]['deps'] if d[0] == 'afterany') == sorted(['afterany', n] for n in last_parts.values())
     for j in jobs:
         p = Path(j['script']); assert p.exists() and p.parent == F.SLURM_DIR
         body = p.read_text()
         assert '#SBATCH --account=cse584f26_class' in body and '#SBATCH --time=08:00:00' in body or j['job'] in ('finalize', 'watch')
         assert 'DAB_PREP_ROOT' in body                 # unset: der and fdj/doc use different prep roots
-    assert 'final30.py block --job b3' in Path(blocks[3]['script']).read_text()
-    # no sbatch was run
+        if j['job'][:1] in 'ab' and j['job'][1:].isdigit(): assert '--cap-usd 120.0' in body
+    assert 'final30.py block --job b3' in Path(firsts['b'][3]['script']).read_text()
     assert 'SUBMITTED' not in out
 
 
 def test_parallel_chain(fake):
-    jobs = F.plan_jobs(parallel=2, parts=1)
-    b = {j['job']: j for j in jobs if j['job'].startswith('b')}
-    assert ['afterany', b['b0']['name']] in b['b2']['deps'] and not any(d[0] == 'afterany' for d in b['b1']['deps'])
-    jobs2 = F.plan_jobs(parallel=2, parts=2)
-    conts = [j for j in jobs2 if j['job'] == 'b0' and j['part'] == 2]
-    assert len(conts) == 1 and conts[0]['deps'] == [['afterany', [j for j in jobs2 if j['job'] == 'b0' and j['part'] == 1][0]['name']], ['afterok', 'f30-first-p2']]
+    jobs = F.plan_jobs(parallel=2, parts=1, cap=10)
+    b = {j['job']: j for j in jobs if j['job'][:1] in 'ab' and j['job'][1:].isdigit()}
+    assert ['afterany', b['a0']['name']] in b['a2']['deps'] and not b['a1']['deps']
+    assert ['afterany', b['b0']['name']] in b['b2']['deps']
+    jobs2 = F.plan_jobs(parallel=2, parts=2, cap=10)
+    conts = [j for j in jobs2 if j['job'] == 'a0' and j['part'] == 2]
+    assert len(conts) == 1 and conts[0]['deps'] == [['afterany', 'f30-a0']]
 
 
 def test_preflight_aborts_on_binary_hash(fake, monkeypatch):
@@ -199,18 +207,18 @@ def test_finalize_pilot_and_per_question(fake, monkeypatch):
         assert {r['dataset'] for r in rows} == {'cve', 'krama'} and 'staged_read' in rows[0] and 'hook_fires' in rows[0]
         assert (out / 'reports/runs.csv').exists()
     # per-question s_m(q) over the trials of a code
-    for t, passes in ((1, (True, False)), (2, (True, True))):
-        out = F.out_dir('gen', t)
-        for (ds, q), p in zip([('cve', 6), ('imdb', 8)], passes): _result(out, ds, q, 'gen', t, p)
-    table = F.per_question(['gen'], [('cve', 6), ('imdb', 8)])
+    out = F.out_dir('prb', 1)                                   # one trial per method: s_m(q) in {0, 1}
+    for (ds, q), p in zip([('cve', 6), ('imdb', 8)], (True, False)): _result(out, ds, q, 'prb', 1, p)
+    _result(F.out_dir('prb', 2), 'cve', 6, 'prb', 2, True)       # a trial outside PLAN is never counted
+    table = F.per_question(['prb'], [('cve', 6), ('imdb', 8)])
     by = {(r['dataset'], r['query']): r for r in table}
-    assert by[('cve', 6)]['s'] == 2 and by[('imdb', 8)]['s'] == 1 and by[('cve', 6)]['trials'] == 2
+    assert by[('cve', 6)]['s'] == 1 and by[('imdb', 8)]['s'] == 0 and by[('cve', 6)]['trials'] == 1
 
 
 def test_finalize_refuses_incomplete(fake):
-    out = F.out_dir('gen', 1)
-    _result(out, 'cve', 6, 'gen', 1, True)
-    with pytest.raises(AssertionError, match='Coverage'): F.finalize_one('gen', 1)
+    out = F.out_dir('prb', 1)
+    _result(out, 'cve', 6, 'prb', 1, True)
+    with pytest.raises(AssertionError, match='Coverage'): F.finalize_one('prb', 1)
 
 
 # ------------------------------------------------------------------ fix round 1
@@ -238,40 +246,33 @@ def test_clean_partial_without_ledger(fake):
 
 
 def test_failure_watchers_and_kill_on_invalid_dep(fake):
-    jobs = F.plan_jobs(parallel=2, parts=2)
+    jobs = F.plan_jobs(parallel=2, parts=2, cap=10)
     by = {j['name']: j for j in jobs}
-    n0_last = [j for j in jobs if j['job'] == 'first'][-1]['name']
-    # every job that waits on another is cancelled (not left PENDING) when its dependency can never be satisfied
     for j in jobs:
         if j['deps']: assert '#SBATCH --kill-on-invalid-dep=yes' in j['body'], j['name']
-    # continuations and finalize also need N0 to have succeeded (a killed part 1 would otherwise release afterany)
-    for j in jobs:
-        if j['job'].startswith('b') or j['job'] == 'finalize': assert ['afterok', n0_last] in j['deps'], j['name']
     watch = [j for j in jobs if j['job'] == 'watch']
-    assert {tuple(j['deps'][0]) for j in watch} >= {('afternotok', n0_last)} | {('afternotok', f'f30-b{k}-p2') for k in range(5)} \
-        | {('afternotok', 'f30-finalize')}
-    n0w = [j for j in watch if j['deps'] == [['afternotok', n0_last]]][0]
-    assert 'final30.py mark --marker FIRST_FAILED' in n0w['body']
-    assert 'final30.py mark --marker BLOCK_FAILED_b3' in [j for j in watch if j['deps'] == [['afternotok', 'f30-b3-p2']]][0]['body']
+    want = {('afternotok', f'f30-{ph}{k}-p2') for ph in 'ab' for k in range(5)} | {('afternotok', 'f30-finalize')}
+    assert {tuple(j['deps'][0]) for j in watch} == want
+    assert 'final30.py mark --marker BLOCK_FAILED_a3' in [j for j in watch if j['deps'] == [['afternotok', 'f30-a3-p2']]][0]['body']
     assert all(j['job'] == 'watch' for j in jobs[jobs.index(by['f30-finalize']) + 1:])
 
 
 def test_mark_writes_marker(fake, monkeypatch):
     monkeypatch.setenv('SLURM_JOB_ID', '42')
-    F.main(['mark', '--marker', 'FIRST_FAILED', '--job', 'f30-first-p2'])
-    m = json.loads((F.study_dir() / 'FIRST_FAILED.json').read_text())
-    assert m['marker'] == 'FIRST_FAILED' and m['failed_job'] == 'f30-first-p2' and 'N0' in m['recovery']
+    F.main(['mark', '--marker', 'BLOCK_FAILED_a1', '--job', 'f30-a1-p2'])
+    m = json.loads((F.study_dir() / 'BLOCK_FAILED_a1.json').read_text())
+    assert m['marker'] == 'BLOCK_FAILED_a1' and m['failed_job'] == 'f30-a1-p2' and 'recovery' in m
 
 
 def test_finalize_filter_does_not_overwrite_study_outputs(fake, monkeypatch):
     monkeypatch.setattr(F, 'RESULTS', fake / 'results')
     dest = fake / 'results/terra-final30'; dest.mkdir(parents=True)
     (dest / 'per_question.csv').write_text('full\n'); (dest / 'funnel.json').write_text('{"complete": true}')
-    with pytest.raises(SystemExit): F.main(['finalize', '--code', 'gen', '--trial', '1'])     # incomplete: exit 1
+    with pytest.raises(SystemExit): F.main(['finalize', '--code', 'prb', '--trial', '1'])     # incomplete: exit 1
     assert (dest / 'per_question.csv').read_text() == 'full\n' and json.loads((dest / 'funnel.json').read_text()) == {'complete': True}
-    f = json.loads((dest / 'funnel.gen-t1.json').read_text())
-    assert f['complete'] is False and f['filter'] == {'code': 'gen', 'trial': 1, 'label': None}
-    assert (dest / 'per_question.gen-t1.csv').exists()
+    f = json.loads((dest / 'funnel.prb-t1.json').read_text())
+    assert f['complete'] is False and f['filter'] == {'code': 'prb', 'trial': 1, 'label': None}
+    assert (dest / 'per_question.prb-t1.csv').exists()
 
 
 def test_block_lock(fake, monkeypatch, capsys):
@@ -279,7 +280,7 @@ def test_block_lock(fake, monkeypatch, capsys):
     held = F.block_lock('b1')
     assert held is not None
     assert F.block_lock('b1') is None                                    # a second holder is refused
-    assert F.main(['block', '--job', 'b1']) == 0
+    assert F.main(['block', '--job', 'b1', '--cap-usd', '5']) == 0
     assert 'JOB_LOCKED b1' in capsys.readouterr().out
     other = F.block_lock('b2'); assert other is not None                 # other blocks are independent
     held.close(); other.close()

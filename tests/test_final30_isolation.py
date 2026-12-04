@@ -240,7 +240,7 @@ def test_pilot_questions_codes_and_probe(fake, capsys):
     spec_path = F.pilot_spec_path('pilot')
     assert f'block --job pilot --spec {spec_path} ' in body and f'finalize --pilot --spec {spec_path}' in body
     spec = json.loads(spec_path.read_text())       # codes, questions and probe code live in the status dir, not in argv
-    assert spec == {'questions': [['cve', 1], ['krama', 10]], 'codes': list(C.CODES), 'probe': 'int', 'label': 'pilot', 'lock': 'f30-pilot'}
+    assert spec == {'questions': [['cve', 1]], 'codes': [], 'probe': 'int', 'label': 'pilot', 'lock': 'f30-pilot', 'cap_usd': None}
     assert not str(spec_path).startswith(str(N.METHOD_ARTIFACTS / 'terra-final30') + '/')
     F.main(['pilot', '--dry-run', '--questions', 'music_brainz_20k:2,stockmarket:1', '--codes', 'sqv', '--probe', 'none',
             '--name', 'f30-pilot-r2'])
@@ -276,8 +276,8 @@ def test_job_scripts_names_and_locks_are_neutral(fake):
     """Parent processes (block/finalize/mark/probe command lines), Slurm job names and lock paths: an agent that can
     list processes or read the Slurm env sees none of the code or method words."""
     tmp = str(fake)
-    jobs = F.plan_jobs()
-    F.main(['submit', '--dry-run']); F.main(['pilot', '--dry-run'])
+    jobs = F.plan_jobs(cap=100)
+    F.main(['submit', '--dry-run', '--cap-usd', '100']); F.main(['pilot', '--dry-run'])
     F.main(['pilot', '--dry-run', '--questions', 'music_brainz_20k:2,stockmarket:1', '--codes', 'sqv', '--probe', 'none', '--name', 'f30-pilot-r2'])
     scripts = sorted(F.SLURM_DIR.glob('*.sbatch'))
     assert len(scripts) == len(jobs) + 2
@@ -299,3 +299,12 @@ def test_job_scripts_names_and_locks_are_neutral(fake):
     # the probe and task subprocess command lines (spawned by the pilot block)
     probe_argv = F.probe_args('int', 'cve', 1, '/s', 1, '/p', 'pilot')
     assert leaks(' '.join(map(str, probe_argv)).replace(tmp, '')) == [] and F.resolve_run(probe_argv[probe_argv.index('--run') + 1]) == ('int', 'probe')
+
+
+def test_phase_job_tokens_are_neutral():
+    """Phase and block tokens (a0..a4, b0..b4) and their Slurm names carry no method word."""
+    for ph in F.PHASES:
+        assert leaks(ph) == []
+        for k in range(F.BLOCKS):
+            assert leaks(f'{ph}{k}') == [] and leaks(f'f30-{ph}{k}-p2') == [] and leaks(f'BLOCK_FAILED_{ph}{k}') == []
+    assert leaks('SPEND_STOP') == []

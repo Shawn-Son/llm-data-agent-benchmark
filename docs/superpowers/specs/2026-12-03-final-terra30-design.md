@@ -216,3 +216,38 @@ Runs: 6 methods x 2 x 30 + N0 30 + GEN 60 = **450 sessions**.
    30 (gate: would-warns per right run, median <= 2). If it fails after two iterations, v1 (`midrun-freeze` rules)
    runs instead. Cards and checker are frozen before N0.
 3. N0 and GEN are in (Sec. 7).
+
+### Scope change 2026-12-04 (budget)
+
+The toolkit budget is tight, so the study is cut. This replaces the trial counts in Sec. 5 and item 3 above. Nothing
+else changes: harness, isolation, conditions, cards and the frozen checker stay as they are.
+
+1. **Six methods x 1 run.** Each method runs once on the 30 questions: 180 sessions.
+   - Phase A runs first: INT, PRB, DER.
+   - Phase B starts only after every phase-A job has ended: FDJ, DOC, SQV.
+   - Each phase keeps the seeded blocks (5 x 6 questions, the codes in random order inside a block), 6 sessions at a
+     time and 2 jobs at a time (`final30.py`, PHASES/PLAN).
+   - Phase-B jobs depend `afterany` on phase A. A failed phase-A block is flagged by its watcher marker and by
+     finalize; it does not stall phase B.
+2. **N0 and GEN are dropped.** The null-hook control and the generic-warning control are not run. Their questions
+   (Sec. 7) remain unanswered.
+3. **FDJ on cve has no joins.** The cve FDJ joins were not built (budget), so FDJ sessions on cve get the baseline
+   prompt (no staged files). Report FDJ's cve questions separately as "no treatment".
+4. **Spend stop.**
+   - `final30.py submit --cap-usd X` (also `pilot`): before each session the runner sums the study's spend from the
+     files on disk, so all concurrent jobs share one total. The sum has three parts:
+     - Codex usage at the nominal terra price, with cached input counted at the full price;
+     - the SQV verifier and checker ledgers;
+     - a reserve for each running session.
+   - It starts no session once the total reaches the cap, and writes the `SPEND_STOP` marker. Sessions not run are
+     reported as missing, not as wrong.
+   - `final30.py spend` prints the total per phase and per code.
+5. **Analysis.** It keeps the Sec. 5 structure, with s_m(q) in {0,1} (one run) and baseline s_BL(q) in {0,1,2} (the
+   original terra run and run 1).
+   - Per question, the comparison is "method right" against the baseline right-rate s_BL(q)/2.
+   - Primary test: d(q) = 2*s_m(q) - s_BL(q), in {-2..2}, with the exact sign-flip test over the 30 questions and
+     Holm over the six methods.
+   - The funnel (reach -> uptake -> fix -> harm) is per run as before.
+6. **Power.** One run per method cannot separate a method effect from run-to-run noise on a single question (the
+   baseline runs disagree on 3 of 30). Only large effects are detectable. The report leads with per-question fixes and
+   harms and the mechanism funnel, and says so.
