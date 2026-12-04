@@ -199,3 +199,13 @@ def test_bool_fields_and_judge_scope(toy):
     assert typed({'is_release': False, 'n': 3}, fields) == ({'is_release': False, 'n': 3}, '')
     assert typed({'is_release': 'false', 'n': 3}, fields)[0]['is_release'] is None
     assert 'only the fields' in JUDGE   # the judge does not fail a row for fields the program chose not to return
+
+
+def test_write_prompt_every_kind():
+    from dabcheck.derived.profile import Candidate
+    from dabcheck.derived.search import write_prompt, JUDGE_TASK
+    for kind, partner in (('number_in_text', None), ('date_text', None), ('join_key', ('b', 't', 'c'))):
+        p = write_prompt(Candidate('a', 't', 'col', kind, partner), ['v1', 'v2'], 'desc', 'sqlite', ['p1'])
+        assert '"col"' in p and 'v1' in p
+        JUDGE_TASK[kind].format(partner='b.t.c', psample='[]')
+    assert '{"date": "YYYY-MM-DD"}' in write_prompt(Candidate('a', 't', 'col', 'date_text'), ['v'], '')

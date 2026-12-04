@@ -48,7 +48,7 @@ TASK = {
                        'counts, amounts, sizes, versions) as typed fields with short snake_case names; prefer fields that '
                        'most values state. Return each number as written, with all its digits ("30,522" is 30522); do not '
                        'scale units ("1.2k" is 1.2, with "k" in a separate str field if it matters).'),
-    'date_text': ('The values hold dates written in several formats. Return {"date": "YYYY-MM-DD"} (type date), and '
+    'date_text': ('The values hold dates written in several formats. Return {{"date": "YYYY-MM-DD"}} (type date), and '
                   'optionally further fields such as a time "HH:MM:SS" (str) when the values carry one.'),
     'join_key': ('This column is a join key whose values are written differently from the matching column {partner}. '
                  'Sample values of {partner}: {psample}. Write a canonicalizer: return {{"canonical": str}}, the value '
