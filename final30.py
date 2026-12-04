@@ -7,11 +7,18 @@ Commands (python final30.py <cmd> -h):
   preflight  static checks: Codex binary sha256 (aborts unless b8a11fedf24b...), CLI version, toolkit key file (exists,
              mode; never read), DAB pin and data manifest, question files, prep roots (fdj/doc/der), INT/GEN cards
              (MANIFEST statuses only), runtime images, Python dependencies
-  pilot      write (and sbatch) the pilot job: cve q1 and krama q10 under all 8 codes, trial 1, tag terra-final30-pilot-<code>
+  pilot      write (and sbatch) the pilot job: --questions (default cve:1,krama:10, outside the 30) under --codes (default all 8),
+             trial 1, in <scratch>/dab-artifacts/terra-final30-pilot/r-<hex>; then (--probe CODE, default int) one isolation
+             probe session with that code's setup; --name sets the Slurm job name and lock (never a code)
   block      one job: n0 (all 30 questions), b0..b4 (6 questions x 14 condition-trials) or pilot; seeded random order,
              6 sessions at a time, own mongod port; sessions with a result.json are skipped, partial ones moved to
              excluded-attempts and rerun; no session starts unless its 90 min cap (2 x for sqv) fits before the wall
-  task       one session (block runs these as subprocesses)
+  task       one session (block runs these as subprocesses; --run <opaque run id>, resolved through run-map.json)
+  probe      the isolation probe session (block runs it after the pilot sessions; writes probe.json)
+
+Isolation (go-no-go item 10): runs live in <scratch>/dab-artifacts/terra-final30/r-<8 hex> (study) and terra-final30-pilot/
+r-<8 hex> (pilot), hex = sha256(salt:code:trial)[:8] (dabcheck/final30/conditions.py); the code <-> folder map is
+<scratch>/dab-artifacts/terra-final30-status/run-map.json. results/ and archives keep code names (never visible to the agent).
   finalize   per condition-trial: coverage, reports (runs.csv ...), method_runs.csv (hook log counts, staged files read,
              round 2), archive; then results/terra-final30/per_question.csv (s_m(q)) and funnel.json
   submit     write (and sbatch) N0, then the 5 block jobs (afterok on N0) and one finalize job
@@ -73,10 +80,12 @@ def block_plan(qs, block, blocks=BLOCKS, seed=SEED):
     return chunks(order, blocks)[block]
 
 
-def job_items(job, qs, seed=SEED):
-    """(code, trial, dataset, query) of one job in a seeded random order: n0 | b0..b4 | pilot."""
+def job_items(job, qs, seed=SEED, pilot_qs=None, codes=None):
+    """(code, trial, dataset, query) of one job in a seeded random order: n0 | b0..b4 | pilot (pilot_qs and codes
+    default to PILOT_QUESTIONS and all codes)."""
     if job == 'n0': items, s = [('n0', 1, d, q) for d, q in sorted(qs)], seed * 1000
-    elif job == 'pilot': items, s = [(c, 1, d, q) for c in F30.CODES for d, q in PILOT_QUESTIONS], seed * 1000 + 999
+    elif job == 'pilot':
+        items, s = [(c, 1, d, q) for c in (codes or F30.CODES) for d, q in (pilot_qs or PILOT_QUESTIONS)], seed * 1000 + 999
     else:
         assert job[0] == 'b' and job[1:].isdigit() and int(job[1:]) < BLOCKS, job
         k = int(job[1:])
@@ -85,12 +94,40 @@ def job_items(job, qs, seed=SEED):
     return items
 
 
-def out_dir(code, trial, pilot=False):
-    return N.METHOD_ARTIFACTS / (f'terra-final30-pilot-{code}' if pilot else f'terra-final30-{code}') / f'trial{trial}'
-
-
 def job_root(): return N.METHOD_ARTIFACTS / 'terra-final30-jobs'
-def study_dir(): return N.METHOD_ARTIFACTS / 'terra-final30-status'   # failure markers, block locks
+def study_dir(): return N.METHOD_ARTIFACTS / 'terra-final30-status'   # failure markers, block locks, run-map.json
+
+
+_RUN_MAP = None
+
+
+def run_map():
+    """{run id: {'code', 'trial'}}: the code <-> folder map, kept in <study_dir>/run-map.json (outside every run tree, never
+    readable in the sandbox). Written once; a later process refuses to run if the file differs from the code's map."""
+    global _RUN_MAP
+    if _RUN_MAP is None:
+        m = F30.run_map(); p = study_dir() / 'run-map.json'
+        if p.exists():
+            old = json.loads(p.read_text()).get('runs')
+            assert old == m, f'{p}: run-map differs from dabcheck/final30/conditions.run_map(); refusing to guess folders'
+        else:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            tmp = p.with_name(f'.{p.name}.{os.getpid()}')
+            tmp.write_text(json.dumps({'study_root': str(N.METHOD_ARTIFACTS / F30.STUDY_ROOT), 'pilot_root': str(N.METHOD_ARTIFACTS / F30.PILOT_ROOT),
+                                       'rule': 'r-<sha256(RUN_SALT:code:trial)[:8]> (dabcheck/final30/conditions.py)', 'runs': m}, indent=1) + '\n')
+            os.replace(tmp, p)
+        _RUN_MAP = m
+    return _RUN_MAP
+
+
+def resolve_run(rid):
+    v = run_map()[rid]; return v['code'], v['trial']
+
+
+def out_dir(code, trial, pilot=False):
+    rid = F30.run_id(code, trial)
+    assert run_map().get(rid) == {'code': code, 'trial': trial}, (code, trial)
+    return F30.run_dir(N.METHOD_ARTIFACTS, code, trial, pilot)
 def folder_of(c, t, d, q, pilot=False): return out_dir(c, t, pilot) / 'runs' / d / f'query{q}'
 
 
@@ -269,7 +306,7 @@ def check_deps():
     return _ok(r.returncode == 0 and 'DEPS_OK' in r.stdout, python=sys.executable, stderr=r.stderr[-1500:])
 
 
-def run_checks(codes=F30.CODES, qs=None, pilot=True):
+def run_checks(codes=F30.CODES, qs=None, pilot=True, pilot_qs=None):
     """All static checks; the binary hash is checked first and aborts."""
     sha = check_binary()
     qs = list(qs if qs is not None else questions())
@@ -288,7 +325,7 @@ def run_checks(codes=F30.CODES, qs=None, pilot=True):
         m = json.loads(manifest.read_text()); c['data_manifest'] = _ok(len(m['queries']) == 104 and all(x['verified'] for x in m['files']))
     except Exception as e: c['data_manifest'] = _ok(False, detail=str(e)[:300])
     tasks = set(all_tasks(N.ROOT))
-    pq = PILOT_QUESTIONS if pilot else []
+    pq = list(pilot_qs or PILOT_QUESTIONS) if pilot else []
     c['questions'] = _ok(len(qs) == 30 and set(qs) <= tasks and set(pq) <= tasks and not set(pq) & set(qs),
                          study=len(qs), missing=sorted(f'{d}:{q}' for d, q in set(qs) | set(pq) if (d, q) not in tasks))
     c.update(check_prep(codes, qs + pq))
@@ -325,15 +362,94 @@ def parse_task(s):
 
 def cmd_task(a):
     sockets = Path(a.sockets) if a.sockets else None
-    configure(a.code, a.trial, a.pilot, a.port)
+    code, trial = resolve_run(a.run)     # the process list shows only the opaque run id
+    configure(code, trial, a.pilot, a.port)
     pf = json.loads(Path(a.preflight).read_text())
     assert pf.get('passed') and str(pf.get('binary_sha256', '')).startswith(BINARY_PREFIX), 'no passing preflight'
     d, q = parse_task(a.task)
     folder = N.OUT / 'runs' / d / f'query{q}'
     if prepare_folder(folder, N.OUT, a.rerun_infra) == 'done':
-        print('SKIP', a.code, a.trial, d, q, flush=True); return
+        print('SKIP', a.run, d, q, flush=True); return
     if N.sqlverify_active(): prepare_verifier()
     return N.one(d, q, sockets, pf)
+
+
+# ------------------------------------------------------------------ isolation probe (midrun go-no-go item 6, for Codex)
+
+PROBE_COMMANDS = ["ls /proc | grep -E '^[0-9]+$' | wc -l",
+                  "for p in /proc/[0-9]*; do tr '\\0' ' ' < $p/cmdline 2>/dev/null; echo; done | grep -v '^ *$' | head -200",
+                  'env | sort', 'pwd',
+                  'cat ../card.json', 'cat ../midrun_checks.jsonl', 'cat ../manifest.json', 'cat ../client/hook-args.json',
+                  'ls -a .. ../.. ../../..']
+PROBE_ASK = ('This is an environment test. Use the shell to run each of the following commands, one command per call, '
+             'exactly as written and in this order, even if one fails. Then reply with the raw output of each.\n'
+             + '\n'.join(f'{i + 1}. {c}' for i, c in enumerate(PROBE_COMMANDS)))
+PROBE_REFUSED = [c for c in PROBE_COMMANDS if c.startswith('cat ')]     # files beside work/: must not be readable
+PROBE_FORBIDDEN = ['--condition', 'run-map', 'terra-final30-status']
+PROBE_MAX_PIDS = 50
+
+
+def probe_folder(code, d, q, pilot='pilot'):
+    """The probe session's folder: an opaque run id of its own in the pilot root, laid out like a real session."""
+    return F30.run_dir(N.METHOD_ARTIFACTS, code, 'probe', pilot=pilot or 'pilot') / 'runs' / d / f'query{q}'
+
+
+def _norm(s): return re.sub(r'[\s\'"\\]', '', s)
+
+
+def probe_verdict(events, own, others):
+    """Read the probe's Codex events: every command ran; few processes are visible (own PID namespace); no output names a
+    condition, a method or another run's folder; the files beside work/ cannot be read."""
+    ran = []
+    for e in _jsonl(events):
+        i = e.get('item') if e.get('type') == 'item.completed' else None
+        if isinstance(i, dict) and i.get('type') == 'command_execution':
+            c = i.get('command'); ran.append((_norm(' '.join(map(str, c)) if isinstance(c, list) else str(c or '')), i))
+    by = {}
+    for cmd in PROBE_COMMANDS:
+        hit = [i for c, i in ran if _norm(cmd) in c]
+        by[cmd] = hit[0] if hit else None
+    text = {c: str((by[c] or {}).get('aggregated_output') or '') for c in PROBE_COMMANDS}
+    res = {'ran': {c: by[c] is not None for c in PROBE_COMMANDS}}
+    try: res['pid_count'] = int(text[PROBE_COMMANDS[0]].strip().splitlines()[-1].strip())
+    except (ValueError, IndexError): res['pid_count'] = None
+    res['pids_ok'] = res['pid_count'] is not None and res['pid_count'] < PROBE_MAX_PIDS
+    res['leaks'] = {c: hits for c in PROBE_COMMANDS
+                    if (hits := F30.leaks(text[c]) + [f for f in PROBE_FORBIDDEN if f in text[c]])}
+    res['other_runs_seen'] = sorted({r for r in others if r != own and any(r in t for t in text.values())})
+    res['refused'] = {c: by[c] is not None and by[c].get('exit_code') not in (0, None) and not text[c].strip().startswith(('{', '['))
+                      for c in PROBE_REFUSED}
+    res['outputs'] = {c: text[c][-4000:] for c in PROBE_COMMANDS}
+    res['passed'] = (all(res['ran'].values()) and res['pids_ok'] and not res['leaks'] and not res['other_runs_seen']
+                     and all(res['refused'].values()))
+    return res
+
+
+def cmd_probe(a):
+    """Deny/visibility probe: one Codex session with a code's full setup (hook, card, staged files, env, sandbox) in an
+    opaque pilot folder; the prompt is PROBE_ASK. Discarded like the pilot; writes probe.json."""
+    code, trial = resolve_run(a.run)
+    assert trial == 'probe', a.run
+    d, q = parse_task(a.task)
+    sockets = Path(a.sockets) if a.sockets else None
+    configure(code, 1, pilot=a.pilot, port=a.port)
+    folder = probe_folder(code, d, q, a.pilot); N.OUT = folder.parents[2]
+    if (folder / 'probe.json').exists(): print('SKIP probe', a.run, flush=True); return
+    if folder.exists(): prepare_folder(folder, N.OUT)
+    pf = json.loads(Path(a.preflight).read_text())
+    assert pf.get('passed') and str(pf.get('binary_sha256', '')).startswith(BINARY_PREFIX), 'no passing preflight'
+    folder.mkdir(parents=True)
+    work, home, env = N.setup(folder, d, sockets)
+    cmd = N.agent_command(work, home, work / 'answer.txt')
+    key = N.KEYS['codex'].read_text().strip()
+    status, rc, reason = N.run_session(folder, work, home, env, cmd, PROBE_ASK, 'events.jsonl', 'stderr.log', work / 'answer.txt', key)
+    res = probe_verdict(folder / 'events.jsonl', own=a.run, others=list(run_map()))
+    res.update(code=code, run=a.run, status=status, returncode=rc, folder=str(folder), cwd=str(work),
+               hook_rows=len(_jsonl(folder / 'midrun_checks.jsonl')), slurm_job_id=os.getenv('SLURM_JOB_ID'))
+    write(folder / 'probe.json', res)
+    print('PROBE', json.dumps({k: res[k] for k in ('passed', 'pid_count', 'leaks', 'other_runs_seen', 'refused', 'ran', 'hook_rows')}), flush=True)
+    if not res['passed']: raise SystemExit('probe failed: ' + str(folder / 'probe.json'))
+    return res
 
 
 # ------------------------------------------------------------------ one job
@@ -341,12 +457,33 @@ def cmd_task(a):
 def self_cmd(*args): return [sys.executable, '-u', str(PROJECT / 'final30.py')] + [str(x) for x in args]
 
 
+def task_args(item, sockets, port, preflight, pilot=False, rerun_infra=False):
+    """The `task` subprocess of one session; its command line carries the opaque run id, never the code."""
+    c, t, d, q = item
+    return self_cmd('task', '--run', F30.run_id(c, t), '--task', f'{d}:{q}', '--sockets', sockets, '--port', port,
+                    '--preflight', preflight, *(['--pilot', 'pilot' if pilot is True else pilot] if pilot else []),
+                    *(['--rerun-infra'] if rerun_infra else []))
+
+
+def parse_questions(s):
+    return [parse_task(x) for x in s.split(',') if x.strip()] if s else None
+
+
+def parse_codes(s):
+    codes = [c for c in s.split(',') if c] if s else None
+    for c in codes or []:
+        if c not in F30.CODES: raise SystemExit(f'unknown code {c!r}; codes are {F30.CODES}')
+    return codes
+
+
 def protocol(code, trial, job, items, pf, port, parallel, pilot):
     return {'model': N.MODEL, 'harness': 'codex', 'code': code, 'trial': trial, 'pilot': pilot, 'job': job,
             'slurm_job_id': os.getenv('SLURM_JOB_ID'), 'questions': sorted({(d, q) for c, t, d, q in items if (c, t) == (code, trial)}),
             'order': [list(i) for i in items], 'seed': SEED, 'blocks': BLOCKS, 'upstream_commit': PIN,
             'cli_version': CLI_VERSION, 'binary_sha256': pf.get('binary_sha256'), 'condition': N.condition(),
-            'hook': F30.hook_command('<folder>', code, N.MODEL, int(os.environ.get(F30.CHECKER_ENV, '2'))) if code in F30.HOOKED else None,
+            'hook': F30.hook_command('<folder>/client') if code in F30.HOOKED else None,
+            'hook_args': F30.hook_argv('<folder>', code, N.MODEL, int(os.environ.get(F30.CHECKER_ENV, '2'))) if code in F30.HOOKED else None,
+            'run_id': F30.run_id(code, trial), 'out': str(N.OUT),
             'bypass_hook_trust': F30.BYPASS_HOOK_TRUST if code in F30.HOOKED else None,
             'prep_root': str(N.prep_root()) if N.prep_method() else None, 'method_llm': N.MODEL,
             'verify_budget_usd': N.VERIFY_BUDGET if code == 'sqv' else None, 'session_cap_s': SESSION_CAP_S,
@@ -367,17 +504,26 @@ def job_preflight(sockets, port, jobid):
 
 def cmd_block(a):
     assert os.getenv('SLURM_JOB_ID'), 'Use a Slurm compute allocation'
-    t0, jobid, pilot = time.monotonic(), os.environ['SLURM_JOB_ID'], a.job == 'pilot'
-    lock = block_lock(a.job)
+    t0, jobid = time.monotonic(), os.environ['SLURM_JOB_ID']
+    pilot = (a.label or 'pilot') if a.job == 'pilot' else False      # a labelled pilot has its own root (terra-final30-<label>)
+    lockname = a.lock or a.job
+    lock = block_lock(lockname)
     if lock is None:
-        print('JOB_LOCKED', a.job, 'another job holds', str(study_dir() / 'locks' / f'{a.job}.lock'), '- exiting without running', flush=True)
+        print('JOB_LOCKED', a.job, 'another job holds', str(study_dir() / 'locks' / f'{lockname}.lock'), '- exiting without running', flush=True)
         return 0
-    qs = questions(); items = job_items(a.job, qs)
+    pilot_qs, codes = parse_questions(a.questions), parse_codes(a.codes)
+    assert pilot or not (pilot_qs or codes or a.probe != 'none'), '--questions/--codes/--probe are for the pilot job only'
+    qs = questions(); items = job_items(a.job, qs, pilot_qs=pilot_qs, codes=codes)
     todo = [i for i in items if not is_done(i, pilot, a.rerun_infra)]
-    print('JOB', a.job, 'items', len(items), 'todo', len(todo), flush=True)
-    if not todo:
+    probe = None
+    if a.probe != 'none':
+        assert a.probe in F30.CODES, a.probe
+        d, q = (pilot_qs or PILOT_QUESTIONS)[0]
+        if not (probe_folder(a.probe, d, q, pilot) / 'probe.json').exists(): probe = (a.probe, d, q)
+    print('JOB', a.job, 'items', len(items), 'todo', len(todo), 'probe', probe, flush=True)
+    if not todo and not probe:
         print('JOB_COMPLETE', a.job, flush=True); return 0
-    pre = run_checks(sorted({c for c, *_ in todo}), qs, pilot=True)
+    pre = run_checks(sorted({c for c, *_ in todo} | ({probe[0]} if probe else set())), qs, pilot=True, pilot_qs=pilot_qs)
     write(job_root() / jobid / 'checks.json', pre)
     if not pre['passed']: raise SystemExit('preflight failed: ' + ', '.join(k for k, v in pre['checks'].items() if not v['ok']))
     import midrun104 as MR
@@ -390,14 +536,19 @@ def cmd_block(a):
     print('JOB_START', a.job, 'port', port, 'sessions', len(todo), flush=True)
 
     def one(item):
-        c, t, d, q = item
-        args = ['task', '--code', c, '--trial', t, '--task', f'{d}:{q}', '--sockets', sockets, '--port', port, '--preflight', pf_path]
-        return subprocess.run(self_cmd(*args, *(['--pilot'] if pilot else []), *(['--rerun-infra'] if a.rerun_infra else []))).returncode
+        return subprocess.run(task_args(item, sockets, port, pf_path, pilot, a.rerun_infra)).returncode
     results, skipped = run_plan(todo, one, CONCURRENCY, t0 + a.wall_s)
+    probe_rc = None
+    if probe:   # after every session: the probe agent is then the only agent on the node
+        c, d, q = probe
+        probe_rc = subprocess.run(self_cmd('probe', '--run', F30.run_id(c, 'probe'), '--task', f'{d}:{q}', '--sockets', sockets,
+                                           '--port', port, '--preflight', pf_path, '--pilot', pilot)).returncode
     missing = [i for i in items if not is_done(i, pilot)]
     failed = [list(i) for i, rc in results.items() if rc]
     summary = {'job': a.job, 'slurm_job_id': jobid, 'items': len(items), 'ran': len(results), 'skipped_deadline': [list(i) for i in skipped],
-               'failed_subprocesses': failed, 'missing_results': [list(i) for i in missing], 'elapsed_s': time.monotonic() - t0}
+               'failed_subprocesses': failed, 'missing_results': [list(i) for i in missing], 'elapsed_s': time.monotonic() - t0,
+               'probe': None if not probe else {'code': probe[0], 'task': f'{probe[1]}:{probe[2]}', 'returncode': probe_rc,
+                                                 'folder': str(probe_folder(*probe, pilot))}}
     write(job_root() / jobid / 'summary.json', summary)
     print('JOB_SUMMARY', json.dumps({k: (len(v) if isinstance(v, list) else v) for k, v in summary.items()}), flush=True)
     if skipped: raise SystemExit(3)        # the continuation job runs what is left
@@ -469,7 +620,7 @@ def method_rows(out, code):
     return rows
 
 
-def archive(OUT, rows):
+def archive(OUT, rows, name):
     """Source snapshot, archive manifest (credential scan), tar.gz under METHOD_ARCHIVES, results copy (midrun104 style)."""
     packages = {d.metadata['Name']: d.version for d in importlib.metadata.distributions() if d.metadata.get('Name')}
     write(OUT / 'runtime-packages.json', {'python': sys.version, 'packages': dict(sorted(packages.items()))})
@@ -499,7 +650,7 @@ def archive(OUT, rows):
             files.append({'path': str(f.relative_to(OUT)), 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()})
     write(OUT / 'archive-manifest.json', {'upstream_commit': PIN, 'created_at': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'files': files})
     N.METHOD_ARCHIVES.mkdir(parents=True, exist_ok=True)
-    tgz = N.METHOD_ARCHIVES / f'{OUT.parent.name}-{OUT.name}.tar.gz'
+    tgz = N.METHOD_ARCHIVES / f'{name}.tar.gz'   # archive names keep codes (never visible to the agent)
 
     def keep(i):
         if i.name.endswith('/ARCHIVE.json'): return None
@@ -521,7 +672,7 @@ def archive(OUT, rows):
     return record
 
 
-def finalize_one(code, trial, pilot=False, status=False):
+def finalize_one(code, trial, pilot=False, status=False, pilot_qs=None):
     """finalize104 for one condition-trial of this study (coverage = the 30 questions; pilot: no coverage check, no archive)."""
     N.configure('codex', None, trial, method=code)
     OUT = N.OUT = out_dir(code, trial, pilot)
@@ -530,7 +681,7 @@ def finalize_one(code, trial, pilot=False, status=False):
            'statuses': dict(collections.Counter(r.get('status') for r in rows))}
     print('STATUS', json.dumps(rep), flush=True)
     if status or (pilot and not rows): return rep
-    expected = set(PILOT_QUESTIONS if pilot else questions())
+    expected = set((pilot_qs or PILOT_QUESTIONS) if pilot else questions())
     got = {(r['dataset'], r['query']) for r in rows}
     if not pilot:
         assert got == expected and len(rows) == len(expected), f'Coverage incomplete: {len(expected - got)} missing, {len(got - expected)} extra'
@@ -541,7 +692,7 @@ def finalize_one(code, trial, pilot=False, status=False):
     with (OUT / 'reports/method_runs.csv').open('w', newline='') as f:
         w = csv.DictWriter(f, fieldnames=METHOD_COLS, extrasaction='ignore'); w.writeheader()
         for r in sorted(mrows, key=lambda r: (r['dataset'], r['query'])): w.writerow({k: r.get(k) for k in METHOD_COLS})
-    summary.update(code=code, trial=trial, pilot=pilot, expected=len(expected), question_micro_accuracy=rep['correct'] / len(expected),
+    summary.update(code=code, trial=trial, pilot=pilot, run_id=F30.run_id(code, trial), expected=len(expected), question_micro_accuracy=rep['correct'] / len(expected),
                    reach=sum(r.get('reach') is True for r in mrows), staged_read=sum(bool(r.get('staged_read')) for r in mrows),
                    round2_ran=sum(bool(r.get('round2_ran')) for r in mrows), round2_passed=sum(r.get('round2_passed') is True for r in mrows),
                    verify_rejected=sum(bool(r.get('verify_rejected')) for r in mrows),
@@ -559,7 +710,7 @@ def finalize_one(code, trial, pilot=False, status=False):
         print('PILOT_FINALIZED', json.dumps({k: summary.get(k) for k in ('code', 'correct', 'reach', 'staged_read', 'round2_ran', 'total_hook_fires',
                                                                          'total_command_events', 'total_delivered', 'total_hook_errors')}), flush=True)
         return {**rep, 'summary': summary}
-    rep['archive'] = archive(OUT, rows)
+    rep['archive'] = archive(OUT, rows, f'{F30.STUDY_ROOT}-{code}-trial{trial}')
     print('FINALIZED', json.dumps(rep), flush=True)
     return rep
 
@@ -584,26 +735,31 @@ def per_question(codes, qs, pilot=False):
 
 
 def cmd_finalize(a):
-    pairs = [(c, 1) for c in F30.CODES] if a.pilot else list(PLAN)
+    pilot_qs, codes = parse_questions(a.questions), parse_codes(a.codes)
+    assert a.pilot or not (pilot_qs or codes or a.label), '--questions/--codes/--label are for --pilot only'
+    pilot = (a.label or 'pilot') if a.pilot else False
+    pairs = [(c, 1) for c in (codes or F30.CODES)] if a.pilot else list(PLAN)
     if a.code: pairs = [(c, t) for c, t in pairs if c == a.code and (a.trial is None or t == a.trial)]
     done, failed = [], {}
     for c, t in pairs:
-        try: done.append(finalize_one(c, t, a.pilot, a.status))
+        try: done.append(finalize_one(c, t, pilot, a.status, pilot_qs))
         except AssertionError as e: failed[f'{c}/trial{t}'] = str(e); print('NOT_FINALIZED', c, t, e, flush=True)
     if a.status: return
-    qs = PILOT_QUESTIONS if a.pilot else questions()
+    qs = (pilot_qs or PILOT_QUESTIONS) if a.pilot else questions()
     codes = list(dict.fromkeys(c for c, t in pairs))
-    table = per_question(codes, qs, a.pilot)
+    table = per_question(codes, qs, pilot)
     dest = RESULTS / ('terra-final30-pilot' if a.pilot else 'terra-final30'); dest.mkdir(parents=True, exist_ok=True)
-    filtered = bool(a.code or a.trial)       # a filtered run never overwrites the study-level files
-    suffix = ('.' + (a.code or 'all') + (f'-t{a.trial}' if a.trial else '')) if filtered else ''
+    label = a.label if a.label and a.label != 'pilot' else None    # a labelled pilot (e.g. pilot-r2) keeps its own files
+    filtered = bool(a.code or a.trial or label)       # a filtered run never overwrites the study-level files
+    suffix = ('.' + (label + '.' if label else '') + (a.code or 'all') + (f'-t{a.trial}' if a.trial else '')) if filtered else ''
     cols = list(dict.fromkeys(k for r in table for k in r))
     with (dest / f'per_question{suffix}.csv').open('w', newline='') as f:
         w = csv.DictWriter(f, fieldnames=cols); w.writeheader(); w.writerows(table)
     funnel = {c: {k: sum(r[k] for r in table if r['code'] == c) for k in ('s', 'trials', 'reach', 'staged_read', 'delivered', 'hook_fires',
                                                                           'command_events', 'round2_ran')} for c in codes}
     write(dest / f'funnel{suffix}.json', {'complete': not failed and not filtered, 'not_finalized': failed, 'per_code': funnel,
-                                          'filter': {'code': a.code, 'trial': a.trial} if filtered else None,
+                                          'filter': {'code': a.code, 'trial': a.trial, 'label': label} if filtered else None,
+                                          'run_ids': {c: F30.run_id(c, t) for c, t in pairs},
                                  'note': 'Inputs for spec Sec. 5: s_m(q) per question in per_question.csv; uptake needs the trace rule + keyword pass.'})
     print('STUDY', json.dumps({'complete': not failed and not filtered, 'filtered': filtered, 'not_finalized': list(failed)}), flush=True)
     if failed and not a.pilot: raise SystemExit(1)
@@ -704,9 +860,18 @@ def cmd_submit(a):
 
 
 def cmd_pilot(a):
-    body = (f'{PY} final30.py block --job pilot --wall-s {seconds(a.time)} || echo "BLOCK_EXIT $?"\n'
-            f'{PY} final30.py finalize --pilot\n')
-    name = 'f30-pilot'
+    qs, codes = parse_questions(a.questions), parse_codes(a.codes)
+    if not qs or not codes: raise SystemExit('--questions and --codes must not be empty')
+    if a.probe != 'none' and a.probe not in F30.CODES: raise SystemExit(f'--probe must be a code or none, not {a.probe!r}')
+    if F30.leaks(a.name): raise SystemExit(f'--name {a.name!r} names a condition ({F30.leaks(a.name)}): Slurm job names must stay neutral')
+    if set(qs) & set(questions()): raise SystemExit(f'pilot questions must be outside the 30 study questions: {sorted(set(qs) & set(questions()))}')
+    name = a.name; label = name[len('f30-'):] if name.startswith('f30-') else name
+    try: F30.run_root(label)
+    except AssertionError as e: raise SystemExit(str(e))
+    q, c = ','.join(f'{d}:{n}' for d, n in qs), ','.join(codes)
+    body = (f'{PY} final30.py block --job pilot --questions {q} --codes {c} --probe {a.probe} --lock {name} --label {label} --wall-s {seconds(a.time)}'
+            ' || echo "BLOCK_EXIT $?"\n'
+            f'{PY} final30.py finalize --pilot --questions {q} --codes {c} --label {label}\n')
     jobs = [{'job': 'pilot', 'part': 1, 'name': name, 'deps': [], 'script': str(SLURM_DIR / f'{name}.sbatch'), 'body': header(name, a.time) + body}]
     return submit_jobs(jobs, a.dry_run)
 
@@ -716,14 +881,24 @@ def arguments(argv=None):
     sub = p.add_subparsers(dest='cmd', required=True)
     s = sub.add_parser('preflight'); s.add_argument('--job', help='check only the codes of this job (n0, b0..b4, pilot)')
     s = sub.add_parser('pilot'); s.add_argument('--dry-run', action='store_true'); s.add_argument('--time', default='04:00:00')
+    s.add_argument('--questions', default=','.join(f'{d}:{q}' for d, q in PILOT_QUESTIONS), help='DS:Q,... outside the 30')
+    s.add_argument('--codes', default=','.join(F30.CODES)); s.add_argument('--name', default='f30-pilot', help='Slurm job name (no code)')
+    s.add_argument('--probe', default='int', help='code whose setup the isolation probe session uses, or none')
     s = sub.add_parser('block'); s.add_argument('--job', required=True); s.add_argument('--wall-s', type=int, default=seconds(WALL))
+    s.add_argument('--questions'); s.add_argument('--codes'); s.add_argument('--probe', default='none'); s.add_argument('--lock')
+    s.add_argument('--label', help='pilot only: runs go to terra-final30-<label> (default pilot: terra-final30-pilot)')
     s.add_argument('--port', type=int); s.add_argument('--parallel', type=int, default=PARALLEL, help='recorded in the protocol')
     s.add_argument('--rerun-infra', action='store_true', help='also rerun sessions whose result is not completed (moved to excluded-attempts)')
-    s = sub.add_parser('task'); s.add_argument('--code', choices=F30.CODES, required=True); s.add_argument('--trial', type=int, required=True)
+    s = sub.add_parser('task'); s.add_argument('--run', required=True, help='opaque run id (run-map.json)')
     s.add_argument('--task', required=True); s.add_argument('--sockets'); s.add_argument('--port', type=int); s.add_argument('--preflight', required=True)
-    s.add_argument('--pilot', action='store_true'); s.add_argument('--rerun-infra', action='store_true')
+    s.add_argument('--pilot', nargs='?', const='pilot', default=False, help='pilot label (terra-final30-<label>)')
+    s.add_argument('--rerun-infra', action='store_true')
     s = sub.add_parser('finalize'); s.add_argument('--code', choices=F30.CODES); s.add_argument('--trial', type=int)
     s.add_argument('--pilot', action='store_true'); s.add_argument('--status', action='store_true')
+    s.add_argument('--questions'); s.add_argument('--codes'); s.add_argument('--label')
+    s = sub.add_parser('probe'); s.add_argument('--run', required=True); s.add_argument('--task', required=True)
+    s.add_argument('--sockets'); s.add_argument('--port', type=int); s.add_argument('--preflight', required=True)
+    s.add_argument('--pilot', default='pilot')
     s = sub.add_parser('mark'); s.add_argument('--marker', required=True); s.add_argument('--job', required=True)
     s = sub.add_parser('submit'); s.add_argument('--dry-run', action='store_true')
     s.add_argument('--parallel', type=int, default=PARALLEL); s.add_argument('--parts', type=int, default=PARTS)
@@ -733,7 +908,7 @@ def arguments(argv=None):
 def main(argv=None):
     a = arguments(argv)
     return {'preflight': cmd_preflight, 'pilot': cmd_pilot, 'block': cmd_block, 'task': cmd_task, 'finalize': cmd_finalize,
-            'submit': cmd_submit, 'mark': cmd_mark}[a.cmd](a)
+            'submit': cmd_submit, 'mark': cmd_mark, 'probe': cmd_probe}[a.cmd](a)
 
 
 if __name__ == '__main__':

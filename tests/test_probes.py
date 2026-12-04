@@ -429,7 +429,7 @@ def test_install_hook_passes_dataset_dir_for_R(tmp_path):
     import shlex
     from dabcheck.final30.conditions import install_hook
     p = install_hook(tmp_path / 'home', tmp_path / 'task', 'prb', 'gpt-5.6-terra', dataset_dir=tmp_path / 'query_x')
-    argv = shlex.split(json.loads(p.read_text())['hooks']['PostToolUse'][0]['hooks'][0]['command'])
+    argv = json.loads((p.parent / 'hook-args.json').read_text())      # the arguments live in CODEX_HOME, not on the command line
     assert argv[argv.index('--dataset-dir') + 1] == str(tmp_path / 'query_x')
     p = install_hook(tmp_path / 'h2', tmp_path / 'task', 'int', 'gpt-5.6-terra', dataset_dir=tmp_path / 'query_x')
-    assert '--dataset-dir' not in p.read_text()
+    assert '--dataset-dir' not in (p.parent / 'hook-args.json').read_text()

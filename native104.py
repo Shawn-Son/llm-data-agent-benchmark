@@ -66,7 +66,8 @@ def configure(harness='codex',model=None,trial=None,budget=None,checks=False,met
         assert 1<=TRIAL<=REPEATS,TRIAL
         base=METHOD_ARTIFACTS if METHOD else ARTIFACTS
         name=run_tag(harness,CHECKS,METHOD)
-        OUT=base/(name if is_final30() else f'{name}-104x{REPEATS}')/f'trial{TRIAL}'
+        # final30: an opaque folder (the agent sees its cwd); final30.py keeps the code <-> folder map
+        OUT=F30.run_dir(base,METHOD,TRIAL) if is_final30() else base/f'{name}-104x{REPEATS}'/f'trial{TRIAL}'
     return OUT
 
 def is_final30():return HARNESS=='codex' and METHOD in CODES
@@ -96,6 +97,7 @@ def select_tasks(tasks,path):
     return [t for t in tasks if t in want]
 
 def results_dir():
+    if is_final30():return PROJECT/'results'/run_tag(HARNESS,CHECKS,METHOD)/f'trial{TRIAL}'   # results keep codes (never visible to the agent)
     return PROJECT/'results'/('terra-native-104x1' if OUT.name=='terra-native-104x1' else f'{OUT.parent.name}/{OUT.name}')
 
 def protected_paths():
@@ -110,10 +112,11 @@ def protected_paths():
                 for k in range(1,REPEATS+1):
                     d=root/f'{run_tag(h,checks,method)}-104x{REPEATS}'/f'trial{k}'
                     if d!=OUT:paths.append(d)
-        for c in CODES:   # final30 conditions (Codex harness)
+        for c in CODES:   # final30 conditions (Codex harness): opaque run folders, and the old code-named layout
             for k in range(1,REPEATS+1):
-                d=root/f'terra-final30-{c}'/f'trial{k}'
-                if d!=OUT:paths.append(d)
+                for d in (F30.run_dir(root,c,k),F30.run_dir(root,c,k,pilot=True),root/f'terra-final30-{c}'/f'trial{k}',root/f'terra-final30-pilot-{c}'/f'trial{k}'):
+                    if d!=OUT:paths.append(d)
+        paths.append(root/'terra-final30-status')   # final30's code <-> folder map
     paths+=[METHOD_ARCHIVES,final30_cards().parent]
     return paths
 
@@ -135,7 +138,8 @@ def setup(folder,dataset,sockets):
     if prep_method() in ('fdj','docetl'):
         from dabcheck.methods import stage_prep
         stage_prep(prep_root(),prep_method(),dataset,work)  # dataset-level outputs computed before the sweep; None if nothing usable
-    if hooked():F30.install_hook(home,folder,METHOD,MODEL,int(os.environ.get(F30.CHECKER_ENV,'2')),dataset_dir=ROOT/f'query_{dataset}')  # $CODEX_HOME/hooks.json
+    if is_final30():F30.anonymize_staged(work)   # staged file names and README titles without the method's name
+    if hooked():F30.install_hook(home,folder,METHOD,MODEL,int(os.environ.get(F30.CHECKER_ENV,'2')),dataset_dir=ROOT/f'query_{dataset}')  # $CODEX_HOME/hooks.json + hook-args.json
     if hooked() and METHOD in F30.CARDED:F30.stage_card(final30_cards(),folder,dataset,int(folder.name[len('query'):]))  # <folder>/card.json, read by the hook
     rules={str(BIN.resolve().parent):'read',':minimal':'read',str(work):'write',str(PROJECT/'strict/.venv'):'read',
            str(Path(sys.executable).resolve().parent.parent):'read'}
@@ -152,6 +156,8 @@ def setup(folder,dataset,sockets):
     config+='[permissions.dab.network]\nenabled = true\ndangerously_allow_all_unix_sockets = true\nallow_upstream_proxy = false\n[permissions.dab.network.domains]\n'
     (home/'config.toml').write_text(config)
     env=os.environ.copy()
+    if is_final30():   # a Slurm job name may carry a code (f30-n0); the agent inherits the env
+        for k in ('SLURM_JOB_NAME','SBATCH_JOB_NAME'):env.pop(k,None)
     env.update(CODEX_HOME=str(home),TMPDIR=str(tmp),PYTHONPATH=str(PROJECT/'strict/.venv/lib/python3.12/site-packages'),
                PATH=str(Path(sys.executable).parent)+':'+env.get('PATH',''),NO_PROXY='',no_proxy='')
     if sockets:
@@ -395,7 +401,8 @@ def task_source(ds,qid,work):
     staged=(pm in ('fdj','docetl') and (work/'dabcheck_prep').is_dir()) or (pm=='derived' and (work/'derived').is_dir())
     if staged:   # only datasets with usable preprocessing outputs get the note; the others keep the baseline prompt
         from dabcheck.methods import prompt_addendum as method_addendum
-        source+='\n\n'+method_addendum('der' if pm=='derived' else pm)
+        name='der' if pm=='derived' else pm
+        source+='\n\n'+(F30.method_note(name) if is_final30() else method_addendum(name))   # final30: no method name
     if is_final30():source=F30.task_prompt(source,METHOD)   # shared footer for hooked codes only
     return source,staged
 
@@ -415,7 +422,7 @@ def one(ds,qid,sockets,pf):
             'status':'running','passed':None,'slurm_job_id':os.getenv('SLURM_JOB_ID'),
             'started_at':datetime.datetime.now(datetime.timezone.utc).isoformat()}
     if METHOD:record.update(method=METHOD,method_inputs_staged=staged if not sqlverify_active() else None)
-    if hooked():record.update(hook=F30.hook_command(folder,METHOD,MODEL,int(os.environ.get(F30.CHECKER_ENV,'2'))),
+    if hooked():record.update(hook=F30.hook_command(home),hook_args=F30.hook_argv(folder,METHOD,MODEL,int(os.environ.get(F30.CHECKER_ENV,'2')),ROOT/f'query_{ds}'),
                               bypass_hook_trust=F30.BYPASS_HOOK_TRUST)
     if hooked() and METHOD in F30.CARDED and (folder/'card.json').exists():
         try:record.update(card_status=json.loads((folder/'card.json').read_text()).get('status'),card_sha256=digest(folder/'card.json'))
@@ -602,7 +609,8 @@ def main(args):
     write(OUT/'protocol.json',{'model':MODEL,'harness':HARNESS,'trial':TRIAL,'repeats':REPEATS if args.trial else 1,
           'tasks':tasks,'trials_per_query':1,'upstream_commit':PIN,'condition':condition(),'cli_version':version,
           'method':METHOD,'method_prep_root':str(prep_root()) if prep is not None else None,'method_prep_usable':prep,
-          'hook':F30.hook_command('<folder>',METHOD,MODEL,int(os.environ.get(F30.CHECKER_ENV,'2'))) if hooked() else None,
+          'hook':F30.hook_command('<folder>/client') if hooked() else None,
+          'hook_args':F30.hook_argv('<folder>',METHOD,MODEL,int(os.environ.get(F30.CHECKER_ENV,'2'))) if hooked() else None,
           'bypass_hook_trust':F30.BYPASS_HOOK_TRUST if hooked() else None,
           'questions':args.questions,'method_llm':MODEL if METHOD else None,'verify_budget_usd':VERIFY_BUDGET if sqlverify_active() else None,
           'sandbox':('Claude Code bubblewrap sandbox for Bash: no external domains, all Unix sockets allowed, writes only in the task directory; '

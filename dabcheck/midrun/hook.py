@@ -2,6 +2,7 @@
 
     <venv>/bin/python -I <PROJECT>/dabcheck/midrun/hook.py --folder F --condition B|M|G|P|S|R --model M [--noop]
     [--harness claude|codex] [--dataset-dir D (R: the dataset folder whose db_config.yaml and query_dataset/ are probed)]
+    <venv>/bin/python -I <PROJECT>/dabcheck/midrun/hook.py --args-file A   (final30: the same arguments as a JSON list in A)
 
 Condition R (final30 data probes, dabcheck.probes) needs no card and no LLM: it reruns the step's own statements with one
 harmless change each and delivers DATA PROBE notices (once per key, at most 3 per question; state probe_state.json).
@@ -31,6 +32,16 @@ LLM_TIMEOUT_V2_S = 25.0    # checker v2: one larger call per step (two attempts 
 
 class _ArgError(Exception):
     pass
+
+
+def _expand(argv):
+    """`--args-file F` (final30, Codex): the real arguments are the JSON list in F, kept out of the process list."""
+    argv = list(argv)
+    if len(argv) == 2 and argv[0] == '--args-file':
+        v = json.loads(Path(argv[1]).read_text())
+        if not (isinstance(v, list) and all(isinstance(x, str) for x in v)): raise ValueError('args file: not a list of strings')
+        return v
+    return argv
 
 
 def _parse(argv):
@@ -268,6 +279,7 @@ def main(argv, stdin, stdout) -> int:
     """Always returns 0; prints nothing unless a warning is delivered."""
     out = None
     try:
+        argv = _expand(argv)
         out = _run(argv, stdin)
     except BaseException as e:   # SystemExit and KeyboardInterrupt included: the hook never fails the tool call
         out = None

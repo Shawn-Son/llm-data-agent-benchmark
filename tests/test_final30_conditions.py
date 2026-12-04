@@ -46,11 +46,13 @@ def test_install_hook_layout(tmp_path):
     assert layout['hooks']['PostToolUse'][0]['matcher'] == '*'
     h = hooks_of(p)
     assert h['type'] == 'command' and h['timeout'] == 120
-    assert '--condition R' in h['command'] and '--folder' in h['command'] and str(tmp_path / 'task') in h['command']
-    assert '--harness codex' in h['command']
+    args = json.loads((tmp_path / 'home' / C.HOOK_ARGS).read_text())   # the condition stays off the command line
+    assert '--condition' not in h['command'] and args[args.index('--condition') + 1] == 'R'
+    assert args[args.index('--folder') + 1] == str(tmp_path / 'task') and args[:2] == ['--harness', 'codex']
     # isolated mode with the script path: no `-m` import that would put the hook's cwd (the agent's work dir) on sys.path
     argv = shlex.split(h['command'])
     assert argv[1] == '-I' and argv[2] == str(PROJECT / 'dabcheck/midrun/hook.py') and '-m' not in argv
+    assert argv[3:] == ['--args-file', str(tmp_path / 'home' / C.HOOK_ARGS)]
     assert 'PYTHONPATH' not in h['command']
 
 
@@ -70,10 +72,11 @@ def test_hook_ignores_agent_written_modules_in_cwd(tmp_path):
 
 def test_install_hook_letters_and_noop(tmp_path):
     for code, letter in (('int', 'M'), ('gen', 'G'), ('prb', 'R')):
-        cmd = hooks_of(install_hook(tmp_path / code, tmp_path / 't', code, 'gpt-5.6-terra'))['command']
-        assert f'--condition {letter}' in cmd and '--noop' not in cmd
-    cmd = hooks_of(install_hook(tmp_path / 'n0', tmp_path / 't', 'n0', 'gpt-5.6-terra'))['command']
-    assert '--noop' in cmd
+        install_hook(tmp_path / code, tmp_path / 't', code, 'gpt-5.6-terra')
+        args = json.loads((tmp_path / code / C.HOOK_ARGS).read_text())
+        assert args[args.index('--condition') + 1] == letter and '--noop' not in args
+    install_hook(tmp_path / 'n0', tmp_path / 't', 'n0', 'gpt-5.6-terra')
+    assert '--noop' in json.loads((tmp_path / 'n0' / C.HOOK_ARGS).read_text())
     with pytest.raises((KeyError, AssertionError)): install_hook(tmp_path / 'x', tmp_path / 't', 'fdj', 'gpt-5.6-terra')
 
 
@@ -88,7 +91,7 @@ def test_footer_only_for_hooked():
 def test_codex_configure_accepts_codes(fake):
     for c in CODES:
         out = N.configure(harness='codex', trial=1, method=c)
-        assert out == N.METHOD_ARTIFACTS / f'terra-final30-{c}' / 'trial1'
+        assert out == N.METHOD_ARTIFACTS / 'terra-final30' / C.run_id(c, 1)        # opaque: the agent sees its cwd
     with pytest.raises(AssertionError): N.configure(harness='codex', trial=1, method='sqlverify')
     with pytest.raises(AssertionError): N.configure(harness='codex', trial=1, method='int', checks=True)
     # the Claude method conditions are unchanged
@@ -99,8 +102,10 @@ def test_codex_configure_accepts_codes(fake):
 def test_protected_paths_cover_other_codes(fake):
     N.configure(harness='codex', trial=1, method='int')
     paths = N.protected_paths()
-    assert N.METHOD_ARTIFACTS / 'terra-final30-gen' / 'trial1' in paths
-    assert N.METHOD_ARTIFACTS / 'terra-final30-int' / 'trial2' in paths
+    assert N.METHOD_ARTIFACTS / 'terra-final30' / C.run_id('gen', 1) in paths
+    assert N.METHOD_ARTIFACTS / 'terra-final30' / C.run_id('int', 2) in paths
+    assert N.METHOD_ARTIFACTS / 'terra-final30-pilot' / C.run_id('gen', 1) in paths
+    assert N.METHOD_ARTIFACTS / 'terra-final30-gen' / 'trial1' in paths            # the old code-named layout too
     assert N.OUT not in paths
 
 
@@ -119,8 +124,8 @@ def test_codex_setup_installs_hook_and_flag(fake):
         N.configure(harness='codex', trial=1, method=c)
         folder = N.OUT / 'runs/toy/query1'
         work, home, env = N.setup(folder, 'toy', None)
-        h = hooks_of(home / 'hooks.json')
-        assert f'--folder {folder}' in h['command']
+        args = json.loads((home / C.HOOK_ARGS).read_text())
+        assert args[args.index('--folder') + 1] == str(folder)
         cmd = N.agent_command(work, home, work / 'answer.txt')
         assert cmd[cmd.index('exec') + 1] == '--dangerously-bypass-hook-trust'
         assert C.BYPASS_HOOK_TRUST is True

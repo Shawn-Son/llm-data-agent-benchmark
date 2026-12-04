@@ -22,6 +22,7 @@ def fake(tmp_path, monkeypatch):
     monkeypatch.setattr(N, 'SCRATCH', tmp_path / 'scratch')
     monkeypatch.setattr(F, 'SLURM_DIR', tmp_path / 'slurm')
     monkeypatch.setattr(F, 'STATUS_DIR', tmp_path / 'strict-status')
+    monkeypatch.setattr(F, '_RUN_MAP', None)              # run-map.json is written per tmp study dir
     return tmp_path
 
 
@@ -54,8 +55,9 @@ def test_job_items():
 
 
 def test_out_dirs(fake):
-    assert F.out_dir('int', 2) == N.METHOD_ARTIFACTS / 'terra-final30-int/trial2' == N.configure('codex', None, 2, method='int')
-    assert F.out_dir('int', 1, pilot=True) == N.METHOD_ARTIFACTS / 'terra-final30-pilot-int/trial1'
+    rid = F.F30.run_id
+    assert F.out_dir('int', 2) == N.METHOD_ARTIFACTS / 'terra-final30' / rid('int', 2) == N.configure('codex', None, 2, method='int')
+    assert F.out_dir('int', 1, pilot=True) == N.METHOD_ARTIFACTS / 'terra-final30-pilot' / rid('int', 1)
 
 
 def test_submit_dry_run(fake, capsys):
@@ -268,7 +270,7 @@ def test_finalize_filter_does_not_overwrite_study_outputs(fake, monkeypatch):
     with pytest.raises(SystemExit): F.main(['finalize', '--code', 'gen', '--trial', '1'])     # incomplete: exit 1
     assert (dest / 'per_question.csv').read_text() == 'full\n' and json.loads((dest / 'funnel.json').read_text()) == {'complete': True}
     f = json.loads((dest / 'funnel.gen-t1.json').read_text())
-    assert f['complete'] is False and f['filter'] == {'code': 'gen', 'trial': 1}
+    assert f['complete'] is False and f['filter'] == {'code': 'gen', 'trial': 1, 'label': None}
     assert (dest / 'per_question.gen-t1.csv').exists()
 
 
