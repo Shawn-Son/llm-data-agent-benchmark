@@ -108,10 +108,24 @@ def test_toolkit_chat_sends_turns(fake_post):
 
 def test_get_llm_provider_env(monkeypatch, tmp_path):
     key = tmp_path / 'key'; key.write_text('secret\n')
-    monkeypatch.setattr(L, '_default', None)
+    monkeypatch.setattr(L, '_default', None); monkeypatch.setattr(L, '_default_provider', None)
     monkeypatch.setenv('DABCHECK_PROVIDER', 'toolkit')
     monkeypatch.setattr(L, 'TOOLKIT_KEY_FILE', key)
     monkeypatch.setattr(L, 'DEFAULT_MODEL', 'gpt-5.6-terra'); monkeypatch.setattr(L, 'CHEAP_MODEL', 'gpt-5.6-terra')
     got = get_llm()
     assert isinstance(got, ToolkitLLM) and got.api_key == 'secret'
-    monkeypatch.setattr(L, '_default', None)
+
+
+def test_get_llm_returns_injected_default(monkeypatch):
+    sentinel = L.MockLLM()
+    monkeypatch.delenv('DABCHECK_PROVIDER', raising=False)
+    monkeypatch.setattr(L, '_default', sentinel); monkeypatch.setattr(L, '_default_provider', None)
+    assert get_llm() is sentinel
+
+
+def test_toolkit_empty_reply_is_truncated_and_not_cached(fake_post, tmp_path):
+    fake_post.reply(msg('', out=4096))
+    llm = ToolkitLLM(model='gpt-5.6-terra', api_key='k', cache=True, cache_dir=tmp_path)
+    assert llm.complete('q').endswith(TRUNCATED)
+    llm.complete('q')
+    assert len(fake_post.calls) == 2

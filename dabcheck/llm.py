@@ -271,6 +271,7 @@ class ToolkitLLM(BaseLLM):
         text = ''.join(c.get('text', '') for item in resp.get('output') or [] if item.get('type') == 'message'
                        for c in item.get('content') or [] if c.get('type') == 'output_text')
         truncated = resp.get('status') == 'incomplete' and (resp.get('incomplete_details') or {}).get('reason') == 'max_output_tokens'
+        if not text.strip(): truncated = True   # empty reply (refusal / reasoning ate the budget): retry with more room, never cache
         if truncated: text += TRUNCATED
         u = resp.get('usage') or {}
         cached = (u.get('input_tokens_details') or {}).get('cached_tokens', 0) or 0
@@ -319,7 +320,8 @@ def get_llm(required: bool = True, provider: Optional[str] = None) -> Optional[B
     global _default, _default_provider
     provider = provider or os.environ.get('DABCHECK_PROVIDER') or 'anthropic'
     if provider not in ('anthropic', 'toolkit'): raise ValueError(f'unknown provider {provider!r}')
-    if _default is None or _default_provider != provider:
+    injected_ok = _default is not None and _default_provider is None and provider == 'anthropic'   # a directly-set _default
+    if _default is None or (_default_provider != provider and not injected_ok):
         try:
             if provider == 'toolkit':
                 m = DEFAULT_MODEL if not DEFAULT_MODEL.startswith('claude') else 'gpt-5.6-terra'
