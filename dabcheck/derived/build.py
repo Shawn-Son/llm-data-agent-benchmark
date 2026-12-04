@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
 from ..dabdata import DABDataset
-from .profile import Candidate, candidates, column_rows, key_column, table_columns
+from .profile import Candidate, candidates, close_connections, column_rows, key_column, table_columns
 from .sandbox import isolation
 from .search import Reader, search_reader
 
@@ -166,6 +166,7 @@ def build_dataset(ds: DABDataset, out_dir: Path, llm, budget_usd: float, *, samp
         echo(f"DER {ds.name}: DONE {c.ref} {e['status']} " + json.dumps({k: e.get(k) for k in ('coverage', 'precision', 'rounds', 'reason', 'error')}))
         save()
     con.close()
+    close_connections()
     os.replace(tmp, out_dir / 'derived.sqlite')
     save()
     acc = [e for e in entries if e['status'] == 'accepted']

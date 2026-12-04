@@ -123,6 +123,8 @@ def parse_reader(reply: str) -> Tuple[Optional[str], Optional[Dict[str, str]], s
     except SyntaxError as e: return None, None, f'the code does not parse: {e}'
     fields = None
     for node in tree.body:
+        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) and node.target.id == 'FIELDS' and node.value:
+            node = ast.Assign(targets=[node.target], value=node.value)
         if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'FIELDS' for t in node.targets):
             try: fields = ast.literal_eval(node.value)
             except ValueError: return None, None, 'FIELDS must be a literal dict'

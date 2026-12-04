@@ -209,3 +209,20 @@ def test_write_prompt_every_kind():
         assert '"col"' in p and 'v1' in p
         JUDGE_TASK[kind].format(partner='b.t.c', psample='[]')
     assert '{"date": "YYYY-MM-DD"}' in write_prompt(Candidate('a', 't', 'col', 'date_text'), ['v'], '')
+
+
+def test_one_key_candidate_per_column(toy):
+    # a second table whose ids match cve_entries.cve_id after normalization: cve_id still gets one keymap candidate
+    con = sqlite3.connect(toy.dir / 'query_dataset' / 'b.db')
+    con.execute('CREATE TABLE fixes (cve TEXT)')
+    con.executemany('INSERT INTO fixes VALUES (?)', [(f'Cve 2021 {i:04d}',) for i in range(1, 31)])
+    con.commit(); con.close()
+    keys = [c for c in candidates(toy) if c.kind == 'join_key']
+    cols = [(c.alias, c.table, c.column) for c in keys]
+    assert len(cols) == len(set(cols)) and ('a_db', 'cve_entries', 'cve_id') in cols
+
+
+def test_parse_reader_annotated_fields():
+    from dabcheck.derived.search import parse_reader
+    src, fields, err = parse_reader('```python\nFIELDS: dict[str, str] = {"n": "int"}\ndef read(value):\n    return {"n": 1}\n```')
+    assert fields == {'n': 'int'} and not err

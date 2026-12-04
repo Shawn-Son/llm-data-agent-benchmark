@@ -73,12 +73,32 @@ def has_number_in_text(v: str) -> bool:
 
 # ---------------------------------------------------------------- reading the dataset
 
+_DUCK: Dict[tuple, Any] = {}
+
+
+def _query(ds: DABDataset, alias: str, sql: str) -> List[tuple]:
+    """ds.query, with one read-only duckdb connection kept per database (DABDataset opens one per call, about a
+    second each on stockmarket's 2,753-table file)."""
+    if ds.kind(alias) != 'duckdb': return ds.query(alias, sql)
+    key = (str(ds.path(alias)),)
+    if key not in _DUCK:
+        import duckdb
+        _DUCK[key] = duckdb.connect(key[0], read_only=True)
+    return _DUCK[key].execute(sql).fetchall()
+
+
+def close_connections():
+    for con in _DUCK.values():
+        try: con.close()
+        except Exception: pass
+    _DUCK.clear()
+
 def tables(ds: DABDataset, alias: str) -> List[str]:
     k = ds.kind(alias)
     if k in ('sqlite', 'postgres'):
-        return [r[0] for r in ds.query(alias, "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")]
+        return [r[0] for r in _query(ds, alias, "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")]
     if k == 'duckdb':
-        return [r[0] for r in ds.query(alias, "SELECT table_name FROM information_schema.tables WHERE table_type='BASE TABLE' ORDER BY table_name")]
+        return [r[0] for r in _query(ds, alias, "SELECT table_name FROM information_schema.tables WHERE table_type='BASE TABLE' ORDER BY table_name")]
     if k == 'mongo':
         return sorted({p.stem for p in ds.path(alias).rglob('*.bson')})
     return []
@@ -86,9 +106,9 @@ def tables(ds: DABDataset, alias: str) -> List[str]:
 
 def table_columns(ds: DABDataset, alias: str, table: str) -> List[str]:
     k = ds.kind(alias)
-    if k in ('sqlite', 'postgres'): return [r[1] for r in ds.query(alias, f'PRAGMA table_info("{table}")')]
+    if k in ('sqlite', 'postgres'): return [r[1] for r in _query(ds, alias, f'PRAGMA table_info("{table}")')]
     if k == 'duckdb':
-        return [r[0] for r in ds.query(alias, f"SELECT column_name FROM information_schema.columns WHERE table_name='{table}' ORDER BY ordinal_position")]
+        return [r[0] for r in _query(ds, alias, f"SELECT column_name FROM information_schema.columns WHERE table_name='{table}' ORDER BY ordinal_position")]
     seen: Dict[str, None] = {}
     for i, d in enumerate(ds.documents(alias, table)):
         for key in d: seen.setdefault(key, None)
@@ -100,7 +120,7 @@ def key_column(ds: DABDataset, alias: str, table: str, cols: List[str]) -> Optio
     """The column the agent can join a derived row back on: a declared sqlite primary key, else the first column
     named id / *_id / *Id, else mongo's _id."""
     if ds.kind(alias) == 'sqlite':
-        pk = [r[1] for r in ds.query(alias, f'PRAGMA table_info("{table}")') if r[5]]
+        pk = [r[1] for r in _query(ds, alias, f'PRAGMA table_info("{table}")') if r[5]]
         if len(pk) == 1: return pk[0]
     for c in cols:
         if c != '_id' and (c.lower() == 'id' or c.lower().endswith('_id') or c.endswith('Id') or c.endswith('ID')): return c
@@ -120,7 +140,7 @@ def pool_rows(ds: DABDataset, alias: str, table: str, cols: List[str], n: int = 
             out.append({c: _scalar(d.get(c)) for c in cols})
         return out
     sel = ', '.join(f'"{c}"' for c in cols)
-    return [dict(zip(cols, r)) for r in ds.query(alias, f'SELECT {sel} FROM "{table}" LIMIT {int(n)}')]
+    return [dict(zip(cols, r)) for r in _query(ds, alias, f'SELECT {sel} FROM "{table}" LIMIT {int(n)}')]
 
 
 def column_rows(ds: DABDataset, alias: str, table: str, column: str,
@@ -134,7 +154,7 @@ def column_rows(ds: DABDataset, alias: str, table: str, column: str,
                 yield str(d.get('_id')), (str(d.get(key)) if key and d.get(key) is not None else None), v
         return
     kc = f', "{key}"' if key else ', NULL'
-    for rid, k, v in ds.query(alias, f'SELECT rowid{kc}, "{column}" FROM "{table}"'):
+    for rid, k, v in _query(ds, alias, f'SELECT rowid{kc}, "{column}" FROM "{table}"'):
         if isinstance(v, str) and v.strip(): yield rid, k, v
 
 
@@ -209,6 +229,9 @@ def candidates(ds: DABDataset, sample: int = 2000, seed: int = 0) -> List[Candid
             cand = Candidate(a.alias, a.table, a.column, 'join_key', (b.alias, b.table, b.column), round(rise, 4))
             old = best.get(pair)
             if old is None or cand.score > old.score or (cand.score == old.score and cand.ref < old.ref): best[pair] = cand
-    found += sorted(best.values(), key=lambda c: (c.alias, c.table, c.column))
+    per_col: Dict[tuple, Candidate] = {}       # one partner per source column (its keymap table is named after it)
+    for cand in sorted(best.values(), key=lambda c: (-c.score, c.alias, c.table, c.column, c.partner)):
+        per_col.setdefault((cand.alias, cand.table, cand.column), cand)
+    found += sorted(per_col.values(), key=lambda c: (c.alias, c.table, c.column))
     found.sort(key=lambda c: -c.score)     # stable: ties keep profile order
     return found
