@@ -254,3 +254,12 @@ def test_codex_setup_stages_frozen_card_for_int_and_gen(fake):
     N.setup(folder, 'toy', None)
     assert json.loads((folder / 'card.json').read_text())['status'] == 'empty' and hook._load_card(folder) is None
     assert N.final30_cards().parent in N.protected_paths()
+
+
+def test_card_task_selection(fake):
+    from dabcheck.final30.cards import select
+    root = N.ROOT
+    for q in (2, 3): (root / f'query_toy/query{q}').mkdir(); (root / f'query_toy/query{q}/query.json').write_text('"x"')
+    qs = fake / 'q.json'; qs.write_text(json.dumps({'questions': [{'dataset': 'toy', 'query': 2}]}))
+    assert select(root, qs, None, ['cve:1']) == [('toy', 2), ('cve', 1)]
+    assert select(root, None, qs, []) == [('toy', 1), ('toy', 3)]
