@@ -223,3 +223,17 @@ def test_pgdump_schema_reads_few_rows(tmp_path):
     con = load_pgdump(str(dump), max_rows=3)
     assert con.execute('SELECT count(*) FROM t').fetchone()[0] == 3 and con.execute('SELECT count(*) FROM u').fetchone()[0] == 3
     assert load_pgdump(str(dump)).execute('SELECT count(*) FROM t').fetchone()[0] == 20
+
+
+def test_prep_toolkit_provider_builds_toolkit_llm(tmp_path, monkeypatch):
+    made = []
+
+    class Rec:
+        def __init__(self, **kw):
+            made.append(kw); self.budget_usd = kw.get('budget_usd')
+            self.usage = type('U', (), {'as_dict': lambda self: {}})()
+    monkeypatch.setattr('dabcheck.llm.ToolkitLLM', Rec)
+    monkeypatch.setitem(prep.SPECS, 'docetl', [])
+    prep.main(['--method', 'docetl', '--provider', 'toolkit', '--model', 'gpt-5.6-terra', '--dry-run', '--out', str(tmp_path)])
+    assert len(made) == 1 and made[0]['allowed_models'] == {'gpt-5.6-terra'}
+    assert made[0]['model'] == made[0]['cheap_model'] == 'gpt-5.6-terra'

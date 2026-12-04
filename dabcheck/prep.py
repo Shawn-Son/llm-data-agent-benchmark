@@ -209,6 +209,7 @@ def main(argv=None):
     p.add_argument('--spec', action='append', help='limit to these spec names')
     p.add_argument('--dry-run', action='store_true', help='sizes and code-only coverage, no LLM calls')
     p.add_argument('--model', default='claude-haiku-5-5')
+    p.add_argument('--provider', choices=['anthropic', 'toolkit'], default=None, help='LLM backend (default: anthropic)')
     p.add_argument('--budget', type=float, default=5.0, help='USD cap for this run (all specs together)')
     p.add_argument('--spec-budget', type=float, default=None, help='USD cap per spec (a costly spec cannot starve the others)')
     p.add_argument('--workers', type=int, default=8, help='concurrent LLM calls for per-row extraction')
@@ -223,7 +224,10 @@ def main(argv=None):
             'candidate_left': a.candidate_left, 'recall_target': 0.9, 'max_llm_rows': a.max_llm_rows, 'workers': a.workers,
             'spec_budget': a.spec_budget}
     llm = None
-    if not a.dry_run:
+    if a.provider == 'toolkit':   # built even for --dry-run: it validates the key and model before a long job is queued
+        from . import llm as llm_mod
+        llm = llm_mod.ToolkitLLM(model=a.model, cheap_model=a.model, allowed_models={a.model}, budget_usd=a.budget)
+    elif not a.dry_run:
         from .llm import LLM
         llm = LLM(model=a.model, cheap_model=a.model, allowed_models={a.model}, budget_usd=a.budget)
     specs = [s for s in SPECS[a.method] if (not a.dataset or s['dataset'] in a.dataset) and (not a.spec or s['name'] in a.spec)]
