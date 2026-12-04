@@ -265,9 +265,24 @@ def block_lock(job):
     return f
 
 
+def stale_result(item, pilot=False):
+    """Why an existing result does not belong to the remaining runs (None if it does): an sqv result without base_folder
+    (sweep 1 ran sqv as full sessions), or an in-reach fdj/doc study result started before remaining-start.json."""
+    c, t, d, q = item
+    try: r = json.loads((folder_of(*item, pilot=pilot) / 'result.json').read_text())
+    except (OSError, ValueError): return None
+    if c == 'sqv' and not r.get('base_folder'): return 'sqv result without base_folder (not a post-step on the base run)'
+    if c in REACH and not pilot and r.get('source') != 'base' and (d, q) in set(REACH[c]):
+        p = remaining_start_path()
+        start = json.loads(p.read_text())['at'] if p.exists() else None
+        if start is None or str(r.get('started_at') or '') < start: return f'{c} result from before the remaining runs'
+    return None
+
+
 def is_done(item, pilot=False, rerun_infra=False):
     res = folder_of(*item, pilot=pilot) / 'result.json'
     if not res.exists(): return False
+    if stale_result(item, pilot): return False
     if not rerun_infra: return True
     try: return json.loads(res.read_text()).get('status') == 'completed'
     except ValueError: return False
@@ -447,6 +462,8 @@ def cmd_task(a):
     assert pf.get('passed') and str(pf.get('binary_sha256', '')).startswith(BINARY_PREFIX), 'no passing preflight'
     d, q = parse_task(a.task)
     folder = N.OUT / 'runs' / d / f'query{q}'
+    why = stale_result((code, trial, d, q), a.pilot)
+    if why: exclude(folder, N.OUT, why, 'completed')
     if prepare_folder(folder, N.OUT, a.rerun_infra) == 'done':
         print('SKIP', a.run, d, q, flush=True); return
     if code == 'sqv': return sqv_post(d, q, sockets, pf, a.pilot)
@@ -492,7 +509,7 @@ def sqv_post(d, q, sockets, pf, pilot=False):
     answer, answer2 = base / 'work' / 'answer.txt', base / 'answer_round2.txt'
     if brec.get('status') == 'completed':
         work, home, env = N.setup(base, d, sockets)       # this job's sockets/port; config.toml for the base work/
-        if not answer.exists(): answer.write_text(brec.get('answer') or '')
+        answer.write_text(brec.get('answer') or '')     # the frozen base answer (an interrupted round 2 may have emptied it)
         prepare_verifier()
         key = N.KEYS['codex'].read_text().strip()
         st, commands, grading = N.sqlverify_round(base, work, home, env, N.agent_command(work, home, answer2),
@@ -755,7 +772,8 @@ def spend(pilot=False):
                 sq['agent_usd'] += a2; sq['method_usd'] += v2
             pc['agent_usd'] += a; pc['method_usd'] += v
             if f.parent.parent.name == 'runs' and not (f / 'probe.json').exists():   # a finished isolation probe: counted, not running
-                if (f / 'result.json').exists(): finished.append(a); pc['finished'] += 1
+                if (f / 'result.json').exists():
+                    if (f / 'events.jsonl').exists(): finished.append(a); pc['finished'] += 1   # record-only folders (sqv, fills): no session
                 elif _recent(f, now): running += 1; pc['running'] += 1
     for pc in per_code.values(): pc['usd'] = pc['agent_usd'] + pc['method_usd']
     reserve_each = (sum(finished) / len(finished)) if finished else RESERVE_DEFAULT_USD
@@ -970,7 +988,8 @@ def _events(folder): return _jsonl(Path(folder) / 'events.jsonl') + _jsonl(Path(
 def run_fields(folder, code, record):
     """Funnel inputs of one run (both rounds): hook log counts, staged files read, event counts, reach."""
     folder = Path(folder); rows = _jsonl(folder / 'midrun_checks.jsonl')
-    ev = _jsonl(folder / 'events.jsonl') if code == 'base' else _events(folder)   # base: round 1 only (round 2 is sqv's)
+    round1 = code == 'base' or (record.get('source') == 'base' and record.get('method') in REACH)   # base and its fills
+    ev = _jsonl(folder / 'events.jsonl') if round1 else _events(folder)   # round 1 only: a round 2 there is sqv's
     steps = {(str(r.get('round', 1)), r.get('step')) for r in rows if r.get('step') is not None}
     out = {'hook_rows': len(rows), 'hook_fires': len(steps),
            'delivered': sum(bool(r.get('delivered')) for r in rows),

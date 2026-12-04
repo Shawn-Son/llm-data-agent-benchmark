@@ -113,7 +113,7 @@ def _verifier(fake, monkeypatch, accept):
     monkeypatch.setattr(N.subprocess, 'Popen', FakeCodex)
 
 
-FROZEN = ('result.json', 'grading.json', 'prompt.txt', 'events.jsonl', 'work/answer.txt')
+FROZEN = ('result.json', 'grading.json', 'prompt.txt', 'events.jsonl')
 
 
 def test_sqv_post_step_round_two_in_place(fake, monkeypatch):
@@ -135,6 +135,7 @@ def test_sqv_post_step_round_two_in_place(fake, monkeypatch):
     assert leaks(' '.join(f'{k}={v}' for k, v in changed.items()).replace(str(fake), '')) == [] and 'SLURM_JOB_NAME' not in call['env']
     # the base run stays frozen; round 2 has its own files in the base folder
     assert {n: (base / n).read_bytes() for n in FROZEN} == frozen
+    assert (base / 'work/answer.txt').read_text() == '' and (base / 'answer_round1.txt').read_text() == '42'   # emptied as in November
     assert (base / 'answer_round2.txt').read_text() == '57' and json.loads((base / 'grading_round2.json').read_text())['passed'] is True
     assert (base / 'events_round2.jsonl').exists() and not (base / 'client/.tmp/plugins').exists()
     # the sqv record: own opaque folder, pointing to the base folder, with the final answer and grading
@@ -338,3 +339,52 @@ def test_stage_scripts_are_neutral(fake):
     assert all(leaks(t) == [] for t in ('f30-c0', 'f30-d0', 'f30-e0', 'f30-pilot-bs', 'BLOCK_FAILED_e0'))
     argv = F.task_args(('base', 1, 'cve', 1), '/s', 1, '/p', False, True) + F.task_args(('sqv', 1, 'cve', 1), '/s', 1, '/p', 'pilot-bs')
     assert leaks(' '.join(map(str, argv)).replace(tmp, '')) == []
+
+
+def test_base_fill_funnel_reads_round_one_only(fake, monkeypatch):
+    base = _base_session(fake)
+    rec = json.loads((base / 'result.json').read_text())
+    want = F.run_fields(base, 'base', rec)
+    shutil.copyfile(FIXTURE, base / 'events_round2.jsonl')                       # an sqv round 2 in the base folder
+    for code in ('fdj', 'doc'):
+        fill = {**rec, 'method': code, 'source': 'base', 'base_folder': str(base)}
+        got = F.run_fields(F._fields_folder(fake / 'x', fill), code, fill)
+        assert {k: got[k] for k in want if k in got and k != 'reach'} == {k: v for k, v in want.items() if k != 'reach'}
+    sq = {**rec, 'method': 'sqv', 'base_folder': str(base)}
+    assert F.run_fields(base, 'sqv', sq)['command_events'] == 2 * want['command_events']
+
+
+def test_record_only_folders_are_not_finished_sessions(fake):
+    from tests.test_final30_spend import _session
+    _session(F.out_dir('base', 1) / 'runs/cve/query6', [(1_000_000, 0)])           # $1.25
+    for code in ('sqv', 'fdj'):
+        f = F.out_dir(code, 1) / 'runs/cve/query6'; f.mkdir(parents=True)
+        (f / 'result.json').write_text(json.dumps({'status': 'completed', 'source': 'base'}))
+    (F.out_dir('int', 1) / 'runs/cve/query7').mkdir(parents=True)                   # one running session
+    sp = F.spend()
+    assert sp['finished'] == 1 and sp['reserve_each_usd'] == pytest.approx(1.25)
+
+
+def test_is_done_refuses_foreign_results(fake, monkeypatch):
+    monkeypatch.setattr(F, 'REACH', {'fdj': [('cve', 6)], 'doc': []})
+    F.mark_remaining_start()
+    old = F.folder_of('sqv', 1, 'cve', 6); old.mkdir(parents=True)
+    (old / 'result.json').write_text(json.dumps({'status': 'completed', 'started_at': '2026-12-04T10:00:00+00:00'}))   # sweep-1 style
+    assert not F.is_done(('sqv', 1, 'cve', 6)) and F.stale_result(('sqv', 1, 'cve', 6))
+    new = F.folder_of('sqv', 1, 'cve', 7); new.mkdir(parents=True)
+    (new / 'result.json').write_text(json.dumps({'status': 'completed', 'base_folder': '/x'}))
+    assert F.is_done(('sqv', 1, 'cve', 7))
+    f1 = F.folder_of('fdj', 1, 'cve', 6); f1.mkdir(parents=True)
+    (f1 / 'result.json').write_text(json.dumps({'status': 'completed', 'started_at': '2026-12-04T10:00:00+00:00'}))
+    assert not F.is_done(('fdj', 1, 'cve', 6))                                     # in reach, before the remaining runs
+    (f1 / 'result.json').write_text(json.dumps({'status': 'completed', 'started_at': '2099-01-01T00:00:00+00:00'}))
+    assert F.is_done(('fdj', 1, 'cve', 6))
+    a = F.folder_of('int', 1, 'cve', 6); a.mkdir(parents=True)
+    (a / 'result.json').write_text(json.dumps({'status': 'completed', 'started_at': '2026-12-04T10:00:00+00:00'}))
+    assert F.is_done(('int', 1, 'cve', 6))                                         # phase A keeps its sweep-1 results
+    # the task moves a foreign result to excluded-attempts before running
+    F.configure('sqv', 1)
+    pf = fake / 'pf.json'; pf.write_text(json.dumps({'passed': True, 'binary_sha256': 'b8a11fedf24b'}))
+    monkeypatch.setattr(F, 'sqv_post', lambda *a, **k: 'ran')
+    assert F.main(['task', '--run', C.run_id('sqv', 1), '--task', 'cve:6', '--preflight', str(pf)]) == 'ran'
+    assert not old.exists() and list(F.out_dir('sqv', 1).glob('excluded-attempts/*/cve/query6/excluded.json'))

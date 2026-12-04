@@ -474,7 +474,7 @@ def sqlverify_round(folder,work,home,env,cmd,source,answer,key,ds,qid,record,st,
     if second is None:return st,commands,grading
     shutil.copyfile(answer,folder/'answer_round1.txt');write(folder/'grading_round1.json',grading)
     (folder/'prompt_round2.txt').write_text(second)
-    answer2.write_text('')
+    answer.write_text('');answer2.write_text('')   # work/answer.txt is emptied before round 2 in both layouts
     try:
         status,rc,reason=run_session(folder,work,home,env,cmd,second,'events_round2.jsonl','stderr_round2.log',answer2,key)
     except Exception as e:status,rc,reason='launcher_error',None,None;record['round2_error']=str(e).replace(key,'[REDACTED]')
