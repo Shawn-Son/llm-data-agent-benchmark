@@ -1,0 +1,198 @@
+"""final30 Task 3: method codes in the Codex harness, hook installation, shared footer (local, no cluster)."""
+import io, json, sys
+from pathlib import Path
+
+import pytest
+
+PROJECT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT))
+import native104 as N
+from dabcheck.final30 import conditions as C
+from dabcheck.final30.conditions import CODES, CODEX_SHELL_TOOLS, FOOTER, HOOKED, install_hook, task_prompt
+from dabcheck.midrun import hook
+from dabcheck.midrun.steps import step_text
+
+SPEC_FOOTER = ('NOTES: Tool results may be followed by a note from an automatic checker. The checker can be wrong: consider '
+               'each note, then follow the question. Give one final answer, in the form the question asks for.')
+
+
+@pytest.fixture
+def fake(tmp_path, monkeypatch):
+    """A one-dataset DAB root under tmp; native104 globals restored after the test."""
+    root = tmp_path / 'dab'; (root / 'query_toy/query1').mkdir(parents=True)
+    (root / 'query_toy/query_dataset').mkdir()
+    (root / 'query_toy/db_description.txt').write_text('A toy database.')
+    (root / 'query_toy/db_description_withhint.txt').write_text('Hint: none.')
+    (root / 'query_toy/query1/query.json').write_text(json.dumps('How many?'))
+    (root / 'query_toy/db_config.yaml').write_text('db_clients:\n  s:\n    db_type: sqlite\n    db_path: toy.db\n')
+    for k in ['ROOT', 'OUT', 'METHOD_ARTIFACTS', 'SCRATCH', 'HARNESS', 'BIN', 'MODEL', 'TRIAL', 'METHOD', 'CHECKS', 'BUDGET', 'PREP_ROOT']:
+        monkeypatch.setattr(N, k, getattr(N, k))
+    monkeypatch.setattr(N, 'ROOT', root)
+    monkeypatch.setattr(N, 'METHOD_ARTIFACTS', tmp_path / 'scratch/dab-artifacts')
+    monkeypatch.setattr(N, 'ARTIFACT_ROOTS', [N.ARTIFACTS, tmp_path / 'scratch/dab-artifacts'])
+    monkeypatch.setattr(N, 'SCRATCH', tmp_path / 'scratch')
+    monkeypatch.delenv('DAB_PREP_ROOT', raising=False)
+    return tmp_path
+
+
+def hooks_of(path):
+    return json.loads(Path(path).read_text())['hooks']['PostToolUse'][0]['hooks'][0]
+
+
+def test_install_hook_layout(tmp_path):
+    p = install_hook(tmp_path / 'home', tmp_path / 'task', 'prb', 'gpt-5.6-terra')
+    assert p == tmp_path / 'home' / 'hooks.json'
+    layout = json.loads(p.read_text())
+    assert layout['hooks']['PostToolUse'][0]['matcher'] == '*'
+    h = hooks_of(p)
+    assert h['type'] == 'command' and h['timeout'] == 120
+    assert '--condition R' in h['command'] and '--folder' in h['command'] and str(tmp_path / 'task') in h['command']
+    assert '-m dabcheck.midrun.hook' in h['command'] and f'PYTHONPATH={PROJECT}' in h['command'] and '--harness codex' in h['command']
+
+
+def test_install_hook_letters_and_noop(tmp_path):
+    for code, letter in (('int', 'M'), ('gen', 'G'), ('prb', 'R')):
+        cmd = hooks_of(install_hook(tmp_path / code, tmp_path / 't', code, 'gpt-5.6-terra'))['command']
+        assert f'--condition {letter}' in cmd and '--noop' not in cmd
+    cmd = hooks_of(install_hook(tmp_path / 'n0', tmp_path / 't', 'n0', 'gpt-5.6-terra'))['command']
+    assert '--noop' in cmd
+    with pytest.raises((KeyError, AssertionError)): install_hook(tmp_path / 'x', tmp_path / 't', 'fdj', 'gpt-5.6-terra')
+
+
+def test_footer_only_for_hooked():
+    assert FOOTER.strip() == SPEC_FOOTER                # spec Sec. 7, byte for byte
+    assert task_prompt('Q', 'n0').endswith(FOOTER) and task_prompt('Q', 'fdj') == 'Q'
+    for c in CODES:
+        assert (task_prompt('Q', c) != 'Q') is (c in HOOKED)
+    assert set(HOOKED) == {'n0', 'int', 'gen', 'prb'}
+
+
+def test_codex_configure_accepts_codes(fake):
+    for c in CODES:
+        out = N.configure(harness='codex', trial=1, method=c)
+        assert out == N.METHOD_ARTIFACTS / f'terra-final30-{c}' / 'trial1'
+    with pytest.raises(AssertionError): N.configure(harness='codex', trial=1, method='sqlverify')
+    with pytest.raises(AssertionError): N.configure(harness='codex', trial=1, method='int', checks=True)
+    # the Claude method conditions are unchanged
+    assert N.configure(harness='claude', trial=1, method='docetl').parent.name == 'haiku-claude-docetl-104x3'
+    with pytest.raises(AssertionError): N.configure(harness='claude', trial=1, method='int')
+
+
+def test_protected_paths_cover_other_codes(fake):
+    N.configure(harness='codex', trial=1, method='int')
+    paths = N.protected_paths()
+    assert N.METHOD_ARTIFACTS / 'terra-final30-gen' / 'trial1' in paths
+    assert N.METHOD_ARTIFACTS / 'terra-final30-int' / 'trial2' in paths
+    assert N.OUT not in paths
+
+
+def test_questions_filter(tmp_path):  # --questions keeps exactly the 30 (dataset, query) pairs
+    path = PROJECT / 'docs/final30_questions.json'
+    want = [(q['dataset'], q['query']) for q in json.loads(path.read_text())['questions']]
+    tasks = sorted(set(want) | {('stockindex', 1), ('cve', 1), ('krama', 10)})
+    got = N.select_tasks(tasks, path)
+    assert len(got) == 30 and set(got) == set(want) and got == [t for t in tasks if t in set(want)]
+    with pytest.raises(AssertionError): N.select_tasks([t for t in tasks if t != want[0]], path)
+    assert N.arguments(['--questions', str(path)]).questions == str(path)
+
+
+def test_codex_setup_installs_hook_and_flag(fake):
+    for c in ('n0', 'int', 'gen', 'prb'):
+        N.configure(harness='codex', trial=1, method=c)
+        folder = N.OUT / 'runs/toy/query1'
+        work, home, env = N.setup(folder, 'toy', None)
+        h = hooks_of(home / 'hooks.json')
+        assert f'--folder {folder}' in h['command']
+        cmd = N.agent_command(work, home, work / 'answer.txt')
+        assert cmd[cmd.index('exec') + 1] == '--dangerously-bypass-hook-trust'
+        assert C.BYPASS_HOOK_TRUST is True
+    N.configure(harness='codex', trial=1, method='fdj')
+    work, home, env = N.setup(N.OUT / 'runs/toy/query1', 'toy', None)
+    assert not (home / 'hooks.json').exists() and '--dangerously-bypass-hook-trust' not in N.agent_command(work, home, work / 'a')
+
+
+def test_codex_setup_stages_prep(fake, monkeypatch):
+    prep = fake / 'prep'
+    monkeypatch.setenv('DAB_PREP_ROOT', str(prep))
+    d = prep / 'docetl' / 'toy'; d.mkdir(parents=True)
+    (d / 'README.md').write_text('readme'); (d / 'x.csv').write_text('a\n1\n')
+    (d / 'MANIFEST.json').write_text(json.dumps({'specs': {'x': {'csv': 'x.csv', 'status': 'ok'}}}))
+    N.configure(harness='codex', trial=1, method='doc')
+    assert N.prep_root() == prep and N.prep_method() == 'docetl'
+    work, home, env = N.setup(N.OUT / 'runs/toy/query1', 'toy', None)
+    assert (work / 'dabcheck_prep/x.csv').exists()
+    source, staged = N.task_source('toy', 1, work)
+    assert staged and 'dabcheck_prep' in source and not source.endswith(FOOTER)
+    monkeypatch.delenv('DAB_PREP_ROOT')
+    assert N.prep_root() == N.SCRATCH / 'dab-prep-terra'
+
+
+def test_codex_der_not_ready(fake):
+    N.configure(harness='codex', trial=1, method='der')
+    with pytest.raises(NotImplementedError): N.setup(N.OUT / 'runs/toy/query1', 'toy', None)
+
+
+def test_task_source_footer(fake):
+    from run import prompt
+    N.configure(harness='codex', trial=1, method='n0')
+    source, staged = N.task_source('toy', 1, fake)
+    assert source.endswith(FOOTER) and source.startswith(prompt(N.ROOT, 'toy', 1)) and not staged
+    N.configure(harness='codex', trial=1, method='sqv')
+    assert N.task_source('toy', 1, fake)[0] == prompt(N.ROOT, 'toy', 1)
+    assert N.sqlverify_active()
+
+
+def test_step_text_codex_shell():
+    inp = {'tool_name': CODEX_SHELL_TOOLS[0], 'tool_input': {'command': 'sqlite3 a.db "select 1"'}}
+    assert 'select 1' in step_text(inp, Path('.'))
+    for name in CODEX_SHELL_TOOLS:
+        assert 'select 2' in step_text({'tool_name': name, 'tool_input': {'command': ['bash', '-lc', 'sqlite3 a.db "select 2"']}}, Path('.'))
+        assert 'select 3' in step_text({'tool_name': name, 'tool_input': {'cmd': 'sqlite3 a.db "select 3"'}}, Path('.'))
+    assert step_text({'tool_name': 'Write', 'tool_input': {'command': 'x'}}, Path('.')) is None
+
+
+def _task_folder(tmp_path, card=True):
+    f = tmp_path / 'trial1' / 'runs' / 'toy' / 'query1'
+    (f / 'work').mkdir(parents=True)
+    if card:
+        from tests.test_midrun_v2 import CARD
+        (f / 'card.json').write_text(json.dumps(CARD))
+    return f
+
+
+def test_hook_never_fails_and_caps_text(tmp_path, monkeypatch):  # Review Focus 1 and 5
+    out = io.StringIO(); assert hook.main(['--folder', str(tmp_path), '--condition', 'R'], io.StringIO('not json'), out) == 0
+    assert out.getvalue() == ''
+    # with a stubbed 5,000-char notice: delivered additionalContext has len <= 2000 and contains no condition code
+    from dabcheck.midrun import warn2
+    from tests.test_midrun_v2 import MISMATCH, SQL
+    monkeypatch.setenv('DABCHECK_MIDRUN_FAKE_LLM', '1')
+    monkeypatch.setenv('DABCHECK_MIDRUN_FAKE_REPLY', json.dumps(MISMATCH))
+    monkeypatch.setattr(warn2, 'render', lambda condition, n, verdicts: 'CHECK (step %d): ' % n + 'x' * 5000)
+    f = _task_folder(tmp_path / 'm')
+    data = {'session_id': 's', 'turn_id': 't', 'hook_event_name': 'PostToolUse', 'model': 'gpt-5.6-terra', 'cwd': str(f / 'work'),
+            'tool_name': 'exec_command', 'tool_input': {'cmd': SQL}, 'tool_response': {'output': '42'}, 'tool_use_id': 'call_1'}
+    out = io.StringIO()
+    assert hook.main(['--folder', str(f), '--condition', 'M', '--model', 'gpt-5.6-terra', '--checker', '2', '--harness', 'codex'],
+                     io.StringIO(json.dumps(data)), out) == 0
+    o = json.loads(out.getvalue())['hookSpecificOutput']
+    assert o['hookEventName'] == 'PostToolUse'
+    text = o['additionalContext']
+    assert 0 < len(text) <= 2000 and text.startswith('CHECK (step 1)')
+    assert not any(code in text for code in CODES + ('midrun', 'final30'))
+    # the Claude harness keeps its own (larger) limit
+    f2 = _task_folder(tmp_path / 'c'); out = io.StringIO()
+    hook.main(['--folder', str(f2), '--condition', 'M', '--model', 'm', '--checker', '2'], io.StringIO(json.dumps(data)), out)
+    assert len(json.loads(out.getvalue())['hookSpecificOutput']['additionalContext']) > 2000
+
+
+def test_hook_condition_R_logs_without_delivery(tmp_path):
+    f = _task_folder(tmp_path)
+    data = {'tool_name': 'exec_command', 'tool_input': {'cmd': 'sqlite3 a.db "select 1"'}, 'tool_response': {'output': '1'},
+            'tool_use_id': 'call_1'}
+    out = io.StringIO()
+    assert hook.main(['--folder', str(f), '--condition', 'R', '--model', 'gpt-5.6-terra', '--harness', 'codex'],
+                     io.StringIO(json.dumps(data)), out) == 0
+    assert out.getvalue() == ''
+    rows = [json.loads(l) for l in (f / 'midrun_checks.jsonl').read_text().splitlines()]
+    assert rows[-1]['condition'] == 'R' and rows[-1]['delivered'] is False and rows[-1]['step'] == 1

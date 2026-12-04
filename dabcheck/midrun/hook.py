@@ -1,6 +1,10 @@
 """PostToolUse hook: check the step that just ran against the card and, in conditions M and G, warn (spec Sec. 5.4).
 
-    <venv>/bin/python -I <PROJECT>/dabcheck/midrun/hook.py --folder F --condition B|M|G|P|S --model M [--noop]
+    <venv>/bin/python -I <PROJECT>/dabcheck/midrun/hook.py --folder F --condition B|M|G|P|S|R --model M [--noop]
+    [--harness claude|codex]
+
+Condition R (final30 data probes) is accepted and logs one step record with no delivery until Task 7 implements it.
+`--harness codex` (final30, Codex CLI) emits the same JSON shape with additionalContext cut to 2,000 characters.
 
 Contract: the process always exits 0 (exit 2 would feed stderr to the model). On any failure it prints nothing to
 stdout and logs the error to F/midrun_checks.jsonl when it can. Output, when there is any, is one JSON object:
@@ -14,10 +18,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import json, os, time   # noqa: E402
 
-CONDITIONS = ('B', 'M', 'G', 'P', 'S')
+CONDITIONS = ('B', 'M', 'G', 'P', 'S', 'R')
 DELIVER = ('M', 'G')
 RECORDED = ('Write', 'Edit', 'MultiEdit', 'NotebookEdit')
 CONTEXT_LIMIT = 9500
+CODEX_CONTEXT_LIMIT = 2000    # final30: a notice reaching a Codex agent is cut to 2,000 characters
 LLM_TIMEOUT_S = 15.0       # per API request; with check_ops' 40 s deadline the hook ends well inside its 60 s timeout
 LLM_MAX_RETRIES = 1
 LLM_TIMEOUT_V2_S = 25.0    # checker v2: one larger call per step (two attempts stay inside the 60 s hook timeout)
@@ -42,6 +47,7 @@ def _parse(argv):
     p.add_argument('--noop', action='store_true')
     p.add_argument('--round', type=int, default=None)
     p.add_argument('--checker', type=int, default=1, choices=(1, 2))
+    p.add_argument('--harness', default='claude', choices=('claude', 'codex'))
     return p.parse_args(argv)
 
 
@@ -62,6 +68,12 @@ def _llm(model: str, budget: float, timeout: float = LLM_TIMEOUT_S):
     # dabcheck.llm.LLM has no timeout parameter: replace its client with a short-timeout one
     llm._client = anthropic.Anthropic(api_key=llm.api_key, max_retries=LLM_MAX_RETRIES, timeout=timeout)
     return llm
+
+
+def _output(args, text: str) -> str:
+    """The hook's stdout: one PostToolUse JSON object; for Codex the text is cut to CODEX_CONTEXT_LIMIT characters."""
+    if args.harness == 'codex': text = text[:CODEX_CONTEXT_LIMIT]
+    return json.dumps({'hookSpecificOutput': {'hookEventName': 'PostToolUse', 'additionalContext': text}})
 
 
 def _load_card(folder: Path):
@@ -100,6 +112,10 @@ def _run(argv, stdin):
 
     def unchecked(why, **extra):
         _append(folder, [{**base, 'unchecked': why, **extra, 'would_warn': False, 'delivered': False, **tail}])
+        return None
+
+    if args.condition == 'R':   # data probes: implemented in final30 Task 7; for now a logged step, nothing delivered
+        _append(folder, [{**base, 'probe': 'not_implemented', 'would_warn': False, 'delivered': False, **tail}])
         return None
 
     if not isinstance(tool_name, str): return unchecked('bad_input')
@@ -147,7 +163,7 @@ def _run(argv, stdin):
 
     check_ops(card, ops, llm, budget_exhausted=remaining <= 0, on_verdict=on_verdict)
     if not texts: return None
-    return json.dumps({'hookSpecificOutput': {'hookEventName': 'PostToolUse', 'additionalContext': '\n\n'.join(texts)}})
+    return _output(args, '\n\n'.join(texts))
 
 
 def _run_v2(args, data, folder, card, text, ops, llm, llm_error, remaining, ledger, qkey, base, tail, step):
@@ -169,7 +185,7 @@ def _run_v2(args, data, folder, card, text, ops, llm, llm_error, remaining, ledg
             message = render(args.condition, step, chosen)
             if len(message) <= CONTEXT_LIMIT:
                 state.mark(chosen)
-                out = json.dumps({'hookSpecificOutput': {'hookEventName': 'PostToolUse', 'additionalContext': message}})
+                out = _output(args, message)
             else: chosen = []
     head = {**base, 'checker_version': 2, 'role': res.role, 'description': description[:200], 'n_ops': len(ops)}
     rows = []

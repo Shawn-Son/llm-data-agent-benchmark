@@ -7,6 +7,8 @@ through Claude Code (Claude Code's own bubblewrap sandbox for Bash, plus
 permission deny rules for its built-in file tools).
 --method fdj|docetl|sqlverify (needs --trial) runs one method condition per failure category
 (dabcheck/methods.py); its runs, archives and preprocessing live under scratch, not /home.
+--harness codex --method n0|fdj|doc|sqv|int|gen|prb|der (needs --trial) runs one final30 condition
+(dabcheck/final30/conditions.py) into terra-final30-<code>/trial<N>; --questions PATH limits the tasks.
 """
 from pathlib import Path
 import argparse, concurrent.futures, datetime, errno, hashlib, json, os, shutil, signal, subprocess, sys, time, urllib.parse, yaml
@@ -14,6 +16,7 @@ PROJECT=Path(__file__).resolve().parent
 sys.path.insert(0,str(PROJECT/'codex104'))
 from run import all_tasks, prompt, official_grade, stats, services, write, digest, PIN
 from report import generate
+from dabcheck.final30 import conditions as F30
 ROOT=Path('/home/minhyeok/dab-reproduction')
 ARTIFACTS=Path('/home/minhyeok/dab-artifacts')
 SCRATCH=Path(os.environ.get('DAB_SCRATCH','/scratch/cse584f26_class_root/cse584f26_class/minhyeok'))
@@ -30,8 +33,10 @@ TAGS={'codex':'terra-native','claude':'haiku-claude'}
 REPEATS=3
 CONDITIONS={False:'description+hints',True:'description+hints+checks'}
 METHODS=('fdj','docetl','sqlverify')   # one condition per failure category (dabcheck/methods.py)
+CODES=F30.CODES                        # final30 method codes (Codex harness only)
 def condition():return 'description+hints+'+METHOD if METHOD else CONDITIONS[CHECKS]
 def run_tag(harness,checks,method=None):  # artifact/job name for a (harness, condition)
+    if harness=='codex' and method in CODES:return f'terra-final30-{method}'
     return TAGS[harness]+('-checks' if checks else '')+(f'-{method}' if method else '')
 HARNESS='codex';BIN=CODEX;MODEL='gpt-5.6-terra';TRIAL=0;BUDGET=None;CHECKS=False  # CHECKS: experimental 'description+hints+checks' condition (dabcheck)
 METHOD=None
@@ -49,10 +54,10 @@ def configure(harness='codex',model=None,trial=None,budget=None,checks=False,met
     METHOD=method
     if CHECKS:assert trial is not None,'--checks needs --trial (its own trial directory)'
     if METHOD:
-        assert METHOD in METHODS,METHOD
         assert trial is not None,'--method needs --trial (its own trial directory)'
         assert not CHECKS,'--method and --checks are separate conditions'
-        assert harness=='claude','method conditions are defined for the Claude Code harness'
+        if harness=='codex':assert METHOD in CODES,f'Codex method codes are {CODES}, not {METHOD}'
+        else:assert METHOD in METHODS,METHOD
     TRIAL=0 if trial is None else int(trial)
     if trial is None:
         assert harness=='codex','Only the original Codex run uses the 104x1 layout'
@@ -60,8 +65,34 @@ def configure(harness='codex',model=None,trial=None,budget=None,checks=False,met
     else:
         assert 1<=TRIAL<=REPEATS,TRIAL
         base=METHOD_ARTIFACTS if METHOD else ARTIFACTS
-        OUT=base/f'{run_tag(harness,CHECKS,METHOD)}-104x{REPEATS}'/f'trial{TRIAL}'
+        name=run_tag(harness,CHECKS,METHOD)
+        OUT=base/(name if is_final30() else f'{name}-104x{REPEATS}')/f'trial{TRIAL}'
     return OUT
+
+def is_final30():return HARNESS=='codex' and METHOD in CODES
+
+def prep_method():
+    """Staging source of the current method: fdj/docetl (Claude) or final30's PREP_METHOD; None for the others."""
+    if is_final30():return F30.PREP_METHOD.get(METHOD)
+    return METHOD if METHOD in ('fdj','docetl') else None
+
+def prep_root():
+    """Dataset-level preprocessing root: the terra prep (env DAB_PREP_ROOT) for final30, else the Haiku prep."""
+    if is_final30():return Path(os.environ.get('DAB_PREP_ROOT') or SCRATCH/'dab-prep-terra')
+    return PREP_ROOT
+
+def sqlverify_active():return METHOD=='sqlverify' or (is_final30() and METHOD=='sqv')
+
+def hooked():return is_final30() and METHOD in F30.HOOKED
+
+def select_tasks(tasks,path):
+    """Keep only the (dataset, query) pairs listed in a questions file ({"questions": [{"dataset", "query"}, ...]}),
+    in the order of `tasks`; every listed pair must exist."""
+    v=json.loads(Path(path).read_text())
+    want={(q['dataset'],int(q['query'])) for q in (v['questions'] if isinstance(v,dict) else v)}
+    missing=want-set(tasks)
+    assert not missing,f'questions not in the task list: {sorted(missing)}'
+    return [t for t in tasks if t in want]
 
 def results_dir():
     return PROJECT/'results'/('terra-native-104x1' if OUT.name=='terra-native-104x1' else f'{OUT.parent.name}/{OUT.name}')
@@ -78,6 +109,10 @@ def protected_paths():
                 for k in range(1,REPEATS+1):
                     d=root/f'{run_tag(h,checks,method)}-104x{REPEATS}'/f'trial{k}'
                     if d!=OUT:paths.append(d)
+        for c in CODES:   # final30 conditions (Codex harness)
+            for k in range(1,REPEATS+1):
+                d=root/f'terra-final30-{c}'/f'trial{k}'
+                if d!=OUT:paths.append(d)
     paths+=[METHOD_ARCHIVES]
     return paths
 
@@ -93,9 +128,12 @@ def setup(folder,dataset,sockets):
     if CHECKS:
         from dabcheck.harness import stage_package
         stage_package(work)  # code-only checks; the sandbox has no network, so no LLM calls happen inside it
-    if METHOD in ('fdj','docetl'):
+    if prep_method()=='derived':
+        raise NotImplementedError('der staging comes from dabcheck.derived.stage_derived (final30 Task 8)')
+    if prep_method() in ('fdj','docetl'):
         from dabcheck.methods import stage_prep
-        stage_prep(PREP_ROOT,METHOD,dataset,work)  # dataset-level outputs computed before the sweep; None if nothing usable
+        stage_prep(prep_root(),prep_method(),dataset,work)  # dataset-level outputs computed before the sweep; None if nothing usable
+    if hooked():F30.install_hook(home,folder,METHOD,MODEL,int(os.environ.get(F30.CHECKER_ENV,'2')))  # $CODEX_HOME/hooks.json
     rules={str(BIN.resolve().parent):'read',':minimal':'read',str(work):'write',str(PROJECT/'strict/.venv'):'read',
            str(Path(sys.executable).resolve().parent.parent):'read'}
     for p in ['/sw','/etc','/usr','/lib','/lib64','/bin','/sbin']:
@@ -181,8 +219,10 @@ def claude_setup(work,home,tmp,sockets):
 
 def agent_command(work,home,answer):
     if HARNESS=='codex':
-        return [str(BIN),'-C',str(work),'--ask-for-approval','never','exec','--json','--skip-git-repo-check',
-                '--model',MODEL,'--output-last-message',str(answer),'-']
+        cmd=[str(BIN),'-C',str(work),'--ask-for-approval','never','exec','--json','--skip-git-repo-check',
+             '--model',MODEL,'--output-last-message',str(answer),'-']
+        if hooked() and F30.BYPASS_HOOK_TRUST:cmd.insert(cmd.index('exec')+1,F30.BYPASS_FLAG)
+        return cmd
     # --restricted (Claude Code's evaluation mode) confines the built-in file tools to the working
     # directory plus --add-dir, matching the Codex allowlist for tools that run outside the sandbox.
     cmd=[str(BIN),'-p','--bare','--restricted','--model',MODEL,'--output-format','stream-json','--verbose',
@@ -327,8 +367,12 @@ def verifier(ds):
     """Process-wide Haiku-only verifier LLM and the dataset's SQL schemas (built once per dataset)."""
     with _VERIFY_LOCK:
         if _VERIFY['llm'] is None:
-            from dabcheck.llm import LLM
-            _VERIFY['llm']=LLM(model=MODEL,cheap_model=MODEL,allowed_models={MODEL},budget_usd=VERIFY_BUDGET)
+            if HARNESS=='codex':   # gpt-5.6-terra through the U-M toolkit
+                from dabcheck.llm import ToolkitLLM
+                _VERIFY['llm']=ToolkitLLM(model=MODEL,cheap_model=MODEL,allowed_models={MODEL},budget_usd=VERIFY_BUDGET)
+            else:
+                from dabcheck.llm import LLM
+                _VERIFY['llm']=LLM(model=MODEL,cheap_model=MODEL,allowed_models={MODEL},budget_usd=VERIFY_BUDGET)
         if ds not in _VERIFY['schemas']:
             from dabcheck.dabdata import DABDataset
             _VERIFY['schemas'][ds]=DABDataset(ROOT,ds).sql_schemas()
@@ -338,19 +382,26 @@ def question_text(ds,qid):
     v=json.loads((ROOT/f'query_{ds}/query{qid}/query.json').read_text())
     return v if isinstance(v,str) else v['query']
 
+def task_source(ds,qid,work):
+    """The prompt the agent gets and whether method inputs were staged into `work`."""
+    source=prompt(ROOT,ds,qid)
+    if CHECKS:
+        from dabcheck.harness import prompt_addendum
+        source+='\n\n'+prompt_addendum()
+    pm=prep_method()
+    staged=pm in ('fdj','docetl') and (work/'dabcheck_prep').is_dir()
+    if staged:   # only datasets with usable preprocessing outputs get the note; the others keep the baseline prompt
+        from dabcheck.methods import prompt_addendum as method_addendum
+        source+='\n\n'+method_addendum(pm)
+    if is_final30():source=F30.task_prompt(source,METHOD)   # shared footer for hooked codes only
+    return source,staged
+
 def one(ds,qid,sockets,pf):
     folder=OUT/'runs'/ds/f'query{qid}'
     if (folder/'result.json').exists():return json.loads((folder/'result.json').read_text())
     folder.mkdir(parents=True,exist_ok=False)
     work,home,env=setup(folder,ds,sockets)
-    source=prompt(ROOT,ds,qid)
-    if CHECKS:
-        from dabcheck.harness import prompt_addendum
-        source+='\n\n'+prompt_addendum()
-    staged=METHOD in ('fdj','docetl') and (work/'dabcheck_prep').is_dir()
-    if staged:   # only datasets with usable preprocessing outputs get the note; the others keep the baseline prompt
-        from dabcheck.methods import prompt_addendum as method_addendum
-        source+='\n\n'+method_addendum(METHOD)
+    source,staged=task_source(ds,qid,work)
     (folder/'prompt.txt').write_text(source)
     answer=work/'answer.txt'
     cmd=agent_command(work,home,answer)
@@ -360,7 +411,9 @@ def one(ds,qid,sockets,pf):
             'binary_sha256':pf['binary_sha256'],'prompt_sha256':digest(folder/'prompt.txt'),
             'status':'running','passed':None,'slurm_job_id':os.getenv('SLURM_JOB_ID'),
             'started_at':datetime.datetime.now(datetime.timezone.utc).isoformat()}
-    if METHOD:record.update(method=METHOD,method_inputs_staged=staged if METHOD!='sqlverify' else None)
+    if METHOD:record.update(method=METHOD,method_inputs_staged=staged if not sqlverify_active() else None)
+    if hooked():record.update(hook=F30.hook_command(folder,METHOD,MODEL,int(os.environ.get(F30.CHECKER_ENV,'2'))),
+                              bypass_hook_trust=F30.BYPASS_HOOK_TRUST)
     write(folder/'manifest.json',record)
     key=KEYS[HARNESS].read_text().strip()
     start=time.monotonic();rc=None
@@ -373,7 +426,7 @@ def one(ds,qid,sockets,pf):
     grading=official_grade(ROOT,ds,qid,answer);write(folder/'grading.json',grading)
     st,commands=stats(folder/'events.jsonl')
     if HARNESS=='codex':st['estimated_cost_usd']=None  # Claude keeps Claude Code's own client-side estimate
-    if METHOD=='sqlverify' and record['status']=='completed':
+    if sqlverify_active() and record['status']=='completed':
         st,commands,grading=sqlverify_round(folder,work,home,env,cmd,source,answer,key,ds,qid,record,st,commands,grading)
     write(folder/'commands.json',commands)
     record.update(returncode=rc,duration_s=time.monotonic()-start,answer=answer.read_text(),
@@ -512,30 +565,40 @@ def arguments(argv=None):
     p.add_argument('--budget',type=float,default=None,help='Claude Code per-question --max-budget-usd')
     p.add_argument('--after',default=None,help='Slurm job id this submission waits for (afterany)')
     p.add_argument('--checks',action='store_true',help='experimental: stage dabcheck in each task and append its instructions to the prompt')
-    p.add_argument('--method',choices=METHODS,default=None,help='method condition: fdj | docetl | sqlverify (see dabcheck/methods.py)')
+    p.add_argument('--method',choices=list(dict.fromkeys(METHODS+CODES)),default=None,
+                   help='method condition: fdj | docetl | sqlverify (Claude, dabcheck/methods.py); n0..der (Codex, dabcheck/final30)')
+    p.add_argument('--questions',default=None,help='JSON file of (dataset, query) pairs to run (e.g. docs/final30_questions.json)')
     return p.parse_args(argv)
 
 def check_prep():
     """fdj/docetl need the dataset-level preprocessing to have run for every dataset in the specs."""
     from dabcheck.specs import datasets
     from dabcheck.methods import has_prep
-    missing=[d for d in datasets(METHOD) if not (PREP_ROOT/METHOD/d/'MANIFEST.json').exists()]
-    assert not missing,f'run python -m dabcheck.prep --method {METHOD} first; no MANIFEST.json for {missing}'
-    return {d:has_prep(PREP_ROOT,METHOD,d) for d in datasets(METHOD)}
+    pm,root=prep_method(),prep_root()
+    missing=[d for d in datasets(pm) if not (root/pm/d/'MANIFEST.json').exists()]
+    assert not missing,f'run python -m dabcheck.prep --method {pm} first; no MANIFEST.json for {missing}'
+    return {d:has_prep(root,pm,d) for d in datasets(pm)}
 
 def main(args):
     configure(args.harness,args.model,args.trial,args.budget,args.checks,args.method)
     assert os.getenv('SLURM_JOB_ID'),'Use a Slurm compute allocation'
-    prep=check_prep() if METHOD in ('fdj','docetl') else None
+    prep=check_prep() if prep_method() in ('fdj','docetl') else None
     assert subprocess.check_output(['git','-C',str(ROOT),'rev-parse','HEAD'],text=True).strip()==PIN
     pf=preflight()
     if not (args.execute or args.pilot):return
     tasks=all_tasks(ROOT);assert len(tasks)==104
+    if args.questions:tasks=select_tasks(tasks,args.questions)
+    # with --questions there is no stockindex pilot (it would add a run outside the selection): every selected task
+    # runs after the database services start (final30 pilots use their own question files and trial directories)
+    assert not (args.questions and args.pilot),'--pilot runs stockindex q1; give the pilot questions with --questions --execute'
+    first=None if args.questions else ('stockindex',1)
     version=pf['version'] if HARNESS=='claude' else '0.166.0'
     write(OUT/'protocol.json',{'model':MODEL,'harness':HARNESS,'trial':TRIAL,'repeats':REPEATS if args.trial else 1,
           'tasks':tasks,'trials_per_query':1,'upstream_commit':PIN,'condition':condition(),'cli_version':version,
-          'method':METHOD,'method_prep_root':str(PREP_ROOT) if prep is not None else None,'method_prep_usable':prep,
-          'method_llm':MODEL if METHOD else None,'verify_budget_usd':VERIFY_BUDGET if METHOD=='sqlverify' else None,
+          'method':METHOD,'method_prep_root':str(prep_root()) if prep is not None else None,'method_prep_usable':prep,
+          'hook':F30.hook_command('<folder>',METHOD,MODEL,int(os.environ.get(F30.CHECKER_ENV,'2'))) if hooked() else None,
+          'bypass_hook_trust':F30.BYPASS_HOOK_TRUST if hooked() else None,
+          'questions':args.questions,'method_llm':MODEL if METHOD else None,'verify_budget_usd':VERIFY_BUDGET if sqlverify_active() else None,
           'sandbox':('Claude Code bubblewrap sandbox for Bash: no external domains, all Unix sockets allowed, writes only in the task directory; '
                      'deny rules on answer-bearing paths for both the sandbox and built-in file tools; key via apiKeyHelper outside the sandbox')
                     if HARNESS=='claude' else 'native bubblewrap with managed deny-by-default network proxy and filesystem-scoped Unix sockets',
@@ -545,9 +608,10 @@ def main(args):
                       'Reconstructed Codex harness; not authors exact native driver. ')+'Original tasks and graders unchanged.',
           'cost_note':'Token usage retained. Claude Code total_cost_usd is a client-side estimate, not billing.' if HARNESS=='claude' else
                       'Token usage retained. Billing estimate unavailable until pricing verified.'})
-    pilot=one('stockindex',1,None,pf)
-    assert pilot['status']=='completed' and pilot.get('tool_calls',0)>0 and pilot['grading_status']=='scored','Pilot failed; no full sweep'
-    print('PILOT',json.dumps({k:pilot.get(k) for k in ['passed','duration_s','tool_calls','input_tokens','cached_input_tokens','output_tokens','estimated_cost_usd']}),flush=True)
+    if first:
+        pilot=one(*first,None,pf)
+        assert pilot['status']=='completed' and pilot.get('tool_calls',0)>0 and pilot['grading_status']=='scored','Pilot failed; no full sweep'
+        print('PILOT',json.dumps({k:pilot.get(k) for k in ['passed','duration_s','tool_calls','input_tokens','cached_input_tokens','output_tokens','estimated_cost_usd']}),flush=True)
     if args.pilot:return
     subprocess.run([sys.executable,'-m','dabbench.data','--upstream',str(ROOT),'--download'],cwd=PROJECT,check=True)
     manifest=ROOT.parent/'data-manifest.json'
@@ -557,11 +621,14 @@ def main(args):
     sockets=services(PROJECT,ROOT,runtime)
     database_preflight(sockets)
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
-        futures=[pool.submit(one,d,q,sockets,pf) for d,q in tasks if (d,q)!=('stockindex',1)]
+        futures=[pool.submit(one,d,q,sockets,pf) for d,q in tasks if (d,q)!=first]
         for f in concurrent.futures.as_completed(futures):f.result()
     summary=generate(OUT)
     print('FINAL_SUMMARY',json.dumps(summary),flush=True)
-    assert summary['complete'],'Incomplete: review infrastructure or grader failures'
+    if args.questions:   # report.generate's 'complete' means all 104; here every selected task must be scored
+        done=[json.loads((OUT/'runs'/d/f'query{q}'/'result.json').read_text()) for d,q in tasks if (OUT/'runs'/d/f'query{q}'/'result.json').exists()]
+        assert len(done)==len(tasks) and all(r.get('grading_status')=='scored' for r in done),'Incomplete: review infrastructure or grader failures'
+    else:assert summary['complete'],'Incomplete: review infrastructure or grader failures'
     dest=results_dir();shutil.copytree(OUT/'reports',dest,dirs_exist_ok=True)
     shutil.copyfile(OUT/'protocol.json',dest/'protocol.json')
     print('ALL_104_TRIALS_FINISHED',flush=True)
@@ -569,7 +636,7 @@ def main(args):
 def submit(args):
     """Write one Slurm script per harness/model/trial; --pilot submits only preflight+pilot."""
     configure(args.harness,args.model,args.trial,args.budget,args.checks,args.method)
-    opts=f'--harness {HARNESS} --model {MODEL}'+(f' --trial {TRIAL}' if args.trial else '')+(f' --budget {BUDGET}' if BUDGET else '')+(' --checks' if CHECKS else '')+(f' --method {METHOD}' if METHOD else '')
+    opts=f'--harness {HARNESS} --model {MODEL}'+(f' --trial {TRIAL}' if args.trial else '')+(f' --budget {BUDGET}' if BUDGET else '')+(' --checks' if CHECKS else '')+(f' --method {METHOD}' if METHOD else '')+(f' --questions {args.questions}' if getattr(args,'questions',None) else '')
     name=(f'{run_tag(HARNESS,CHECKS,METHOD)}-t{TRIAL}' if args.trial else 'terra-native104')+('-pilot' if args.pilot else '')
     hours='01:00:00' if args.pilot else '08:00:00'   # the account's per-job wall limit is 8 h (a 14 h sqlverify job never started)
     script=PROJECT/'slurm'/(name+'.sbatch');script.parent.mkdir(parents=True,exist_ok=True)
