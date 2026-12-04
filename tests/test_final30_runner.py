@@ -69,15 +69,14 @@ def test_submit_dry_run(fake, capsys):
     assert jobs[0]['job'] == 'n0' and jobs[0]['deps'] == []
     n0_last = n0[-1]['name']
     for b in blocks: assert ['afterok', n0_last] in b['deps']
-    assert jobs[-1]['job'] == 'finalize'
     last_parts = {}
     for j in jobs:
         if j['job'].startswith('b'): last_parts[j['job']] = j['name']
-    assert sorted(fin[0]['deps']) == sorted(['afterany', n] for n in last_parts.values())
+    assert sorted(d for d in fin[0]['deps'] if d[0] == 'afterany') == sorted(['afterany', n] for n in last_parts.values())
     for j in jobs:
         p = Path(j['script']); assert p.exists() and p.parent == F.SLURM_DIR
         body = p.read_text()
-        assert '#SBATCH --account=cse584f26_class' in body and '#SBATCH --time=08:00:00' in body or j['job'] == 'finalize'
+        assert '#SBATCH --account=cse584f26_class' in body and '#SBATCH --time=08:00:00' in body or j['job'] in ('finalize', 'watch')
         assert 'DAB_PREP_ROOT' in body                 # unset: der and fdj/doc use different prep roots
     assert 'final30.py block --job b3' in Path(blocks[3]['script']).read_text()
     # no sbatch was run
@@ -90,7 +89,7 @@ def test_parallel_chain(fake):
     assert ['afterany', b['b0']['name']] in b['b2']['deps'] and not any(d[0] == 'afterany' for d in b['b1']['deps'])
     jobs2 = F.plan_jobs(parallel=2, parts=2)
     conts = [j for j in jobs2 if j['job'] == 'b0' and j['part'] == 2]
-    assert len(conts) == 1 and conts[0]['deps'] == [['afterany', [j for j in jobs2 if j['job'] == 'b0' and j['part'] == 1][0]['name']]]
+    assert len(conts) == 1 and conts[0]['deps'] == [['afterany', [j for j in jobs2 if j['job'] == 'b0' and j['part'] == 1][0]['name']], ['afterok', 'f30-n0-p2']]
 
 
 def test_preflight_aborts_on_binary_hash(fake, monkeypatch):
@@ -210,3 +209,76 @@ def test_finalize_refuses_incomplete(fake):
     out = F.out_dir('gen', 1)
     _result(out, 'cve', 6, 'gen', 1, True)
     with pytest.raises(AssertionError, match='Coverage'): F.finalize_one('gen', 1)
+
+
+# ------------------------------------------------------------------ fix round 1
+
+def test_clean_partial_resets_checker_ledger(fake):
+    from dabcheck.midrun.ledger import Ledger
+    out = F.out_dir('int', 1); folder = out / 'runs/cve/query6'; (folder / 'work').mkdir(parents=True)
+    led = Ledger(out / 'midrun-ledger.json')
+    led.charge('cve/query6', 0.15); led.charge('imdb/query8', 0.05)
+    assert led.remaining('cve/query6') == 0.0
+    assert F.prepare_folder(folder, out) == 'cleaned'
+    assert led.remaining('cve/query6') == pytest.approx(0.15)            # the rerun gets the full per-question budget
+    assert led.remaining('imdb/query8') == pytest.approx(0.10)           # other questions untouched
+    d = json.loads((out / 'midrun-ledger.json').read_text())
+    assert d['total'] == pytest.approx(0.05) and d['excluded'][0]['qkey'] == 'cve/query6'
+    [ex] = list(out.glob('excluded-attempts/*/cve/query6/excluded.json'))
+    assert json.loads(ex.read_text())['ledger_reset'] == {'qkey': 'cve/query6', 'usd': pytest.approx(0.15)}
+
+
+def test_clean_partial_without_ledger(fake):
+    out = F.out_dir('fdj', 1); folder = out / 'runs/cve/query6'; folder.mkdir(parents=True)
+    assert F.prepare_folder(folder, out) == 'cleaned'
+    [ex] = list(out.glob('excluded-attempts/*/cve/query6/excluded.json'))
+    assert json.loads(ex.read_text())['ledger_reset'] is None and not (out / 'midrun-ledger.json').exists()
+
+
+def test_failure_watchers_and_kill_on_invalid_dep(fake):
+    jobs = F.plan_jobs(parallel=2, parts=2)
+    by = {j['name']: j for j in jobs}
+    n0_last = [j for j in jobs if j['job'] == 'n0'][-1]['name']
+    # every job that waits on another is cancelled (not left PENDING) when its dependency can never be satisfied
+    for j in jobs:
+        if j['deps']: assert '#SBATCH --kill-on-invalid-dep=yes' in j['body'], j['name']
+    # continuations and finalize also need N0 to have succeeded (a killed part 1 would otherwise release afterany)
+    for j in jobs:
+        if j['job'].startswith('b') or j['job'] == 'finalize': assert ['afterok', n0_last] in j['deps'], j['name']
+    watch = [j for j in jobs if j['job'] == 'watch']
+    assert {tuple(j['deps'][0]) for j in watch} >= {('afternotok', n0_last)} | {('afternotok', f'f30-b{k}-p2') for k in range(5)} \
+        | {('afternotok', 'f30-finalize')}
+    n0w = [j for j in watch if j['deps'] == [['afternotok', n0_last]]][0]
+    assert 'final30.py mark --marker N0_FAILED' in n0w['body']
+    assert 'final30.py mark --marker BLOCK_FAILED_b3' in [j for j in watch if j['deps'] == [['afternotok', 'f30-b3-p2']]][0]['body']
+    assert all(j['job'] == 'watch' for j in jobs[jobs.index(by['f30-finalize']) + 1:])
+
+
+def test_mark_writes_marker(fake, monkeypatch):
+    monkeypatch.setenv('SLURM_JOB_ID', '42')
+    F.main(['mark', '--marker', 'N0_FAILED', '--job', 'f30-n0-p2'])
+    m = json.loads((F.study_dir() / 'N0_FAILED.json').read_text())
+    assert m['marker'] == 'N0_FAILED' and m['failed_job'] == 'f30-n0-p2' and 'recovery' in m
+
+
+def test_finalize_filter_does_not_overwrite_study_outputs(fake, monkeypatch):
+    monkeypatch.setattr(F, 'RESULTS', fake / 'results')
+    dest = fake / 'results/terra-final30'; dest.mkdir(parents=True)
+    (dest / 'per_question.csv').write_text('full\n'); (dest / 'funnel.json').write_text('{"complete": true}')
+    with pytest.raises(SystemExit): F.main(['finalize', '--code', 'gen', '--trial', '1'])     # incomplete: exit 1
+    assert (dest / 'per_question.csv').read_text() == 'full\n' and json.loads((dest / 'funnel.json').read_text()) == {'complete': True}
+    f = json.loads((dest / 'funnel.gen-t1.json').read_text())
+    assert f['complete'] is False and f['filter'] == {'code': 'gen', 'trial': 1}
+    assert (dest / 'per_question.gen-t1.csv').exists()
+
+
+def test_block_lock(fake, monkeypatch, capsys):
+    monkeypatch.setenv('SLURM_JOB_ID', '7')
+    held = F.block_lock('b1')
+    assert held is not None
+    assert F.block_lock('b1') is None                                    # a second holder is refused
+    assert F.main(['block', '--job', 'b1']) == 0
+    assert 'JOB_LOCKED b1' in capsys.readouterr().out
+    other = F.block_lock('b2'); assert other is not None                 # other blocks are independent
+    held.close(); other.close()
+    again = F.block_lock('b1'); assert again is not None; again.close()

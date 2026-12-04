@@ -17,7 +17,7 @@ Commands (python final30.py <cmd> -h):
   submit     write (and sbatch) N0, then the 5 block jobs (afterok on N0) and one finalize job
 """
 from pathlib import Path
-import argparse, collections, concurrent.futures, csv, datetime, hashlib, importlib.metadata, json, os, random, re, shutil, stat
+import argparse, collections, concurrent.futures, csv, datetime, errno, fcntl, hashlib, importlib.metadata, json, os, random, re, shutil, stat
 import subprocess, sys, tarfile, threading, time
 PROJECT = Path(__file__).resolve().parent
 sys.path.insert(0, str(PROJECT))
@@ -90,6 +90,7 @@ def out_dir(code, trial, pilot=False):
 
 
 def job_root(): return N.METHOD_ARTIFACTS / 'terra-final30-jobs'
+def study_dir(): return N.METHOD_ARTIFACTS / 'terra-final30-status'   # failure markers, block locks
 def folder_of(c, t, d, q, pilot=False): return out_dir(c, t, pilot) / 'runs' / d / f'query{q}'
 
 
@@ -137,16 +138,50 @@ def prepare_folder(folder, out, rerun_infra=False):
     elif folder.exists(): reason, status = 'partial: no result.json (the job ended or failed during the session)', None
     else: return 'new'
     (folder / 'client' / 'auth.json').unlink(missing_ok=True)
+    ledger_reset = reset_ledger(out, folder)
     keyfile = N.KEYS.get('codex')
     _redact(folder, keyfile.read_bytes().strip() if keyfile and keyfile.exists() else None)
     stamp = datetime.datetime.now().strftime('%Y%m%dT%H%M%S') + f'-{os.getpid()}'
     dest = out / 'excluded-attempts' / stamp / folder.parent.name / folder.name
     dest.parent.mkdir(parents=True, exist_ok=True)
     shutil.move(str(folder), str(dest))
-    write(dest / 'excluded.json', {'reason': reason, 'previous_status': status, 'moved_at': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+    if ledger_reset: ledger_reset['moved_to'] = str(dest)
+    write(dest / 'excluded.json', {'reason': reason, 'previous_status': status,
+                                   'ledger_reset': {k: ledger_reset[k] for k in ('qkey', 'usd')} if ledger_reset else None, 'moved_at': datetime.datetime.now(datetime.timezone.utc).isoformat(),
                                    'slurm_job_id': os.getenv('SLURM_JOB_ID')})
     print('EXCLUDED', str(dest), reason, flush=True)
     return 'cleaned'
+
+
+def reset_ledger(out, folder):
+    """The INT/GEN checker ledger (<out>/midrun-ledger.json, dabcheck/midrun/hook.py) charges spend per question; an
+    excluded attempt's spend must not shrink the rerun's budget. Under the ledger's lock: move the question's spend to
+    an `excluded` list and lower `total`. Returns {'qkey', 'usd'} or None (no ledger, or nothing spent)."""
+    path = Path(out) / 'midrun-ledger.json'
+    if not path.exists(): return None
+    from dabcheck.midrun.ledger import locked_json
+    qkey = Path(folder).parent.name + '/' + Path(folder).name
+    with locked_json(path, {'questions': {}, 'total': 0.0}) as d:
+        usd = float(d.get('questions', {}).pop(qkey, 0.0) or 0.0)
+        if not usd: return None
+        d['total'] = round(max(0.0, float(d.get('total', 0.0)) - usd), 9)
+        rec = {'qkey': qkey, 'usd': usd, 'at': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'slurm_job_id': os.getenv('SLURM_JOB_ID')}
+        d.setdefault('excluded', []).append(rec)
+    return dict(rec)
+
+
+def block_lock(job):
+    """An exclusive, non-blocking lock on <study_dir>/locks/<job>.lock, held while the returned file stays open;
+    None if another process (a second job on the same block) holds it."""
+    p = study_dir() / 'locks' / f'{job}.lock'; p.parent.mkdir(parents=True, exist_ok=True)
+    f = open(p, 'a+')
+    try: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError as e:
+        f.close()
+        if e.errno in (errno.EAGAIN, errno.EACCES): return None
+        raise
+    f.seek(0); f.truncate(); f.write(json.dumps({'slurm_job_id': os.getenv('SLURM_JOB_ID'), 'pid': os.getpid(), 'host': os.uname().nodename}) + '\n'); f.flush()
+    return f
 
 
 def is_done(item, pilot=False, rerun_infra=False):
@@ -333,6 +368,10 @@ def job_preflight(sockets, port, jobid):
 def cmd_block(a):
     assert os.getenv('SLURM_JOB_ID'), 'Use a Slurm compute allocation'
     t0, jobid, pilot = time.monotonic(), os.environ['SLURM_JOB_ID'], a.job == 'pilot'
+    lock = block_lock(a.job)
+    if lock is None:
+        print('JOB_LOCKED', a.job, 'another job holds', str(study_dir() / 'locks' / f'{a.job}.lock'), '- exiting without running', flush=True)
+        return 0
     qs = questions(); items = job_items(a.job, qs)
     todo = [i for i in items if not is_done(i, pilot, a.rerun_infra)]
     print('JOB', a.job, 'items', len(items), 'todo', len(todo), flush=True)
@@ -556,14 +595,17 @@ def cmd_finalize(a):
     codes = list(dict.fromkeys(c for c, t in pairs))
     table = per_question(codes, qs, a.pilot)
     dest = RESULTS / ('terra-final30-pilot' if a.pilot else 'terra-final30'); dest.mkdir(parents=True, exist_ok=True)
+    filtered = bool(a.code or a.trial)       # a filtered run never overwrites the study-level files
+    suffix = ('.' + (a.code or 'all') + (f'-t{a.trial}' if a.trial else '')) if filtered else ''
     cols = list(dict.fromkeys(k for r in table for k in r))
-    with (dest / 'per_question.csv').open('w', newline='') as f:
+    with (dest / f'per_question{suffix}.csv').open('w', newline='') as f:
         w = csv.DictWriter(f, fieldnames=cols); w.writeheader(); w.writerows(table)
     funnel = {c: {k: sum(r[k] for r in table if r['code'] == c) for k in ('s', 'trials', 'reach', 'staged_read', 'delivered', 'hook_fires',
                                                                           'command_events', 'round2_ran')} for c in codes}
-    write(dest / 'funnel.json', {'complete': not failed, 'not_finalized': failed, 'per_code': funnel,
+    write(dest / f'funnel{suffix}.json', {'complete': not failed and not filtered, 'not_finalized': failed, 'per_code': funnel,
+                                          'filter': {'code': a.code, 'trial': a.trial} if filtered else None,
                                  'note': 'Inputs for spec Sec. 5: s_m(q) per question in per_question.csv; uptake needs the trace rule + keyword pass.'})
-    print('STUDY', json.dumps({'complete': not failed, 'not_finalized': list(failed)}), flush=True)
+    print('STUDY', json.dumps({'complete': not failed and not filtered, 'filtered': filtered, 'not_finalized': list(failed)}), flush=True)
     if failed and not a.pilot: raise SystemExit(1)
 
 
@@ -573,9 +615,10 @@ def seconds(hms):
     h, m, s = map(int, hms.split(':')); return h * 3600 + m * 60 + s
 
 
-def header(name, time_, cpus=SLURM['cpus'], mem=SLURM['mem']):
+def header(name, time_, cpus=SLURM['cpus'], mem=SLURM['mem'], dependent=False):
     assert seconds(time_) <= seconds(WALL), time_
     return ('#!/bin/bash\n'f'#SBATCH --job-name={name}\n#SBATCH --account={SLURM["account"]}\n#SBATCH --partition={SLURM["partition"]}\n'
+            + ('#SBATCH --kill-on-invalid-dep=yes\n' if dependent else '') +
             f'#SBATCH --cpus-per-task={cpus}\n#SBATCH --mem={mem}\n#SBATCH --time={time_}\n#SBATCH --output={STATUS_DIR}/{name}-%j.log\n'
             f'set -euo pipefail\nmodule load python/3.12.1 singularity\ncd {PROJECT}\n'
             'unset DAB_PREP_ROOT   # fdj/doc read <scratch>/dab-prep-terra, der <scratch>/dab-derived (native104.prep_root)\n')
@@ -591,22 +634,47 @@ def plan_jobs(parallel=PARALLEL, parts=PARTS, blocks=BLOCKS):
     def add(job, part, deps, body, time_=WALL, **kw):
         name = f'f30-{job}' + (f'-p{part}' if part > 1 else '')
         jobs.append({'job': job, 'part': part, 'name': name, 'deps': deps, 'script': str(SLURM_DIR / f'{name}.sbatch'),
-                     'body': header(name, time_, **kw) + body})
+                     'body': header(name, time_, dependent=bool(deps), **kw) + body})
         return name
 
-    def chain(job, first_deps):
+    def chain(job, first_deps, always=()):
         prev = None
         for p in range(1, parts + 1):
-            prev = add(job, p, first_deps if p == 1 else [['afterany', prev]],
+            prev = add(job, p, first_deps if p == 1 else [['afterany', prev]] + list(always),
                        f'{PY} final30.py block --job {job} --wall-s {seconds(WALL)} --parallel {parallel}\n')
         return prev
     n0 = chain('n0', [])
+    need_n0 = [['afterok', n0]]          # with --kill-on-invalid-dep a failed N0 cancels every later job
     last = []
     for k in range(blocks):
-        deps = [['afterok', n0]] + ([['afterany', last[k - parallel]]] if k >= parallel else [])
-        last.append(chain(f'b{k}', deps))
-    add('finalize', 1, [['afterany', n] for n in last], f'{PY} final30.py finalize\n', '04:00:00', cpus=2, mem='16G')
+        deps = need_n0 + ([['afterany', last[k - parallel]]] if k >= parallel else [])
+        last.append(chain(f'b{k}', deps, need_n0))
+    fin = add('finalize', 1, need_n0 + [['afterany', n] for n in last], f'{PY} final30.py finalize\n', '04:00:00', cpus=2, mem='16G')
+    # watchers: run only if the watched job ends non-zero (else cancelled as an invalid dependency); they write a marker
+    for marker, watched in [('N0_FAILED', n0)] + [(f'BLOCK_FAILED_b{k}', n) for k, n in enumerate(last)] + [('FINALIZE_FAILED', fin)]:
+        name = f'f30-watch-{marker.lower()}'
+        jobs.append({'job': 'watch', 'part': 1, 'name': name, 'deps': [['afternotok', watched]], 'script': str(SLURM_DIR / f'{name}.sbatch'),
+                     'body': header(name, '00:10:00', cpus=1, mem='1G', dependent=True)
+                     + f'{PY} final30.py mark --marker {marker} --job {watched}\n'})
     return jobs
+
+
+RECOVERY = {'N0_FAILED': 'N0 did not finish: every block, continuation and finalize job was cancelled (kill-on-invalid-dep). '
+                         'Inspect strict-status/f30-n0*.log and the job summary under terra-final30-jobs/, rerun N0 '
+                         '(sbatch slurm/f30-n0.sbatch), then submit the block jobs again (final30.py submit; finished sessions are skipped).',
+            'FINALIZE_FAILED': 'finalize exited non-zero: run final30.py finalize --status, fix or rerun the incomplete condition-trials, '
+                               'then sbatch slurm/f30-finalize.sbatch without dependencies.'}
+
+
+def cmd_mark(a):
+    """Watcher job body: write <study_dir>/<marker>.json and say so in the log."""
+    rec = {'marker': a.marker, 'failed_job': a.job, 'watcher_slurm_job_id': os.getenv('SLURM_JOB_ID'),
+           'at': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+           'recovery': RECOVERY.get(a.marker, 'the block job and its continuation ended non-zero: see strict-status/f30-<block>*.log and '
+                                              'terra-final30-jobs/<jobid>/summary.json; resubmit the block (it resumes); finalize reports it as NOT_FINALIZED.')}
+    write(study_dir() / f'{a.marker}.json', rec)
+    print(a.marker, json.dumps(rec), flush=True)
+    return rec
 
 
 def write_jobs(jobs):
@@ -656,6 +724,7 @@ def arguments(argv=None):
     s.add_argument('--pilot', action='store_true'); s.add_argument('--rerun-infra', action='store_true')
     s = sub.add_parser('finalize'); s.add_argument('--code', choices=F30.CODES); s.add_argument('--trial', type=int)
     s.add_argument('--pilot', action='store_true'); s.add_argument('--status', action='store_true')
+    s = sub.add_parser('mark'); s.add_argument('--marker', required=True); s.add_argument('--job', required=True)
     s = sub.add_parser('submit'); s.add_argument('--dry-run', action='store_true')
     s.add_argument('--parallel', type=int, default=PARALLEL); s.add_argument('--parts', type=int, default=PARTS)
     return p.parse_args(argv)
@@ -664,7 +733,7 @@ def arguments(argv=None):
 def main(argv=None):
     a = arguments(argv)
     return {'preflight': cmd_preflight, 'pilot': cmd_pilot, 'block': cmd_block, 'task': cmd_task, 'finalize': cmd_finalize,
-            'submit': cmd_submit}[a.cmd](a)
+            'submit': cmd_submit, 'mark': cmd_mark}[a.cmd](a)
 
 
 if __name__ == '__main__':
