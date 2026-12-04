@@ -453,9 +453,12 @@ def one(ds,qid,sockets,pf):
 SUMMED=['input_tokens','cached_input_tokens','cache_write_input_tokens','output_tokens','reasoning_output_tokens',
         'tool_calls','command_calls','command_errors','api_errors','estimated_cost_usd']
 
-def sqlverify_round(folder,work,home,env,cmd,source,answer,key,ds,qid,record,st,commands,grading):
+def sqlverify_round(folder,work,home,env,cmd,source,answer,key,ds,qid,record,st,commands,grading,answer2=None,grading2='grading.json'):
     """Verify the SQL of round 1 harness-side; on a rejection run round 2 and grade its answer instead.
-    Round-1 answer and grade are kept (answer_round1.txt, grading_round1.json, round1_passed)."""
+    Round-1 answer and grade are kept (answer_round1.txt, grading_round1.json, round1_passed).
+    final30 sqv post-step: answer2 (round 2's --output-last-message, `cmd` must name it) and grading2 keep round 2 in
+    separate files, so the round-1 answer file and grading.json stay as they are; default: native behaviour."""
+    answer2=answer2 or answer
     from dabcheck.methods import verify_run,round2_prompt
     try:
         llm,schemas=verifier(ds)
@@ -471,16 +474,16 @@ def sqlverify_round(folder,work,home,env,cmd,source,answer,key,ds,qid,record,st,
     if second is None:return st,commands,grading
     shutil.copyfile(answer,folder/'answer_round1.txt');write(folder/'grading_round1.json',grading)
     (folder/'prompt_round2.txt').write_text(second)
-    answer.write_text('')
+    answer2.write_text('')
     try:
-        status,rc,reason=run_session(folder,work,home,env,cmd,second,'events_round2.jsonl','stderr_round2.log',answer,key)
+        status,rc,reason=run_session(folder,work,home,env,cmd,second,'events_round2.jsonl','stderr_round2.log',answer2,key)
     except Exception as e:status,rc,reason='launcher_error',None,None;record['round2_error']=str(e).replace(key,'[REDACTED]')
     record.update(round2_ran=True,round2_status=status,round2_returncode=rc)
     if status!='completed':   # an infrastructure failure in round 2 keeps the round-1 answer (logged)
-        shutil.copyfile(folder/'answer_round1.txt',answer);record['round2_fallback']='round-1 answer kept'
+        shutil.copyfile(folder/'answer_round1.txt',answer2);record['round2_fallback']='round-1 answer kept'
         return st,commands,grading
     if reason:record['round2_terminal_reason']=reason
-    grading=official_grade(ROOT,ds,qid,answer);write(folder/'grading.json',grading)
+    grading=official_grade(ROOT,ds,qid,answer2);write(folder/grading2,grading)
     st2,commands2=stats(folder/'events_round2.jsonl')
     for k in SUMMED:
         if isinstance(st.get(k),(int,float)) or isinstance(st2.get(k),(int,float)):st[k]=(st.get(k) or 0)+(st2.get(k) or 0)

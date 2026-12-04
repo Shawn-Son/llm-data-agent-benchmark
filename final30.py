@@ -453,58 +453,63 @@ def cmd_task(a):
     return N.one(d, q, sockets, pf)
 
 
-ROUND1_MARK = 'round1.json'   # in an sqv post-step folder: events.jsonl is the base run's copy (spend counts it there)
+ROUND2_FILES = ('verify.json', 'answer_round1.txt', 'grading_round1.json', 'prompt_round2.txt', 'events_round2.jsonl',
+                'stderr_round2.log', 'answer_round2.txt', 'grading_round2.json')   # written into the base folder by the sqv post-step
 
 
 def sqv_post(d, q, sockets, pf, pilot=False):
-    """SQV as a post-step on the base run (configured for sqv). The verifier reads the base run's events; on a rejection
-    round 2 runs in this folder, from a copy of the base run's work state (work/ and client/, as native104's round 2
-    continues in the same folder), through native104.sqlverify_round. The sqv result is the round-2 answer if round 2
-    ran, else the base answer (`source`: round2 / base). The base folder is never changed."""
+    """SQV as a post-step on the base run (configured for sqv), in place as in November: the base session has ended and
+    its result.json / grading.json (with the base answer) are frozen. The verifier reads the base events; on a rejection
+    round 2 runs in the base folder (work/ as the base session left it) through native104.sqlverify_round, its files
+    kept apart (events_round2.jsonl, answer_round2.txt, grading_round2.json, ...). The sqv record lives in its own opaque
+    folder, points to the base folder and holds the final answer and grading: the round-2 answer if round 2 ran and
+    completed (`source`: round2), else the base answer (`source`: base). A round-2 infrastructure failure keeps the
+    round-1 answer with status completed (native104 behaviour) and is logged as round2_failed."""
     base = folder_of('base', 1, d, q, pilot)
     try: brec = json.loads((base / 'result.json').read_text())
     except (OSError, ValueError): raise SystemExit(f'sqv post-step {d}:{q}: no base result in {base} (the base run must finish first)')
     folder = N.OUT / 'runs' / d / f'query{q}'
     if (folder / 'result.json').exists(): return json.loads((folder / 'result.json').read_text())
-    folder.mkdir(parents=True, exist_ok=False)
+    left = [n for n in ROUND2_FILES if (base / n).exists()]
+    if left:     # an interrupted earlier post-step: kept (spend still counts it), never overwritten
+        dest = base / 'excluded-round2' / (datetime.datetime.now().strftime('%Y%m%dT%H%M%S') + f'-{os.getpid()}')
+        dest.mkdir(parents=True)
+        for n in left: shutil.move(str(base / n), str(dest / n))
+        print('EXCLUDED_ROUND2', str(dest), flush=True)
+    folder.mkdir(parents=True, exist_ok=True)
     t0 = time.monotonic()
-    shutil.copytree(base / 'work', folder / 'work', symlinks=True)
-    if (base / 'client').is_dir():
-        shutil.copytree(base / 'client', folder / 'client', symlinks=True, ignore=shutil.ignore_patterns('auth.json', 'plugins'))
-    for n in ('events.jsonl', 'prompt.txt', 'stderr.log', 'commands.json'):
-        if (base / n).exists(): shutil.copyfile(base / n, folder / n)
+    frozen = {n: digest(base / n) for n in ('result.json', 'grading.json') if (base / n).exists()}
     grading = json.loads((base / 'grading.json').read_text()) if (base / 'grading.json').exists() else \
         {'status': brec.get('grading_status'), 'passed': brec.get('passed')}
-    write(folder / 'grading.json', grading)
-    write(folder / ROUND1_MARK, {'source': 'base', 'base_run': F30.run_id('base', 1), 'base_folder': str(base),
-                                 'base_result_sha256': digest(base / 'result.json'), 'base_status': brec.get('status'),
-                                 'note': 'events.jsonl, prompt.txt, work/ and client/ are copies of the base run; spend counts the base events there'})
-    work, home, env = N.setup(folder, d, sockets)       # this job's sockets/port; config.toml for this folder's work/
-    answer = work / 'answer.txt'
-    if not answer.exists(): answer.write_text(brec.get('answer') or '')
-    source = (folder / 'prompt.txt').read_text()
-    record = {k: v for k, v in brec.items() if k not in ('source', 'base_run', 'hook', 'hook_args', 'bypass_hook_trust')}
+    record = {k: v for k, v in brec.items() if k not in ('source', 'base_run', 'base_folder', 'hook', 'hook_args', 'bypass_hook_trust')}
     record.update(trial=N.TRIAL, condition=N.condition(), method='sqv', method_inputs_staged=None, round1_source='base',
-                  base_run=F30.run_id('base', 1), base_result_sha256=digest(base / 'result.json'), base_duration_s=brec.get('duration_s'),
-                  post_slurm_job_id=os.getenv('SLURM_JOB_ID'), post_started_at=datetime.datetime.now(datetime.timezone.utc).isoformat())
+                  base_run=F30.run_id('base', 1), base_folder=str(base), base_answer=brec.get('answer'), base_frozen_sha256=frozen,
+                  base_duration_s=brec.get('duration_s'), post_slurm_job_id=os.getenv('SLURM_JOB_ID'),
+                  post_started_at=datetime.datetime.now(datetime.timezone.utc).isoformat())
     write(folder / 'manifest.json', record)
-    st, commands = stats(folder / 'events.jsonl')
+    st, commands = stats(base / 'events.jsonl')
     st['estimated_cost_usd'] = None
+    answer, answer2 = base / 'work' / 'answer.txt', base / 'answer_round2.txt'
     if brec.get('status') == 'completed':
+        work, home, env = N.setup(base, d, sockets)       # this job's sockets/port; config.toml for the base work/
+        if not answer.exists(): answer.write_text(brec.get('answer') or '')
         prepare_verifier()
         key = N.KEYS['codex'].read_text().strip()
-        st, commands, grading = N.sqlverify_round(folder, work, home, env, N.agent_command(work, home, answer), source, answer, key,
-                                                  d, q, record, st, commands, grading)
-    if record.get('round2_ran') and record.get('round2_status') != 'completed':
-        record['status'] = record['round2_status']      # infrastructure failure in round 2: rerun with --rerun-infra
-    write(folder / 'commands.json', commands)
-    source_ = 'round2' if record.get('round2_ran') and not record.get('round2_fallback') else 'base'
-    record.update(source=source_, answer=answer.read_text(), grading_status=grading['status'],
+        st, commands, grading = N.sqlverify_round(base, work, home, env, N.agent_command(work, home, answer2),
+                                                  (base / 'prompt.txt').read_text(), answer, key, d, q, record, st, commands, grading,
+                                                  answer2=answer2, grading2='grading_round2.json')
+        shutil.rmtree(home / '.tmp' / 'plugins', ignore_errors=True)
+    changed = [n for n, h in frozen.items() if digest(base / n) != h]
+    assert not changed, f'base run changed by the post-step: {changed}'
+    ran = bool(record.get('round2_ran'))
+    record['round2_failed'] = ran and record.get('round2_status') != 'completed'
+    final = answer2.read_text() if ran and not record['round2_failed'] else brec.get('answer')
+    write(folder / 'commands.json', commands); write(folder / 'grading.json', grading)
+    record.update(source='round2' if ran and not record['round2_failed'] else 'base', answer=final, grading_status=grading['status'],
                   passed=grading['passed'] if record['status'] == 'completed' else None,
                   duration_s=(brec.get('duration_s') or 0) + time.monotonic() - t0,
                   finished_at=datetime.datetime.now(datetime.timezone.utc).isoformat(), **st)
     write(folder / 'result.json', record); write(folder / 'manifest.json', record)
-    shutil.rmtree(folder / 'client' / '.tmp' / 'plugins', ignore_errors=True)
     print('RESULT', d, q, record['status'], record['passed'], flush=True)
     return record
 
@@ -535,8 +540,10 @@ def fill_from_base(code, pilot=False):
 
 
 def _fields_folder(f, r):
-    """The folder whose files describe the run: the base folder for an FDJ/DOC result filled from the base run."""
-    return Path(r['base_folder']) if r.get('source') == 'base' and r.get('base_folder') and r.get('method') in REACH else Path(f)
+    """The folder whose files describe the run: the base folder for an FDJ/DOC result filled from the base run, and for
+    an sqv record (both rounds live in the base folder)."""
+    if r.get('base_folder') and ((r.get('source') == 'base' and r.get('method') in REACH) or r.get('method') == 'sqv'): return Path(r['base_folder'])
+    return Path(f)
 
 
 # ------------------------------------------------------------------ isolation probe (midrun go-no-go item 6, for Codex)
@@ -628,17 +635,34 @@ def _events_usage(path):
     return i, o
 
 
-def _session_cost(folder):
-    """(agent USD at the nominal terra price, cached input counted at the full input price; SQV verifier USD)."""
+def _agent_usd(paths):
     from dabcheck.llm import NOMINAL_PRICE
     pi, po = NOMINAL_PRICE[PRICE_MODEL]
-    i, o = 0, 0
-    copied = (Path(folder) / ROUND1_MARK).exists()     # sqv post-step: events.jsonl is the base run's, counted there
-    for n in (('events_round2.jsonl',) if copied else ('events.jsonl', 'events_round2.jsonl')):
-        a, b = _events_usage(Path(folder) / n); i += a; o += b
-    try: verify = float(json.loads((Path(folder) / 'verify.json').read_text()).get('cost_usd') or 0)
-    except (OSError, ValueError): verify = 0.0
-    return (i * pi + o * po) / 1e6, verify
+    i = o = 0
+    for p in paths:
+        a, b = _events_usage(p); i += a; o += b
+    return (i * pi + o * po) / 1e6
+
+
+def _verify_usd(paths):
+    v = 0.0
+    for p in paths:
+        try: v += float(json.loads(Path(p).read_text()).get('cost_usd') or 0)
+        except (OSError, ValueError): pass
+    return v
+
+
+def _session_cost(folder):
+    """(agent USD at the nominal terra price, cached input counted at the full input price; SQV verifier USD), both
+    rounds, interrupted round-2 attempts (excluded-round2/) included."""
+    f = Path(folder); r2 = [f] + sorted(f.glob('excluded-round2/*'))
+    return _agent_usd([f / 'events.jsonl'] + [x / 'events_round2.jsonl' for x in r2]), _verify_usd([x / 'verify.json' for x in r2])
+
+
+def _round2_cost(folder):
+    """The sqv post-step's share of a base folder: round-2 agent USD and verifier USD."""
+    f = Path(folder); r2 = [f] + sorted(f.glob('excluded-round2/*'))
+    return _agent_usd([x / 'events_round2.jsonl' for x in r2]), _verify_usd([x / 'verify.json' for x in r2])
 
 
 class SpendUnreadable(Exception):
@@ -724,7 +748,12 @@ def spend(pilot=False):
         for f in list(rd.glob('runs/*/query*')) + list(rd.glob('excluded-attempts/*/*/query*')):
             if not f.is_dir(): continue
             a, v = _session_cost(f)
-            pc['agent_usd'] += a; pc['method_usd'] += v; agent += a; method += v
+            agent += a; method += v
+            if code == 'base':     # the sqv post-step runs round 2 in the base folder: its cost is sqv's
+                a2, v2 = _round2_cost(f); a -= a2; v -= v2
+                sq = per_code.setdefault('sqv', {'usd': 0.0, 'agent_usd': 0.0, 'method_usd': 0.0, 'finished': 0, 'running': 0})
+                sq['agent_usd'] += a2; sq['method_usd'] += v2
+            pc['agent_usd'] += a; pc['method_usd'] += v
             if f.parent.parent.name == 'runs' and not (f / 'probe.json').exists():   # a finished isolation probe: counted, not running
                 if (f / 'result.json').exists(): finished.append(a); pc['finished'] += 1
                 elif _recent(f, now): running += 1; pc['running'] += 1
@@ -940,7 +969,8 @@ def _events(folder): return _jsonl(Path(folder) / 'events.jsonl') + _jsonl(Path(
 
 def run_fields(folder, code, record):
     """Funnel inputs of one run (both rounds): hook log counts, staged files read, event counts, reach."""
-    folder = Path(folder); rows = _jsonl(folder / 'midrun_checks.jsonl'); ev = _events(folder)
+    folder = Path(folder); rows = _jsonl(folder / 'midrun_checks.jsonl')
+    ev = _jsonl(folder / 'events.jsonl') if code == 'base' else _events(folder)   # base: round 1 only (round 2 is sqv's)
     steps = {(str(r.get('round', 1)), r.get('step')) for r in rows if r.get('step') is not None}
     out = {'hook_rows': len(rows), 'hook_fires': len(steps),
            'delivered': sum(bool(r.get('delivered')) for r in rows),

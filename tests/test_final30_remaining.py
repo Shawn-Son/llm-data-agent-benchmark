@@ -26,10 +26,11 @@ def usd(i, o): return (i * PI + o * PO) / 1e6
 
 class FakeCodex:
     calls = []
+    rc = 0
 
     def __init__(self, cmd, cwd=None, env=None, stdin=None, stdout=None, stderr=None, text=None, start_new_session=None):
         self.cmd, self.stdout, self.env, self.returncode = list(cmd), stdout, env or {}, None
-        FakeCodex.calls.append({'cmd': self.cmd, 'cwd': Path(cwd)})
+        FakeCodex.calls.append({'cmd': self.cmd, 'cwd': Path(cwd), 'env': dict(env or {})})
 
     def communicate(self, source, timeout=None):
         FakeCodex.calls[-1]['stdin'] = source
@@ -38,8 +39,8 @@ class FakeCodex:
         for k in range(20): (plug / f'f{k}.json').write_text('{}')
         for e in [{'type': 'turn.completed', 'usage': {'input_tokens': 300, 'cached_input_tokens': 0, 'output_tokens': 9}}]:
             self.stdout.write(json.dumps(e) + '\n')
-        Path(self.cmd[self.cmd.index('--output-last-message') + 1]).write_text('57')
-        self.returncode = 0
+        if FakeCodex.rc == 0: Path(self.cmd[self.cmd.index('--output-last-message') + 1]).write_text('57')
+        self.returncode = FakeCodex.rc
         return None, None
 
 
@@ -108,30 +109,77 @@ def _verifier(fake, monkeypatch, accept):
     monkeypatch.setattr(F, 'prepare_verifier', lambda: None)
     monkeypatch.setattr(N, 'official_grade', lambda root, ds, q, a: {'status': 'scored', 'passed': Path(a).read_text() == '57'})
     key = fake / 'key'; key.write_text('sk-test\n'); monkeypatch.setitem(N.KEYS, 'codex', key)
-    FakeCodex.calls = []
+    FakeCodex.calls = []; FakeCodex.rc = 0
     monkeypatch.setattr(N.subprocess, 'Popen', FakeCodex)
 
 
-def test_sqv_post_step_round_two_in_own_folder(fake, monkeypatch):
+FROZEN = ('result.json', 'grading.json', 'prompt.txt', 'events.jsonl', 'work/answer.txt')
+
+
+def test_sqv_post_step_round_two_in_place(fake, monkeypatch):
     base = _base_session(fake)
-    before = {p.relative_to(base): p.read_bytes() for p in base.rglob('*') if p.is_file()}
+    frozen = {n: (base / n).read_bytes() for n in FROZEN}
+    round1_fields = F.run_fields(base, 'base', json.loads((base / 'result.json').read_text()))
     _verifier(fake, monkeypatch, accept=False)
     F.configure('sqv', 1)
     rec = F.sqv_post('toy', 1, None, {'binary_sha256': 'b8a11fedf24b'})
     folder = N.OUT / 'runs/toy/query1'
     assert folder != base and C.run_id('sqv', 1) in str(folder)
     [call] = FakeCodex.calls
-    assert call['cwd'] == folder / 'work' and (folder / 'work/analysis.py').read_text() == 'print(42)\n'   # base work state
-    v = json.loads((folder / 'verify.json').read_text())
-    assert call['stdin'] == round2_prompt((base / 'prompt.txt').read_text(), '42', v) == (folder / 'prompt_round2.txt').read_text()
-    assert rec['source'] == 'round2' and rec['passed'] is True and rec['round1_passed'] is False and rec['round2_ran'] is True
-    assert json.loads((folder / 'result.json').read_text())['source'] == 'round2' and (folder / 'answer_round1.txt').read_text() == '42'
-    assert {p.relative_to(base): p.read_bytes() for p in base.rglob('*') if p.is_file()} == before          # base untouched
-    assert not (folder / 'client/.tmp/plugins').exists()
-    # spend: the copied round-1 events are not counted twice
+    assert call['cwd'] == base / 'work'                                                       # in place, as in November
+    v = json.loads((base / 'verify.json').read_text())
+    assert call['stdin'] == round2_prompt(frozen['prompt.txt'].decode(), '42', v) == (base / 'prompt_round2.txt').read_text()
+    # isolation: no method word in the round-2 prompt, command line or the environment the agent gets
+    changed = {k: v for k, v in call['env'].items() if os.environ.get(k) != v}
+    assert leaks(call['stdin']) == [] and leaks(' '.join(call['cmd']).replace(str(fake), '')) == []
+    assert leaks(' '.join(f'{k}={v}' for k, v in changed.items()).replace(str(fake), '')) == [] and 'SLURM_JOB_NAME' not in call['env']
+    # the base run stays frozen; round 2 has its own files in the base folder
+    assert {n: (base / n).read_bytes() for n in FROZEN} == frozen
+    assert (base / 'answer_round2.txt').read_text() == '57' and json.loads((base / 'grading_round2.json').read_text())['passed'] is True
+    assert (base / 'events_round2.jsonl').exists() and not (base / 'client/.tmp/plugins').exists()
+    # the sqv record: own opaque folder, pointing to the base folder, with the final answer and grading
+    assert rec['source'] == 'round2' and rec['passed'] is True and rec['answer'] == '57' and rec['round1_passed'] is False
+    assert rec['round2_ran'] is True and not rec.get('round2_failed') and rec['base_folder'] == str(base)
+    assert json.loads((folder / 'result.json').read_text())['source'] == 'round2' and json.loads((folder / 'grading.json').read_text())['passed'] is True
+    assert not (folder / 'work').exists() and not (folder / 'events.jsonl').exists()
+    # base row (noise figure) and FDJ/DOC fills read the frozen base result and round 1 only
+    assert F.run_fields(base, 'base', json.loads((base / 'result.json').read_text())) == round1_fields
+    monkeypatch.setattr(F, 'questions', lambda: [('toy', 1)]); monkeypatch.setattr(F, 'REACH', {'fdj': [], 'doc': []})
+    F.fill_from_base('fdj')
+    filled = json.loads((F.out_dir('fdj', 1) / 'runs/toy/query1/result.json').read_text())
+    assert filled['answer'] == '42' and filled['passed'] is False
+    # sqv funnel reads both rounds from the base folder
+    sq = F.run_fields(F._fields_folder(folder, rec), 'sqv', rec)
+    assert sq['command_events'] >= round1_fields['command_events']
+    # spend: every session once; round 2 and the verifier are attributed to sqv
     sp = F.spend()
-    base_agent = F._session_cost(base)[0]
+    base_agent = F._session_cost(base)[0] - usd(300, 9)
     assert sp['agent_usd'] == pytest.approx(base_agent + usd(300, 9))
+    assert sp['per_code']['sqv']['agent_usd'] == pytest.approx(usd(300, 9)) and sp['per_code']['base']['agent_usd'] == pytest.approx(base_agent)
+
+
+def test_sqv_round_two_failure_keeps_round_one(fake, monkeypatch):
+    base = _base_session(fake)
+    frozen = {n: (base / n).read_bytes() for n in FROZEN}
+    _verifier(fake, monkeypatch, accept=False); FakeCodex.rc = 1
+    F.configure('sqv', 1)
+    rec = F.sqv_post('toy', 1, None, {'binary_sha256': 'b8a11fedf24b'})
+    assert rec['status'] == 'completed' and rec['round2_ran'] is True and rec['round2_failed'] is True
+    assert rec['answer'] == '42' and rec['passed'] is False and rec['source'] == 'base' and rec['round2_fallback']
+    assert {n: (base / n).read_bytes() for n in FROZEN} == frozen
+
+
+def test_sqv_rerun_keeps_spend_of_an_interrupted_round_two(fake, monkeypatch):
+    base = _base_session(fake)
+    (base / 'events_round2.jsonl').write_text(json.dumps({'type': 'turn.completed', 'usage': {'input_tokens': 1000, 'output_tokens': 0}}) + '\n')
+    (base / 'verify.json').write_text(json.dumps({'cost_usd': 0.01}))
+    before = F.spend()
+    _verifier(fake, monkeypatch, accept=True)
+    F.configure('sqv', 1)
+    F.sqv_post('toy', 1, None, {'binary_sha256': 'b8a11fedf24b'})
+    after = F.spend()
+    assert after['agent_usd'] == pytest.approx(before['agent_usd']) and after['method_usd'] >= before['method_usd']
+    assert list(base.glob('excluded-round2/*/events_round2.jsonl'))
 
 
 def test_sqv_post_step_without_rejection_is_the_base_run(fake, monkeypatch):
