@@ -530,7 +530,7 @@ def spend(pilot=False):
             if not f.is_dir(): continue
             a, v = _session_cost(f)
             pc['agent_usd'] += a; pc['method_usd'] += v; agent += a; method += v
-            if f.parent.parent.name == 'runs':
+            if f.parent.parent.name == 'runs' and not (f / 'probe.json').exists():   # a finished isolation probe: counted, not running
                 if (f / 'result.json').exists(): finished.append(a); pc['finished'] += 1
                 else: running += 1; pc['running'] += 1
     for pc in per_code.values(): pc['usd'] = pc['agent_usd'] + pc['method_usd']

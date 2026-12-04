@@ -156,3 +156,11 @@ def test_spend_stop_marker_written_atomically(fake, monkeypatch):
     F.spend_stop('a0', '1', 1.0, F.spend(), False, None)
     [(tmp, dest)] = [x for x in seen if x[1].endswith('SPEND_STOP.json')]
     assert str(os.getpid()) in tmp and json.loads(Path(dest).read_text())['cap_usd'] == 1.0
+
+
+def test_isolation_session_is_not_running(fake):
+    f = F.probe_folder('int', 'cve', 1)
+    _session(f, [(100_000, 1_000)], result=False)
+    (f / 'probe.json').write_text(json.dumps({'passed': True}))                # the probe writes probe.json, not result.json
+    s = F.spend(pilot='pilot')
+    assert s['running'] == 0 and s['reserved_usd'] == 0 and s['agent_usd'] == pytest.approx(usd(100_000, 1_000))

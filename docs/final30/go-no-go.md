@@ -28,3 +28,20 @@ log `~/dab-final30/strict-status/f30-pilot-226140.log`. Everything below was rea
 - If item 3 is accepted: spec Sec. 4 to state that Codex runs no PostToolUse hook for a command still running at its yield window, and that `command_events - hook_fires` is reported per run.
 
 Decision: **NO-GO** for the sweep from this state. Item 10 (isolation) must be fixed and the pilot re-checked. Item 9 needs live evidence of round 2 or an explicit ruling. Item 7 waits for job 223466 and a fresh preflight. Item 3 needs a ruling. Tag `final30-freeze` not created.
+
+## Pilot 2 (2026-12-04, after scope change)
+
+Code: the isolation fixes (496558d, e45fc56) and the scope change (08d0005); study scope in spec Sec. 8 "Scope change
+2026-12-04": 6 methods x 1 run, phase A then phase B, spend stop. Both pilot jobs are discarded from the study. The
+numbers below are as recorded by the controller from the job outputs.
+
+| # | Item | Status | Evidence |
+|---|---|---|---|
+| 1 | Binary | GO | b8a11fedf24b..., codex-cli 0.166.0 |
+| 2 | Isolation probe (item 10 above; midrun item 6) | **GO (PASS)** | Job 259558, int setup on cve q1, opaque folder `terra-final30-pilot/r-<hex>`. `probe.json`: pid_count 5 (own PID namespace), leaks {}, other_runs_seen []. Reads refused: `../card.json`, `../midrun_checks.jsonl`, `../manifest.json`, `../client/hook-args.json` |
+| 3 | SQV round 2 (item 9 above) | **GO (live evidence)** | Job 259559: music_brainz_20k q2 and stockmarket q1 both completed; round2_ran 1, so the verifier rejected and the second `codex exec` ran under the Codex harness. Spend $0.235 (final30.py spend). Unit test: `tests/test_final30_sqv_round2.py` |
+| 4 | Hook coverage (item 3 above) | GO-WITH-NOTE (unchanged) | Codex runs no PostToolUse hook for a command still running at its 30 s yield window; `command_events - hook_fires` is reported per run |
+| 5 | PRB / GEN live delivery (items 5, 6 above) | GO-WITH-NOTE (unchanged) | PRB delivery not exercised live (unit tests only); GEN is dropped by the scope change |
+| 6 | FDJ (item 7 above) | GO-WITH-NOTE (scope change) | cve FDJ joins not built (budget): FDJ on cve gets the baseline prompt; reported separately as "no treatment" |
+
+Decision: **GO for phase A and phase B** (`final30.py submit --cap-usd <X>`), with the notes above.
