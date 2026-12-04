@@ -254,3 +254,27 @@ def test_constant_canonicalizer_rejected(toy):
     log = []
     assert search_reader(c, vals, '', llm, partner_values=partner, log=log) is None
     assert 'distinct' in log[-1]['reason']
+
+
+def test_identity_canonicalizer_rejected(toy):
+    # every key candidate already gains >= 10 points under normalization, so the gate must use EXACT overlap:
+    # an unchanged-value reader gives no exact join and is rejected
+    c = [c for c in candidates(toy) if c.kind == 'join_key'][0]
+    ident = '```python\nFIELDS = {"canonical": "str"}\ndef read(value):\n    return {"canonical": value}\n```'
+    llm = MockLLM(lambda u, s, t: ident if t == 'der.write' else json.dumps({'correct': True, 'reason': 'ok'}))
+    log = []
+    assert search_reader(c, toy.column(c.alias, c.table, c.column, distinct=False), '', llm,
+                         partner_values=toy.column(*c.partner), log=log) is None
+    assert 'exact' in log[-1]['reason']
+
+
+def test_parse_reader_rejects_case_duplicate_fields():
+    from dabcheck.derived.search import parse_reader
+    src, fields, err = parse_reader('```python\nFIELDS = {"forks": "int", "Forks": "int"}\ndef read(value):\n    return {}\n```')
+    assert src is None and 'case' in err
+
+
+def test_readme_says_distinct_values_judged(toy, tmp_path):
+    out = tmp_path / 'out' / 'derived' / 'toy'
+    build_dataset(toy, out, MockLLM(_handler(FORKS_OK)), budget_usd=5.0)
+    assert 'distinct values' in (out / 'README.md').read_text()

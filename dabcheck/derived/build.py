@@ -61,7 +61,7 @@ def readme(dataset: str, entries: List[Dict[str, Any]]) -> str:
            'For each such column an LLM wrote a small reader program from the column name, the database description and '
            '30 sample values; the program was run on every value of the column and kept only if it passed a check on '
            'the data: at least 50% of rows with every field filled, extracted numbers whose digits are a number written '
-           'in the text, for join keys a better match with the other table, and at least 95% correct on 30 random rows '
+           'in the text, for join keys at least 10 points more source values equal to a value of the other table, and at least 95% correct on 30 random distinct values '
            'judged by the LLM. The original databases are unchanged and remain the reference; these tables are '
            'machine-generated and may contain errors.', '']
     if not acc: out += ['No column passed the check; there are no derived tables.', '']
@@ -87,7 +87,7 @@ def readme(dataset: str, entries: List[Dict[str, Any]]) -> str:
                 out.append(f"Digit check: {ch['numeric_rows'] - ch['digit_fail_rows']} of {ch['numeric_rows']} rows with a number "
                            f"passed (the number's digits are written in the text).")
         out += [f"Coverage: {e['coverage']:.1%} of rows have every field. Judged precision: {ch.get('judged_correct')}/"
-                f"{ch.get('judged')} ({e['precision']:.1%}) on random rows. Rounds of program search: {e['rounds']}.",
+                f"{ch.get('judged')} ({e['precision']:.1%}) on 30 random distinct values (not weighted by row count). Rounds of program search: {e['rounds']}.",
                 'Caveats: precision is judged by an LLM on a small sample; rows outside the sample can be wrong, and a '
                 'NULL field means the reader found nothing, not that the value is absent. Check suspicious rows against '
                 'the source table.', '', 'Reader program:', '', '```python', e['source'].strip(), '```', '']

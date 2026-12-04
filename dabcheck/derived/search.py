@@ -7,8 +7,9 @@ mechanical checks pass):
   coverage   share of rows whose output has every field non-null, >= 0.5;
   digits     numbers (int/float fields): the digits of the extracted value equal the digits of a number written in the
              source text ('30,522' -> 30522 passes, 522 fails); at most 1% of numeric rows may fail;
-  key rise   join keys: the reader is a canonicalizer {"canonical": str}; the overlap of key_norm(canonical) with the
-             partner's key_norm values must exceed the raw source-vs-partner overlap by >= 10 points, and the canonical
+  key rise   join keys: the reader is a canonicalizer {"canonical": str}; the EXACT overlap of canonical with the
+             partner's values must exceed the raw source-vs-partner overlap by >= 10 points (the agent joins by equality;
+             a key_norm gate would pass an identity reader, since every candidate gains that under key_norm), and the canonical
              keys must stay distinct (>= 20% as many keys as values, no key on more than 20% of values: a constant
              canonicalizer passes the overlap check; first cluster run);
   precision  the LLM judges 30 seeded random rows (value + output) -> {"correct", "reason"}; precision >= 0.95.
@@ -135,6 +136,7 @@ def parse_reader(reply: str) -> Tuple[Optional[str], Optional[Dict[str, str]], s
     if not isinstance(fields, dict) or not fields: return None, None, 'no FIELDS dict'
     if not all(isinstance(k, str) and k.isidentifier() and v in TYPES for k, v in fields.items()):
         return None, None, f'FIELDS must map identifier names to one of {TYPES}'
+    if len({k.lower() for k in fields}) != len(fields): return None, None, 'FIELDS names must differ in more than letter case'
     return src, dict(fields), ''
 
 
@@ -287,12 +289,14 @@ def search_reader(c: Candidate, values: List[str], description: str, llm, rounds
                 if len(canon) >= 10 and (len(set(canon)) < MIN_DISTINCT_RATIO * len(canon) or top > MAX_TOP_SHARE):
                     problems.append(f'canonical keys are not distinct enough ({len(set(canon))} distinct for {len(canon)} values; '
                                     f'the most common covers {top:.0%}): different entities must keep different keys')
-            if ov['canonical_norm'] - ov['raw'] < KEY_RISE:
-                problems.append(f"normalized overlap of canonical with {'.'.join(c.partner)} is {ov['canonical_norm']:.1%}, "
-                                f"not >= 10 points above the raw overlap {ov['raw']:.1%}")
-                pn = {key_norm(v) for v in pdist}
-                failing += [(v, outputs[v], 'canonical does not match any partner key')
-                            for v in distinct if outputs[v] and key_norm(outputs[v].get('canonical')) not in pn][:N_FEEDBACK]
+            # exact: the README tells the agent to join keymap.canonical = partner by equality, and every key
+            # candidate already gains >= 10 points under key_norm, so a normalized gate would pass an identity reader
+            if ov['canonical_exact'] - ov['raw'] < KEY_RISE:
+                problems.append(f"exact overlap of canonical with {'.'.join(c.partner)} is {ov['canonical_exact']:.1%}, "
+                                f"not >= 10 points above the raw overlap {ov['raw']:.1%} (canonical must equal a partner value exactly)")
+                pset = set(pdist)
+                failing += [(v, outputs[v], 'canonical does not equal any partner key exactly')
+                            for v in distinct if outputs[v] and str(outputs[v].get('canonical')) not in pset][:N_FEEDBACK]
         if problems:
             show = (failing + random.Random(rnd).sample(nulls, min(len(nulls), N_FEEDBACK)))[:N_FEEDBACK]
             rec.update(passed=False, reason='; '.join(problems)); log.append(rec)
