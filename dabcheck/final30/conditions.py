@@ -5,7 +5,7 @@ the task's CODEX_HOME and the shared prompt footer; fdj/doc/der stage files befo
 native104.sqlverify_round after the run. Kept free of heavy imports: dabcheck.midrun.steps imports this module.
 """
 from __future__ import annotations
-import json, shlex, sys
+import hashlib, json, shlex, shutil, sys
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[2]
@@ -52,3 +52,20 @@ def install_hook(home: Path, folder: Path, code: str, model: str, checker: int =
 def task_prompt(source: str, code: str) -> str:
     """The task prompt plus the shared footer for hooked codes; unchanged otherwise."""
     return source.rstrip('\n') + FOOTER if code in HOOKED else source
+
+
+CARDED = ('int', 'gen')      # codes whose hook checks steps against the frozen intent card
+
+
+def stage_card(cards: Path, folder: Path, ds: str, q: int):
+    """Copy the frozen card <cards>/<ds>/query<q>.json (or an empty card) to <folder>/card.json, where the hook reads
+    it (midrun104.stage_card does the same for the Claude study). Returns (status, sha256)."""
+    src, dest = Path(cards) / ds / f'query{q}.json', Path(folder) / 'card.json'
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if src.exists(): shutil.copyfile(src, dest)
+    else:
+        from dabcheck.midrun.card import empty_card
+        dest.write_text(json.dumps(empty_card('no frozen card at ' + str(src)), indent=2) + '\n')
+    try: status = json.loads(dest.read_text()).get('status')
+    except ValueError: status = 'invalid'
+    return status, hashlib.sha256(dest.read_bytes()).hexdigest()

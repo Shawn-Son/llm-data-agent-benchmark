@@ -84,6 +84,7 @@ def prep_root():
 def sqlverify_active():return METHOD=='sqlverify' or (is_final30() and METHOD=='sqv')
 
 def hooked():return is_final30() and METHOD in F30.HOOKED
+def final30_cards():return SCRATCH/'dab-final30'/'cards'   # frozen INT/GEN intent cards (final30 Task 6)
 
 def select_tasks(tasks,path):
     """Keep only the (dataset, query) pairs listed in a questions file ({"questions": [{"dataset", "query"}, ...]}),
@@ -113,7 +114,7 @@ def protected_paths():
             for k in range(1,REPEATS+1):
                 d=root/f'terra-final30-{c}'/f'trial{k}'
                 if d!=OUT:paths.append(d)
-    paths+=[METHOD_ARCHIVES]
+    paths+=[METHOD_ARCHIVES,final30_cards().parent]
     return paths
 
 def setup(folder,dataset,sockets):
@@ -134,6 +135,7 @@ def setup(folder,dataset,sockets):
         from dabcheck.methods import stage_prep
         stage_prep(prep_root(),prep_method(),dataset,work)  # dataset-level outputs computed before the sweep; None if nothing usable
     if hooked():F30.install_hook(home,folder,METHOD,MODEL,int(os.environ.get(F30.CHECKER_ENV,'2')))  # $CODEX_HOME/hooks.json
+    if hooked() and METHOD in F30.CARDED:F30.stage_card(final30_cards(),folder,dataset,int(folder.name[len('query'):]))  # <folder>/card.json, read by the hook
     rules={str(BIN.resolve().parent):'read',':minimal':'read',str(work):'write',str(PROJECT/'strict/.venv'):'read',
            str(Path(sys.executable).resolve().parent.parent):'read'}
     for p in ['/sw','/etc','/usr','/lib','/lib64','/bin','/sbin']:
@@ -414,6 +416,9 @@ def one(ds,qid,sockets,pf):
     if METHOD:record.update(method=METHOD,method_inputs_staged=staged if not sqlverify_active() else None)
     if hooked():record.update(hook=F30.hook_command(folder,METHOD,MODEL,int(os.environ.get(F30.CHECKER_ENV,'2'))),
                               bypass_hook_trust=F30.BYPASS_HOOK_TRUST)
+    if hooked() and METHOD in F30.CARDED and (folder/'card.json').exists():
+        try:record.update(card_status=json.loads((folder/'card.json').read_text()).get('status'),card_sha256=digest(folder/'card.json'))
+        except ValueError:record.update(card_status='invalid')
     write(folder/'manifest.json',record)
     key=KEYS[HARNESS].read_text().strip()
     start=time.monotonic();rc=None

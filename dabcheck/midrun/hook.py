@@ -62,6 +62,10 @@ def _llm(model: str, budget: float, timeout: float = LLM_TIMEOUT_S):
         fake = os.environ.get('DABCHECK_MIDRUN_FAKE_REPLY')      # tests of the v2 path: the reply to give
         if fake: return MockLLM(handler=lambda u, s, t: fake)
         return MockLLM(handler=lambda u, s, t: json.dumps({'verdict': 'unclear', 'used': '', 'preferred': '', 'reason': 'fake'}))
+    if model.startswith('gpt-'):   # final30: gpt-5.6-terra through the U-M toolkit (handles HTTPS_PROXY itself)
+        from dabcheck.llm import ToolkitLLM
+        return ToolkitLLM(model=model, cheap_model=model, allowed_models={model}, cache=False, budget_usd=budget,
+                          max_retries=LLM_MAX_RETRIES, timeout=timeout)
     import anthropic
     from dabcheck.llm import LLM
     llm = LLM(model=model, cheap_model=model, allowed_models={model}, cache=False, budget_usd=budget, max_retries=LLM_MAX_RETRIES)

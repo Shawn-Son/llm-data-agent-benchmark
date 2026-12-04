@@ -194,3 +194,77 @@ def test_replay_uses_description_and_output_and_simulates_delivery(tmp_path):
     assert [r['would_warn'] for r in rows] == [True, True] and [r['delivered'] for r in rows] == [True, False]
     assert 'Step 1 description' in llm.log[0]['user'] and 'OUTPUT-1' in llm.log[0]['user'] and 'OUTPUT-2' in llm.log[1]['user']
     assert replay_run(ev, {'status': 'failed'}, llm)[0]['unchecked'] == 'card_empty'
+
+
+# ------------------------------------------------------------------ Codex traces (final30 Task 6)
+
+def codex_events(tmp_path):
+    """A Codex `exec --json` trace: two hook-trust warnings, a message, a wrapped command, a file change, another command."""
+    inner = "cd \"$HOME\" && sqlite3 shop.db \"SELECT COUNT(*) FROM orders WHERE status = 'created'\""
+    lines = [{'type': 'thread.started', 'thread_id': 't'}, {'type': 'turn.started'},
+             {'type': 'item.completed', 'item': {'id': 'item_0', 'type': 'error', 'message': 'hook trust bypassed'}},
+             {'type': 'item.completed', 'item': {'id': 'item_1', 'type': 'error', 'message': 'hook trust bypassed'}},
+             {'type': 'item.completed', 'item': {'id': 'item_2', 'type': 'agent_message', 'text': 'Looking at the data.'}},
+             {'type': 'item.started', 'item': {'id': 'item_3', 'type': 'command_execution', 'command': 'x', 'aggregated_output': '',
+                                               'exit_code': None, 'status': 'in_progress'}},
+             {'type': 'item.completed', 'item': {'id': 'item_3', 'type': 'command_execution',
+                                                 'command': '/bin/bash -lc ' + json.dumps(inner).replace('$', '\\$'),
+                                                 'aggregated_output': 'OUT-3\n', 'exit_code': 0, 'status': 'completed'}},
+             {'type': 'item.completed', 'item': {'id': 'item_4', 'type': 'file_change', 'changes': [{'path': 'a.py', 'kind': 'add'}]}},
+             {'type': 'item.completed', 'item': {'id': 'item_5', 'type': 'command_execution', 'command': "/bin/bash -lc 'python a.py'",
+                                                 'aggregated_output': 'OUT-5', 'exit_code': 1, 'status': 'failed'}},
+             {'type': 'turn.completed', 'usage': {}}]
+    ev = tmp_path / 'events.jsonl'
+    ev.write_text('\n'.join(json.dumps(x) for x in lines) + '\n')
+    return ev, inner
+
+
+def test_steps_of_codex_trace(tmp_path):
+    from dabcheck.final30.conditions import CODEX_SHELL_TOOLS
+    from dabcheck.midrun.replay2 import steps_of
+    ev, inner = codex_events(tmp_path)
+    steps = list(steps_of(ev))
+    assert len(steps) == 2
+    assert all(h['tool_name'] in CODEX_SHELL_TOOLS for h, _ in steps)
+    assert [h['tool_input']['command'] for h, _ in steps] == [inner, 'python a.py']     # the hook's raw command, unwrapped
+    assert [o for _, o in steps] == ['OUT-3\n', 'OUT-5'] and [h['tool_use_id'] for h, _ in steps] == ['item_3', 'item_5']
+
+
+def test_replay_codex_trace_reads_scripts_from_the_run(tmp_path):
+    ev, _ = codex_events(tmp_path)
+    (tmp_path / 'work').mkdir(); (tmp_path / 'work' / 'a.py').write_text("q = \"SELECT SUM(x) FROM orders WHERE region = 'EU'\"\n")
+    llm = mock(MISMATCH)
+    rows = replay_run(ev, CARD, llm, work=tmp_path / 'work')
+    assert [r['tool_name'] for r in rows] == ['Bash', 'Bash'] and rows[0]['would_warn'] is True
+    assert 'OUT-3' in llm.log[0]['user'] and "region = 'EU'" in llm.log[1]['user']
+
+
+def test_gate_summary_counts_right_runs_with_zero(tmp_path):
+    from dabcheck.midrun.replay2 import gate_summary
+    jobs = []
+    for q, passed in ((1, True), (2, True), (3, True), (4, False)):
+        d = tmp_path / f'query{q}'; d.mkdir(); (d / 'grading.json').write_text(json.dumps({'passed': passed}))
+        jobs.append(('orig', 'toy', q, d))
+    rows = ([{'label': 'orig', 'dataset': 'toy', 'query': 1, 'role': 'answer', 'would_warn': True}] * 3 +
+            [{'label': 'orig', 'dataset': 'toy', 'query': 2, 'role': 'explore', 'would_warn': False}] +
+            [{'label': 'orig', 'dataset': 'toy', 'query': 4, 'role': 'answer', 'would_warn': True}] * 5)
+    g = gate_summary(rows, jobs)
+    assert g['right_runs'] == 3 and g['other_runs'] == 1            # query3 (no rows) counts with 0 would-warns
+    assert g['median_would_warns_per_right_run'] == 0 and g['right_runs_with_a_would_warn'] == 1 and g['gate_pass']
+    assert not gate_summary(rows, jobs[:1])['gate_pass']
+
+
+def test_replay_main_excludes_listed_questions(tmp_path, monkeypatch):
+    from dabcheck.midrun import replay2
+    runs = tmp_path / 'runs'
+    for q in (1, 2):
+        d = runs / 'toy' / f'query{q}'; d.mkdir(parents=True)
+        codex_events(d); (d / 'grading.json').write_text(json.dumps({'passed': True}))
+    cards = tmp_path / 'cards'; (cards / 'toy').mkdir(parents=True); (cards / 'toy' / 'query1.json').write_text(json.dumps(CARD))
+    ex = tmp_path / 'ex.json'; ex.write_text(json.dumps({'questions': [{'dataset': 'toy', 'query': 2}]}))
+    monkeypatch.setenv('DABCHECK_MIDRUN_FAKE_LLM', '1')
+    out, gate = tmp_path / 'out.jsonl', tmp_path / 'gate.json'
+    assert replay2.main(['--cards', str(cards), '--runs', f'orig={runs}', '--datasets', 'toy', '--out', str(out), '--codex',
+                         '--exclude', str(ex), '--gate', str(gate), '--model', 'gpt-5.6-terra']) == 0
+    rows = [json.loads(l) for l in out.read_text().splitlines()]
+    assert {r['query'] for r in rows} == {1} and json.loads(gate.read_text())['right_runs'] == 1

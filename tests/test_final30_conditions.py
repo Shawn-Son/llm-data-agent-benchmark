@@ -214,3 +214,43 @@ def test_hook_condition_R_logs_without_delivery(tmp_path):
     assert out.getvalue() == ''
     rows = [json.loads(l) for l in (f / 'midrun_checks.jsonl').read_text().splitlines()]
     assert rows[-1]['condition'] == 'R' and rows[-1]['delivered'] is False and rows[-1]['step'] == 1
+
+
+# ------------------------------------------------------------------ Task 6: terra checker LLM, frozen cards staged
+
+def test_checker_llm_is_toolkit_for_terra(tmp_path, monkeypatch):
+    import dabcheck.llm as L
+    from dabcheck.midrun import replay2
+    key = tmp_path / 'key'; key.write_text('test-key\n')
+    monkeypatch.setattr(L, 'TOOLKIT_KEY_FILE', key)
+    monkeypatch.delenv('DABCHECK_MIDRUN_FAKE_LLM', raising=False)
+    llm = hook._llm('gpt-5.6-terra', 0.25, hook.LLM_TIMEOUT_V2_S)
+    assert isinstance(llm, L.ToolkitLLM) and llm.model == llm.cheap_model == 'gpt-5.6-terra'
+    assert llm.allowed_models == {'gpt-5.6-terra'} and llm.budget_usd == 0.25 and llm.cache is False
+    assert llm.timeout == hook.LLM_TIMEOUT_V2_S and llm.max_retries == hook.LLM_MAX_RETRIES
+    r = replay2._llm('gpt-5.6-terra')
+    assert isinstance(r, L.ToolkitLLM) and r.allowed_models == {'gpt-5.6-terra'}
+
+
+def test_codex_setup_stages_frozen_card_for_int_and_gen(fake):
+    cards = N.final30_cards()
+    assert cards == N.SCRATCH / 'dab-final30' / 'cards'
+    from tests.test_midrun_v2 import CARD
+    (cards / 'toy').mkdir(parents=True); (cards / 'toy' / 'query1.json').write_text(json.dumps(CARD))
+    for c in ('int', 'gen'):
+        N.configure(harness='codex', trial=1, method=c)
+        folder = N.OUT / 'runs/toy/query1'
+        N.setup(folder, 'toy', None)
+        assert json.loads((folder / 'card.json').read_text()) == CARD
+        assert hook._load_card(folder) == CARD          # what the hook reads
+    for c in ('n0', 'prb', 'fdj'):
+        N.configure(harness='codex', trial=1, method=c)
+        folder = N.OUT / 'runs/toy/query1'
+        N.setup(folder, 'toy', None)
+        assert not (folder / 'card.json').exists()
+    # no frozen card: an empty card is staged (the hook then logs card_empty and never warns)
+    N.configure(harness='codex', trial=2, method='int')
+    folder = N.OUT / 'runs/toy/query2'
+    N.setup(folder, 'toy', None)
+    assert json.loads((folder / 'card.json').read_text())['status'] == 'empty' and hook._load_card(folder) is None
+    assert N.final30_cards().parent in N.protected_paths()
