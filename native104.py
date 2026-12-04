@@ -362,6 +362,7 @@ def run_session(folder,work,home,env,cmd,source,events,stderr,answer,key):
         if status=='running':status='completed' if rc==0 else 'runtime_error'
     finally:
         auth.unlink(missing_ok=True)
+        if HARNESS=='codex':shutil.rmtree(home/'.tmp'/'plugins',ignore_errors=True)   # Codex plugin cache, ~5,500 files per session
         for p in folder.rglob('*'):
             if p.is_file() and not p.is_symlink() and p.stat().st_size<50_000_000:
                 b=p.read_bytes()

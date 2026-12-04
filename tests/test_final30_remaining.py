@@ -1,0 +1,292 @@
+"""final30 remaining runs (docs/final30/remaining-runs.md): plugin cleanup, base run, SQV post-step, reach sets, stages."""
+import json, os, shutil, sys
+from pathlib import Path
+
+import pytest
+
+PROJECT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT))
+import native104 as N
+import final30 as F
+from dabcheck.final30 import conditions as C
+from dabcheck.methods import round2_prompt
+from dabcheck.llm import MockLLM, NOMINAL_PRICE
+from dabcheck.sqlverify.schema import Schema, Table, Column
+from tests.test_final30_isolation import fake, leaks  # noqa: F401  (fixture: toy DAB root, toy prep for fdj/doc/der)
+
+QS = [(q['dataset'], int(q['query'])) for q in json.loads((PROJECT / 'docs/final30_questions.json').read_text())['questions']]
+FIXTURE = PROJECT / 'tests/fixtures/codex_events_sql.jsonl'
+PI, PO = NOMINAL_PRICE['gpt-5.6-terra']
+
+
+def usd(i, o): return (i * PI + o * PO) / 1e6
+
+
+# ------------------------------------------------------------------ 1. plugin cache
+
+class FakeCodex:
+    calls = []
+
+    def __init__(self, cmd, cwd=None, env=None, stdin=None, stdout=None, stderr=None, text=None, start_new_session=None):
+        self.cmd, self.stdout, self.env, self.returncode = list(cmd), stdout, env or {}, None
+        FakeCodex.calls.append({'cmd': self.cmd, 'cwd': Path(cwd)})
+
+    def communicate(self, source, timeout=None):
+        FakeCodex.calls[-1]['stdin'] = source
+        home = Path(self.env.get('CODEX_HOME') or FakeCodex.calls[-1]['cwd'].parent / 'client')
+        plug = home / '.tmp/plugins/cache'; plug.mkdir(parents=True, exist_ok=True)
+        for k in range(20): (plug / f'f{k}.json').write_text('{}')
+        for e in [{'type': 'turn.completed', 'usage': {'input_tokens': 300, 'cached_input_tokens': 0, 'output_tokens': 9}}]:
+            self.stdout.write(json.dumps(e) + '\n')
+        Path(self.cmd[self.cmd.index('--output-last-message') + 1]).write_text('57')
+        self.returncode = 0
+        return None, None
+
+
+def test_session_end_deletes_plugin_cache(fake, monkeypatch):
+    F.configure('base', 1)
+    folder = N.OUT / 'runs/toy/query1'
+    work, home, env = N.setup(folder, 'toy', None)
+    FakeCodex.calls = []
+    monkeypatch.setattr(N.subprocess, 'Popen', FakeCodex)
+    status, rc, reason = N.run_session(folder, work, home, env, N.agent_command(work, home, work / 'answer.txt'), 'P',
+                                       'events.jsonl', 'stderr.log', work / 'answer.txt', 'sk-x')
+    assert status == 'completed' and not (home / '.tmp/plugins').exists() and (home / 'config.toml').exists()
+
+
+def test_clean_plugins_command(fake, capsys):
+    keep = fake / 'elsewhere/client/.tmp/plugins'; keep.mkdir(parents=True)
+    hits = []
+    for root, rid in (('terra-final30', 'r-00000001'), ('terra-final30-pilot', 'r-00000002')):
+        for sub in ('runs/cve/query1', 'excluded-attempts/x/cve/query2'):
+            p = N.METHOD_ARTIFACTS / root / rid / sub / 'client/.tmp/plugins/a'; p.mkdir(parents=True); (p / 'f').write_text('x'); hits.append(p.parent)
+    F.main(['clean-plugins', '--dry-run'])
+    assert all(h.exists() for h in hits) and 'CLEAN_PLUGINS' in capsys.readouterr().out
+    F.main(['clean-plugins'])
+    rec = json.loads(capsys.readouterr().out.split('CLEAN_PLUGINS', 1)[1])
+    assert rec['folders'] == 4 and rec['files'] == 4 and not any(h.exists() for h in hits) and keep.exists()
+
+
+# ------------------------------------------------------------------ 2. base run
+
+def test_base_run_kind(fake):
+    from run import prompt
+    assert 'base' in C.CODES and 'base' not in C.HOOKED and 'base' not in C.PREP_METHOD
+    F.configure('base', 1)
+    folder = N.OUT / 'runs/toy/query1'
+    work, home, env = N.setup(folder, 'toy', None)
+    source, staged = N.task_source('toy', 1, work)
+    assert source == prompt(N.ROOT, 'toy', 1) and not staged and not N.sqlverify_active()
+    assert not (home / 'hooks.json').exists() and not (work / 'dabcheck_prep').exists() and not (work / 'derived').exists()
+    assert N.OUT == N.METHOD_ARTIFACTS / 'terra-final30' / C.run_id('base', 1) and F.resolve_run(C.run_id('base', 1)) == ('base', 1)
+
+
+# ------------------------------------------------------------------ 3. SQV post-step
+
+def _base_session(fake, passed=False, answer='42'):
+    F.configure('base', 1)
+    folder = N.OUT / 'runs/toy/query1'
+    work, home, env = N.setup(folder, 'toy', None)
+    source, _ = N.task_source('toy', 1, work)
+    (folder / 'prompt.txt').write_text(source)
+    shutil.copyfile(FIXTURE, folder / 'events.jsonl')
+    (work / 'answer.txt').write_text(answer); (work / 'analysis.py').write_text('print(42)\n')
+    (folder / 'grading.json').write_text(json.dumps({'status': 'scored', 'passed': passed}))
+    st, commands = N.stats(folder / 'events.jsonl')
+    rec = {'model': N.MODEL, 'dataset': 'toy', 'query': 1, 'trial': 1, 'condition': N.condition(), 'method': 'base', 'status': 'completed',
+           'grading_status': 'scored', 'passed': passed, 'answer': answer, **st}
+    (folder / 'result.json').write_text(json.dumps(rec))
+    return folder
+
+
+def _verifier(fake, monkeypatch, accept):
+    schema = Schema(dialect='sqlite'); schema.tables['sales'] = Table('sales', [Column('amount', 'INTEGER'), Column('region', 'TEXT'), Column('year', 'INTEGER')])
+    monkeypatch.setattr(N, 'verifier', lambda ds: (MockLLM(lambda u, s, t: json.dumps({'answer_query': True})), {'s': schema}))
+    monkeypatch.setattr(N, 'question_text', lambda ds, q: 'What was the EU sales total in 2023?')
+    monkeypatch.setattr('dabcheck.sqlverify.verify_sql', lambda *a, **k: {'accept': accept, 'reasons': [] if accept else ['rt: window'],
+                        'methods': {} if accept else {'rt': {'warnings': ['year filter uses the order year']}}})
+    monkeypatch.setattr(F, 'prepare_verifier', lambda: None)
+    monkeypatch.setattr(N, 'official_grade', lambda root, ds, q, a: {'status': 'scored', 'passed': Path(a).read_text() == '57'})
+    key = fake / 'key'; key.write_text('sk-test\n'); monkeypatch.setitem(N.KEYS, 'codex', key)
+    FakeCodex.calls = []
+    monkeypatch.setattr(N.subprocess, 'Popen', FakeCodex)
+
+
+def test_sqv_post_step_round_two_in_own_folder(fake, monkeypatch):
+    base = _base_session(fake)
+    before = {p.relative_to(base): p.read_bytes() for p in base.rglob('*') if p.is_file()}
+    _verifier(fake, monkeypatch, accept=False)
+    F.configure('sqv', 1)
+    rec = F.sqv_post('toy', 1, None, {'binary_sha256': 'b8a11fedf24b'})
+    folder = N.OUT / 'runs/toy/query1'
+    assert folder != base and C.run_id('sqv', 1) in str(folder)
+    [call] = FakeCodex.calls
+    assert call['cwd'] == folder / 'work' and (folder / 'work/analysis.py').read_text() == 'print(42)\n'   # base work state
+    v = json.loads((folder / 'verify.json').read_text())
+    assert call['stdin'] == round2_prompt((base / 'prompt.txt').read_text(), '42', v) == (folder / 'prompt_round2.txt').read_text()
+    assert rec['source'] == 'round2' and rec['passed'] is True and rec['round1_passed'] is False and rec['round2_ran'] is True
+    assert json.loads((folder / 'result.json').read_text())['source'] == 'round2' and (folder / 'answer_round1.txt').read_text() == '42'
+    assert {p.relative_to(base): p.read_bytes() for p in base.rglob('*') if p.is_file()} == before          # base untouched
+    assert not (folder / 'client/.tmp/plugins').exists()
+    # spend: the copied round-1 events are not counted twice
+    sp = F.spend()
+    base_agent = F._session_cost(base)[0]
+    assert sp['agent_usd'] == pytest.approx(base_agent + usd(300, 9))
+
+
+def test_sqv_post_step_without_rejection_is_the_base_run(fake, monkeypatch):
+    _base_session(fake, passed=True)
+    _verifier(fake, monkeypatch, accept=True)
+    F.configure('sqv', 1)
+    rec = F.sqv_post('toy', 1, None, {'binary_sha256': 'b8a11fedf24b'})
+    assert FakeCodex.calls == [] and rec['source'] == 'base' and rec['passed'] is True and rec['round2_ran'] is False
+    assert rec['status'] == 'completed' and rec['method'] == 'sqv'
+
+
+def test_sqv_post_step_waits_for_base(fake, monkeypatch):
+    _verifier(fake, monkeypatch, accept=True)
+    F.configure('sqv', 1)
+    with pytest.raises(SystemExit): F.sqv_post('toy', 1, None, {})
+    assert not (N.OUT / 'runs/toy/query1').exists()
+
+
+# ------------------------------------------------------------------ 4/5. reach sets, preflight, fill
+
+def test_reach_constants():
+    assert F.REACH['fdj'] == [('civic_unstructured', q) for q in (2, 4, 6, 10)] + [('usaspending', q) for q in (2, 4, 5, 8)]
+    assert F.REACH['doc'] == [('DEPS_DEV_V1', 2)] + [('usaspending', q) for q in (2, 4, 5, 8)] + [('cve', q) for q in (6, 7, 9, 10)]
+    assert all(x in QS for c in F.REACH for x in F.REACH[c])
+
+
+def _plain_dataset(fake):
+    root = N.ROOT
+    (root / 'query_plain/query1').mkdir(parents=True); (root / 'query_plain/query_dataset').mkdir()
+    (root / 'query_plain/db_description.txt').write_text('Plain.'); (root / 'query_plain/db_description_withhint.txt').write_text('Hint.')
+    (root / 'query_plain/query1/query.json').write_text(json.dumps('How many?'))
+    (root / 'query_plain/db_config.yaml').write_text('db_clients:\n  s:\n    db_type: sqlite\n    db_path: p.db\n')
+
+
+def test_preflight_reach_check(fake, monkeypatch):
+    _plain_dataset(fake)
+    qs = [('toy', 1), ('plain', 1)]
+    monkeypatch.setattr(F, 'REACH', {'fdj': [('toy', 1)], 'doc': [('toy', 1)]})
+    r = F.check_reach(qs)
+    assert r['ok'], r
+    assert r['fdj']['outside_equal_base'] == ['plain:1'] and r['doc']['reach'] == ['toy:1']
+    monkeypatch.setattr(F, 'REACH', {'fdj': [], 'doc': [('toy', 1)]})                    # constants disagree with the MANIFEST
+    r = F.check_reach(qs)
+    assert not r['ok'] and r['fdj']['manifest_reach'] == ['toy:1'] and 'toy:1' in r['fdj']['prompt_differs']
+
+
+def test_finalize_fills_from_base_and_marks_source(fake, monkeypatch):
+    monkeypatch.setattr(F, 'RESULTS', fake / 'results')
+    monkeypatch.setattr(F, 'questions', lambda: [('toy', 1), ('plain', 1)])
+    monkeypatch.setattr(F, 'REACH', {'fdj': [('toy', 1)], 'doc': [('toy', 1)]})
+    from tests.test_final30_runner import _result
+    for code in ('base',): _result(F.out_dir(code, 1), 'plain', 1, code, 1, True); _result(F.out_dir(code, 1), 'toy', 1, code, 1, False)
+    _result(F.out_dir('fdj', 1), 'toy', 1, 'fdj', 1, True, method_inputs_staged=True)
+    stale = F.out_dir('fdj', 1) / 'runs/plain/query1'; stale.mkdir(parents=True)                  # partial folder from sweep 1
+    F.fill_from_base('fdj')
+    filled = json.loads((F.out_dir('fdj', 1) / 'runs/plain/query1/result.json').read_text())
+    assert filled['source'] == 'base' and filled['method'] == 'fdj' and filled['passed'] is True and filled['base_run'] == C.run_id('base', 1)
+    assert list((F.out_dir('fdj', 1)).glob('excluded-attempts/*/plain/query1'))
+    assert 'source' not in json.loads((F.out_dir('fdj', 1) / 'runs/toy/query1/result.json').read_text())   # own run untouched
+    with pytest.raises(AssertionError): F.fill_from_base('int')
+    table = F.per_question(['fdj'], [('toy', 1), ('plain', 1)])
+    assert {(r['dataset'], r['source']) for r in table} == {('toy', 'own'), ('plain', 'base')}
+
+
+# ------------------------------------------------------------------ 6. stages and spend scope
+
+def test_stage_job_items():
+    a = [i for k in range(5) for i in F.job_items(f'a{k}', QS)]
+    assert len(a) == 90 and {c for c, *_ in a} == {'int', 'prb', 'der'}
+    base = [i for k in range(5) for i in F.job_items(f'c{k}', QS)]
+    assert sorted(base) == sorted(('base', 1, d, q) for d, q in QS)
+    assert sorted(F.job_items('d0', QS)) == sorted(('sqv', 1, d, q) for d, q in QS)
+    e = F.job_items('e0', QS)
+    assert sorted(e) == sorted([('fdj', 1, d, q) for d, q in F.REACH['fdj']] + [('doc', 1, d, q) for d, q in F.REACH['doc']]) and len(e) == 17
+    for bad in ('b0', 'd1', 'e1', 'c5'):
+        with pytest.raises(AssertionError): F.job_items(bad, QS)
+    assert F.need_s(('sqv', 1, 'cve', 1)) == F.SESSION_CAP_S + F.MARGIN_S          # the post-step runs at most one session
+
+
+def test_stage_chain(fake, capsys):
+    jobs = F.plan_jobs(cap=35)
+    names = [j['name'] for j in jobs if j['job'] != 'watch']
+    blocks = {j['job']: j for j in jobs if j['part'] == 1 and j['job'] not in ('watch', 'finalize')}
+    last = {}
+    for j in jobs:
+        if j['job'] not in ('watch', 'finalize'): last[j['job']] = j['name']
+    a_last = [last[f'a{k}'] for k in range(5)]; c_last = [last[f'c{k}'] for k in range(5)]
+    for k in range(5): assert all(['afterany', n] in blocks[f'c{k}']['deps'] for n in a_last)
+    assert all(['afterany', n] in blocks['d0']['deps'] for n in c_last)
+    assert ['afterany', last['d0']] in blocks['e0']['deps']
+    fin = [j for j in jobs if j['job'] == 'finalize'][0]
+    assert ['afterany', last['e0']] in fin['deps']
+    assert '--rerun-infra' in blocks['a0']['body'] and '--rerun-infra' in blocks['d0']['body'] and '--rerun-infra' in blocks['e0']['body']
+    assert all('--cap-usd 35.0' in j['body'] for j in jobs if j['job'][:1] in 'acde' and j['job'][1:].isdigit())
+    only = F.plan_jobs(cap=35, stages=['sqv'])
+    assert [j['job'] for j in only if j['job'] not in ('watch',)] == ['d0', 'd0', 'finalize'] and only[0]['deps'] == []
+    with pytest.raises(SystemExit): F.main(['submit', '--dry-run', '--cap-usd', '35', '--stage', 'bogus'])
+
+
+def test_remaining_spend_scope(fake, monkeypatch):
+    from tests.test_final30_spend import _session
+    _session(F.out_dir('int', 1) / 'runs/cve/query6', [(10_000_000, 0)])                     # sweep 1: $12.50
+    assert F.spend('remaining') is None                                                     # no start recorded yet
+    F.mark_remaining_start()
+    F.mark_remaining_start()                                                                # idempotent: first start wins
+    assert json.loads(F.remaining_start_path().read_text())['agent_method_usd'] == pytest.approx(12.5)
+    assert F.spend('remaining')['total_usd'] == pytest.approx(0)
+    _session(F.out_dir('base', 1) / 'runs/cve/query6', [(1_000_000, 0)])                    # new: $1.25
+    _session(F.out_dir('base', 1, pilot='pilot-bs') / 'runs/cve/query1', [(800_000, 0)])    # mini pilot: $1.00
+    sp = F.spend('remaining')
+    assert sp['total_usd'] == pytest.approx(2.25) and sp['study_since_start_usd'] == pytest.approx(1.25)
+    # a stale partial folder (sweep 1, hours old) is not a running session
+    old = F.out_dir('fdj', 1) / 'runs/cve/query6'; old.mkdir(parents=True)
+    t = __import__('time').time() - 6 * 3600; os.utime(old, (t, t))
+    assert F.spend()['running'] == 0
+    new = F.out_dir('doc', 1) / 'runs/cve/query6'; new.mkdir(parents=True)
+    assert F.spend()['running'] == 1
+
+
+def test_study_block_uses_remaining_scope(fake, monkeypatch, capsys):
+    monkeypatch.setenv('SLURM_JOB_ID', '5')
+    monkeypatch.setattr(F, 'run_checks', lambda *a, **k: pytest.fail('must not start'))
+    assert F.main(['block', '--job', 'c0', '--cap-usd', '35']) == 0                         # no start recorded: refuse
+    assert json.loads((F.study_dir() / 'SPEND_STOP.json').read_text())['reason'] == 'spend unreadable'
+
+
+# ------------------------------------------------------------------ 7. mini pilot
+
+def test_base_sqv_pilot(fake):
+    F.main(['pilot', '--dry-run', '--base-sqv', 'music_brainz_20k:3', '--cap-usd', '2'])
+    spec = F.load_pilot_spec(F.pilot_spec_path('pilot-bs'))
+    assert spec['questions'] == [('music_brainz_20k', 3)] and spec['codes'] == ['base'] and spec['post'] == ['sqv']
+    assert spec['probe'] == 'none' and spec['cap_usd'] == 2.0 and spec['label'] == 'pilot-bs'
+    body = (F.SLURM_DIR / 'f30-pilot-bs.sbatch').read_text()
+    assert leaks(body.replace(str(fake), '')) == [] and '--spec' in body
+    assert F.job_items('pilot', [], pilot_qs=spec['questions'], codes=spec['codes']) == [('base', 1, 'music_brainz_20k', 3)]
+    assert ('music_brainz_20k', 3) not in QS
+
+
+def test_run_map_file_from_sweep_one_gains_base(fake, monkeypatch):
+    p = F.study_dir() / 'run-map.json'; p.parent.mkdir(parents=True, exist_ok=True)
+    old = {k: v for k, v in C.run_map().items() if v['code'] != 'base'}
+    p.write_text(json.dumps({'runs': old}))
+    monkeypatch.setattr(F, '_RUN_MAP', None)
+    assert F.resolve_run(C.run_id('base', 1)) == ('base', 1) and json.loads(p.read_text())['runs'] == C.run_map()
+    bad = dict(old); k = next(iter(bad)); bad[k] = {'code': 'int', 'trial': 99}
+    p.write_text(json.dumps({'runs': bad})); monkeypatch.setattr(F, '_RUN_MAP', None)
+    with pytest.raises(AssertionError): F.run_map()
+
+
+def test_stage_scripts_are_neutral(fake):
+    tmp = str(fake)
+    for stages in (None, ['rerunA'], ['base'], ['sqv'], ['fdjdoc']):
+        for j in F.plan_jobs(cap=35, stages=stages):
+            assert leaks(j['body'].replace(tmp, '')) == [] and leaks(j['name']) == [], (stages, j['name'])
+    assert all(leaks(t) == [] for t in ('f30-c0', 'f30-d0', 'f30-e0', 'f30-pilot-bs', 'BLOCK_FAILED_e0'))
+    argv = F.task_args(('base', 1, 'cve', 1), '/s', 1, '/p', False, True) + F.task_args(('sqv', 1, 'cve', 1), '/s', 1, '/p', 'pilot-bs')
+    assert leaks(' '.join(map(str, argv)).replace(tmp, '')) == []

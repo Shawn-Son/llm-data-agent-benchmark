@@ -27,9 +27,10 @@ def fake(tmp_path, monkeypatch):
 
 
 def test_plan_constant():
-    # scope change 2026-12-04: 6 methods x 1 trial; phase A (int, prb, der) runs before phase B (fdj, doc, sqv); N0/GEN dropped
-    assert F.PHASES == {'a': ('int', 'prb', 'der'), 'b': ('fdj', 'doc', 'sqv')}
-    assert F.PLAN == [(c, 1) for c in ('int', 'prb', 'der', 'fdj', 'doc', 'sqv')]
+    # scope change 2026-12-04: 6 methods x 1 trial, N0/GEN dropped; remaining runs: phase A reruns, base, sqv post-step, fdj/doc
+    assert F.PHASES == {'a': ('int', 'prb', 'der'), 'b': ('fdj', 'doc', 'sqv')}      # sweep 1, kept for the record
+    assert list(F.STAGES) == ['rerunA', 'base', 'sqv', 'fdjdoc']
+    assert F.PLAN == [(c, 1) for c in ('int', 'prb', 'der', 'base', 'sqv', 'fdj', 'doc')]
     assert set(F.PILOT_QUESTIONS).isdisjoint(QS) and len(QS) == 30
 
 
@@ -44,16 +45,15 @@ def test_block_plan_partition_and_determinism():
 
 
 def test_job_items():
-    for ph, codes in F.PHASES.items():
-        items = F.job_items(f'{ph}2', QS)
-        assert len(items) == 3 * 6 and len(set(items)) == 18
-        assert {(c, t) for c, t, d, q in items} == {(c, 1) for c in codes}
-        assert {(d, q) for c, t, d, q in items} == set(F.block_plan(QS, block=2))
-        assert items == F.job_items(f'{ph}2', QS) and items != sorted(items)   # seeded random order, not grouped by code
-    assert F.job_items('a2', QS) != F.job_items('b2', QS)
-    allq = [i for ph in 'ab' for k in range(5) for i in F.job_items(f'{ph}{k}', QS)]
-    assert len(allq) == 180 and len(set(allq)) == 180                          # 6 methods x 30 questions, each once
-    for bad in ('first', 'n0', 'c0', 'a5'):
+    items = F.job_items('a2', QS)
+    assert len(items) == 3 * 6 and len(set(items)) == 18
+    assert {(c, t) for c, t, d, q in items} == {(c, 1) for c in ('int', 'prb', 'der')}
+    assert {(d, q) for c, t, d, q in items} == set(F.block_plan(QS, block=2))
+    assert items == F.job_items('a2', QS) and items != sorted(items)           # seeded random order, not grouped by code
+    assert {(d, q) for c, t, d, q in F.job_items('c2', QS)} == set(F.block_plan(QS, block=2))
+    allq = [i for j in [f'{x}{k}' for x in 'ac' for k in range(5)] + ['d0', 'e0'] for i in F.job_items(j, QS)]
+    assert len(allq) == 90 + 30 + 30 + 17 and len(set(allq)) == len(allq)
+    for bad in ('first', 'n0', 'b0', 'a5', 'd1'):
         with pytest.raises(AssertionError): F.job_items(bad, QS)
     pilot = F.job_items('pilot', QS)                                            # default pilot: the isolation probe only
     assert pilot == []
@@ -71,32 +71,32 @@ def test_submit_dry_run(fake, capsys):
     F.main(['submit', '--dry-run', '--cap-usd', '120'])
     out = capsys.readouterr().out
     jobs = json.loads(out.split('DRY_RUN', 1)[1])
-    firsts = {ph: [j for j in jobs if j['job'].startswith(ph) and j['job'][1:].isdigit() and j['part'] == 1] for ph in 'ab'}
+    firsts = {ph: [j for j in jobs if j['job'].startswith(ph) and j['job'][1:].isdigit() and j['part'] == 1] for ph in 'acde'}
     fin = [j for j in jobs if j['job'] == 'finalize']
-    assert len(firsts['a']) == 5 and len(firsts['b']) == 5 and len(fin) == 1
+    assert [len(firsts[x]) for x in 'acde'] == [5, 5, 1, 1] and len(fin) == 1
     assert jobs[0]['job'] == 'a0' and jobs[0]['deps'] == [] and jobs[1]['job'] in ('a0', 'a1')
     a_last = {j['job']: j['name'] for j in jobs if j['job'].startswith('a')}
-    # phase B starts only after every phase-A job has ended (afterany: a failed A block is flagged by its watcher,
-    # it does not stall B)
-    for b in firsts['b']:
+    # the base stage starts only after every phase-A job has ended (afterany: a failed block is flagged by its watcher,
+    # it does not stall the chain)
+    for b in firsts['c']:
         assert all(['afterany', n] in b['deps'] for n in a_last.values()), b['name']
-    last_parts = {j['job']: j['name'] for j in jobs if j['job'][:1] in 'ab' and j['job'][1:].isdigit()}
-    assert sorted(d for d in fin[0]['deps'] if d[0] == 'afterany') == sorted(['afterany', n] for n in last_parts.values())
+    e_last = [j['name'] for j in jobs if j['job'] == 'e0'][-1]
+    assert fin[0]['deps'] == [['afterany', e_last]]
     for j in jobs:
         p = Path(j['script']); assert p.exists() and p.parent == F.SLURM_DIR
         body = p.read_text()
         assert '#SBATCH --account=cse584f26_class' in body and '#SBATCH --time=08:00:00' in body or j['job'] in ('finalize', 'watch')
         assert 'DAB_PREP_ROOT' in body                 # unset: der and fdj/doc use different prep roots
-        if j['job'][:1] in 'ab' and j['job'][1:].isdigit(): assert '--cap-usd 120.0' in body
-    assert 'final30.py block --job b3' in Path(firsts['b'][3]['script']).read_text()
+        if j['job'][:1] in 'acde' and j['job'][1:].isdigit(): assert '--cap-usd 120.0' in body
+    assert 'final30.py block --job c3' in Path(firsts['c'][3]['script']).read_text()
     assert 'SUBMITTED' not in out
 
 
 def test_parallel_chain(fake):
     jobs = F.plan_jobs(parallel=2, parts=1, cap=10)
-    b = {j['job']: j for j in jobs if j['job'][:1] in 'ab' and j['job'][1:].isdigit()}
+    b = {j['job']: j for j in jobs if j['job'][:1] in 'ac' and j['job'][1:].isdigit()}
     assert ['afterany', b['a0']['name']] in b['a2']['deps'] and not b['a1']['deps']
-    assert ['afterany', b['b0']['name']] in b['b2']['deps']
+    assert ['afterany', b['c0']['name']] in b['c2']['deps']
     jobs2 = F.plan_jobs(parallel=2, parts=2, cap=10)
     conts = [j for j in jobs2 if j['job'] == 'a0' and j['part'] == 2]
     assert len(conts) == 1 and conts[0]['deps'] == [['afterany', 'f30-a0']]
@@ -114,7 +114,7 @@ def test_run_plan_deadline_guard():
     ran = []
     def run(item): ran.append(item); clock['t'] += 100; return 0
     items = [('fdj', 1, 'a', 1), ('sqv', 1, 'a', 2), ('int', 1, 'a', 3)]
-    # 5750 s left: a 5400 s session + 300 s margin fits once (then 5650 s); sqv (2 rounds) never fits
+    # 5750 s left: a 5400 s session + 300 s margin fits once (then 5650 s left: nothing else fits)
     results, skipped = F.run_plan(items, run, workers=1, deadline=5750, clock=lambda: clock["t"], margin=300)
     assert ran == [('fdj', 1, 'a', 1)] and set(skipped) == {('sqv', 1, 'a', 2), ('int', 1, 'a', 3)}
     results, skipped = F.run_plan(items, lambda i: 0, workers=3, deadline=10 ** 9, clock=lambda: 0.0)
@@ -251,7 +251,8 @@ def test_failure_watchers_and_kill_on_invalid_dep(fake):
     for j in jobs:
         if j['deps']: assert '#SBATCH --kill-on-invalid-dep=yes' in j['body'], j['name']
     watch = [j for j in jobs if j['job'] == 'watch']
-    want = {('afternotok', f'f30-{ph}{k}-p2') for ph in 'ab' for k in range(5)} | {('afternotok', 'f30-finalize')}
+    want = {('afternotok', f'f30-{ph}{k}-p2') for ph in 'ac' for k in range(5)} | {('afternotok', f'f30-{j}-p2') for j in ('d0', 'e0')} \
+        | {('afternotok', 'f30-finalize')}
     assert {tuple(j['deps'][0]) for j in watch} == want
     assert 'final30.py mark --marker BLOCK_FAILED_a3' in [j for j in watch if j['deps'] == [['afternotok', 'f30-a3-p2']]][0]['body']
     assert all(j['job'] == 'watch' for j in jobs[jobs.index(by['f30-finalize']) + 1:])
@@ -271,7 +272,7 @@ def test_finalize_filter_does_not_overwrite_study_outputs(fake, monkeypatch):
     with pytest.raises(SystemExit): F.main(['finalize', '--code', 'prb', '--trial', '1'])     # incomplete: exit 1
     assert (dest / 'per_question.csv').read_text() == 'full\n' and json.loads((dest / 'funnel.json').read_text()) == {'complete': True}
     f = json.loads((dest / 'funnel.prb-t1.json').read_text())
-    assert f['complete'] is False and f['filter'] == {'code': 'prb', 'trial': 1, 'label': None}
+    assert f['complete'] is False and f['filter'] == {'code': 'prb', 'trial': 1, 'label': None, 'stage': None}
     assert (dest / 'per_question.prb-t1.csv').exists()
 
 

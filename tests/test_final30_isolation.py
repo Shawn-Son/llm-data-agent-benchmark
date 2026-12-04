@@ -240,7 +240,7 @@ def test_pilot_questions_codes_and_probe(fake, capsys):
     spec_path = F.pilot_spec_path('pilot')
     assert f'block --job pilot --spec {spec_path} ' in body and f'finalize --pilot --spec {spec_path}' in body
     spec = json.loads(spec_path.read_text())       # codes, questions and probe code live in the status dir, not in argv
-    assert spec == {'questions': [['cve', 1]], 'codes': [], 'probe': 'int', 'label': 'pilot', 'lock': 'f30-pilot', 'cap_usd': None}
+    assert spec == {'questions': [['cve', 1]], 'codes': [], 'post': [], 'probe': 'int', 'label': 'pilot', 'lock': 'f30-pilot', 'cap_usd': None}
     assert not str(spec_path).startswith(str(N.METHOD_ARTIFACTS / 'terra-final30') + '/')
     F.main(['pilot', '--dry-run', '--questions', 'music_brainz_20k:2,stockmarket:1', '--codes', 'sqv', '--probe', 'none',
             '--name', 'f30-pilot-r2'])
@@ -302,8 +302,8 @@ def test_job_scripts_names_and_locks_are_neutral(fake):
 
 
 def test_phase_job_tokens_are_neutral():
-    """Phase and block tokens (a0..a4, b0..b4) and their Slurm names carry no method word."""
-    for ph in F.PHASES:
+    """Stage and block tokens (a0..a4, b0..b4 of sweep 1; c0..c4, d0, e0) and their Slurm names carry no method word."""
+    for ph in list(F.PHASES) + [v[0] for v in F.STAGES.values()]:
         assert leaks(ph) == []
         for k in range(F.BLOCKS):
             assert leaks(f'{ph}{k}') == [] and leaks(f'f30-{ph}{k}-p2') == [] and leaks(f'BLOCK_FAILED_{ph}{k}') == []

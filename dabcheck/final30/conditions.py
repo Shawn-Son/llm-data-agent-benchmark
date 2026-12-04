@@ -13,7 +13,9 @@ from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[2]
 
-CODES = ('n0', 'fdj', 'doc', 'sqv', 'int', 'gen', 'prb', 'der')
+CODES = ('n0', 'fdj', 'doc', 'sqv', 'int', 'gen', 'prb', 'der', 'base')
+# base (remaining runs, docs/final30/remaining-runs.md): the baseline prompt and harness (no hook, no staging); it serves
+# SQV round 1 and FDJ/DOC outside their reach sets.
 HOOKED = {'n0': 'noop', 'int': 'M', 'gen': 'G', 'prb': 'R'}        # hook condition letter (dabcheck/midrun/hook.py)
 PREP_METHOD = {'fdj': 'fdj', 'doc': 'docetl', 'der': 'derived'}     # staging source; sqv runs native104.sqlverify_round
 

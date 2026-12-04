@@ -40,7 +40,7 @@ def test_spend_from_files(fake):
     assert s['agent_usd'] == pytest.approx(agent) and s['method_usd'] == pytest.approx(0.03 + 0.02 + 0.01)
     assert s['per_code']['int']['usd'] == pytest.approx(usd(150_000, 3_000) + usd(40_000, 1_000) + 0.03)
     assert s['per_code']['sqv']['usd'] == pytest.approx(usd(210_000, 4_500) + 0.03)
-    assert s['per_phase']['a'] == pytest.approx(s['per_code']['int']['usd']) and s['per_phase']['b'] == pytest.approx(s['per_code']['sqv']['usd'])
+    assert s['per_phase']['rerunA'] == pytest.approx(s['per_code']['int']['usd']) and s['per_phase']['sqv'] == pytest.approx(s['per_code']['sqv']['usd'])
     assert s['running'] == 0 and s['reserved_usd'] == 0
     # a running session (folder, no result.json) is reserved at the mean finished-session agent cost
     (a / 'runs/imdb/query8/work').mkdir(parents=True)
@@ -62,6 +62,7 @@ def test_run_plan_gate_stops_new_sessions():
 
 def test_block_spend_stop(fake, monkeypatch, capsys):
     monkeypatch.setenv('SLURM_JOB_ID', '9')
+    F.mark_remaining_start()                                                          # the remaining-runs scope starts at 0
     _session(F.out_dir('der', 1) / 'runs/cve/query6', [(1_000_000, 10_000)])       # $1.35 nominal
     called = []
     monkeypatch.setattr(F, 'run_checks', lambda *a, **k: called.append(1) or {'passed': False, 'checks': {}})
@@ -79,7 +80,7 @@ def test_spend_command(fake, capsys):
     _session(F.out_dir('fdj', 1) / 'runs/cve/query6', [(100_000, 1_000)])
     F.main(['spend'])
     rec = json.loads(capsys.readouterr().out.split('SPEND', 1)[1])
-    assert rec['per_code']['fdj']['usd'] == pytest.approx(usd(100_000, 1_000)) and set(rec['per_phase']) == {'a', 'b'}
+    assert rec['per_code']['fdj']['usd'] == pytest.approx(usd(100_000, 1_000)) and set(rec['per_phase']) == set(F.STAGES)
 
 
 def test_pilot_cap_in_spec(fake):
@@ -144,7 +145,7 @@ def test_block_gate_refuses_when_spend_unreadable(fake, monkeypatch, capsys):
     monkeypatch.setenv('SLURM_JOB_ID', '11')
     monkeypatch.setattr(F, 'spend_checked', lambda pilot=False: None)
     monkeypatch.setattr(F, 'run_checks', lambda *a, **k: pytest.fail('must not start'))
-    assert F.main(['block', '--job', 'b0', '--cap-usd', '50']) == 0
+    assert F.main(['block', '--job', 'c0', '--cap-usd', '50']) == 0
     out = capsys.readouterr().out
     assert 'SPEND_STOP' in out and json.loads((F.study_dir() / 'SPEND_STOP.json').read_text())['reason'] == 'spend unreadable'
 
