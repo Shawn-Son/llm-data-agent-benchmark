@@ -1,0 +1,1037 @@
+{
+ "summary": {
+  "one attempt": {
+   "n": 101,
+   "pass": 0.6633663366336634,
+   "ci": [
+    0.5808580858085808,
+    0.7458745874587458
+   ],
+   "diff": 0.0,
+   "diff_ci": [
+    0.0,
+    0.0
+   ],
+   "up": 0,
+   "down": 0,
+   "p": 1.0,
+   "cost": 1.0
+  },
+  "vote over 3": {
+   "n": 101,
+   "pass": 0.6683168316831684,
+   "ci": [
+    0.5792079207920792,
+    0.7557755775577557
+   ],
+   "diff": 0.004950495049504955,
+   "diff_ci": [
+    -0.01815181518151815,
+    0.02805280528052806
+   ],
+   "up": 8,
+   "down": 7,
+   "p": 1.0,
+   "cost": 3.0
+  },
+  "any attempt": {
+   "n": 101,
+   "pass": 0.7524752475247525,
+   "ci": [
+    0.6633663366336634,
+    0.8316831683168316
+   ],
+   "diff": 0.08910891089108913,
+   "diff_ci": [
+    0.05280528052805281,
+    0.12871287128712874
+   ],
+   "up": 18,
+   "down": 0,
+   "p": 7.62939453125e-06,
+   "cost": 3.0
+  },
+  "adjudication (default)": {
+   "n": 101,
+   "pass": 0.693069306930693,
+   "ci": [
+    0.6072607260726073,
+    0.7755775577557755
+   ],
+   "diff": 0.02970297029702971,
+   "diff_ci": [
+    -0.0099009900990099,
+    0.07260726072607261
+   ],
+   "up": 14,
+   "down": 6,
+   "p": 0.11531829833984375,
+   "cost": 3.4190020620988757
+  },
+  "early stopping (default)": {
+   "n": 101,
+   "pass": 0.6765676567656765,
+   "ci": [
+    0.5874587458745875,
+    0.7623762376237624
+   ],
+   "diff": 0.013201320132013207,
+   "diff_ci": [
+    -0.026402640264026396,
+    0.05280528052805281
+   ],
+   "up": 13,
+   "down": 8,
+   "p": 0.38331031799316406,
+   "cost": 2.700369790538228
+  },
+  "adjudication (high)": {
+   "n": 101,
+   "pass": 0.7128712871287128,
+   "ci": [
+    0.6270627062706271,
+    0.7953795379537953
+   ],
+   "diff": 0.04950495049504951,
+   "diff_ci": [
+    0.009900990099009908,
+    0.0891089108910891
+   ],
+   "up": 15,
+   "down": 4,
+   "p": 0.0192108154296875,
+   "cost": 3.433929635878414
+  },
+  "early stopping (high)": {
+   "n": 101,
+   "pass": 0.6996699669966997,
+   "ci": [
+    0.6138613861386139,
+    0.7821782178217822
+   ],
+   "diff": 0.036303630363036306,
+   "diff_ci": [
+    3.29769215235195e-18,
+    0.07590759075907591
+   ],
+   "up": 15,
+   "down": 6,
+   "p": 0.0783538818359375,
+   "cost": 2.7091742576468034
+  }
+ },
+ "questions": 101,
+ "disagree": 40,
+ "unit_cost": 0.015668613861386137,
+ "rows": {
+  "DEPS_DEV_V1:1": {
+   "one attempt": 0.3333333333333333,
+   "vote over 3": 0.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 0.0,
+   "early stopping (default)": 0.0,
+   "adjudication (high)": 0.0,
+   "early stopping (high)": 0.0
+  },
+  "DEPS_DEV_V1:2": {
+   "one attempt": 0.3333333333333333,
+   "vote over 3": 0.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "GITHUB_REPOS:1": {
+   "one attempt": 0.0,
+   "vote over 3": 0.0,
+   "any attempt": 0.0,
+   "adjudication (default)": 0.0,
+   "early stopping (default)": 0.0,
+   "adjudication (high)": 0.0,
+   "early stopping (high)": 0.0
+  },
+  "GITHUB_REPOS:2": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "GITHUB_REPOS:3": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "GITHUB_REPOS:4": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "PANCANCER_ATLAS:1": {
+   "one attempt": 0.0,
+   "vote over 3": 0.0,
+   "any attempt": 0.0,
+   "adjudication (default)": 0.0,
+   "early stopping (default)": 0.0,
+   "adjudication (high)": 0.0,
+   "early stopping (high)": 0.0
+  },
+  "PANCANCER_ATLAS:2": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "PANCANCER_ATLAS:3": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "agnews:1": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "agnews:2": {
+   "one attempt": 0.0,
+   "vote over 3": 0.0,
+   "any attempt": 0.0,
+   "adjudication (default)": 0.3333333333333333,
+   "early stopping (default)": 0.3333333333333333,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "agnews:3": {
+   "one attempt": 0.0,
+   "vote over 3": 0.0,
+   "any attempt": 0.0,
+   "adjudication (default)": 0.0,
+   "early stopping (default)": 0.0,
+   "adjudication (high)": 0.0,
+   "early stopping (high)": 0.0
+  },
+  "agnews:4": {
+   "one attempt": 0.6666666666666666,
+   "vote over 3": 0.5,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 0.5,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 0.5
+  },
+  "bookreview:1": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "bookreview:2": {
+   "one attempt": 0.3333333333333333,
+   "vote over 3": 0.5,
+   "any attempt": 1.0,
+   "adjudication (default)": 0.6666666666666666,
+   "early stopping (default)": 0.5,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 0.5
+  },
+  "bookreview:3": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "civic_unstructured:1": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "civic_unstructured:2": {
+   "one attempt": 0.0,
+   "vote over 3": 0.0,
+   "any attempt": 0.0,
+   "adjudication (default)": 0.0,
+   "early stopping (default)": 0.0,
+   "adjudication (high)": 0.0,
+   "early stopping (high)": 0.0
+  },
+  "civic_unstructured:3": {
+   "one attempt": 0.0,
+   "vote over 3": 0.0,
+   "any attempt": 0.0,
+   "adjudication (default)": 0.0,
+   "early stopping (default)": 0.0,
+   "adjudication (high)": 0.0,
+   "early stopping (high)": 0.0
+  },
+  "civic_unstructured:4": {
+   "one attempt": 0.6666666666666666,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 0.0,
+   "early stopping (default)": 0.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "civic_unstructured:5": {
+   "one attempt": 0.0,
+   "vote over 3": 0.0,
+   "any attempt": 0.0,
+   "adjudication (default)": 0.0,
+   "early stopping (default)": 0.0,
+   "adjudication (high)": 0.0,
+   "early stopping (high)": 0.0
+  },
+  "civic_unstructured:6": {
+   "one attempt": 0.0,
+   "vote over 3": 0.0,
+   "any attempt": 0.0,
+   "adjudication (default)": 0.6666666666666666,
+   "early stopping (default)": 0.0,
+   "adjudication (high)": 0.0,
+   "early stopping (high)": 0.0
+  },
+  "civic_unstructured:7": {
+   "one attempt": 0.0,
+   "vote over 3": 0.0,
+   "any attempt": 0.0,
+   "adjudication (default)": 0.0,
+   "early stopping (default)": 0.0,
+   "adjudication (high)": 0.0,
+   "early stopping (high)": 0.0
+  },
+  "civic_unstructured:8": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "civic_unstructured:9": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "civic_unstructured:10": {
+   "one attempt": 0.0,
+   "vote over 3": 0.0,
+   "any attempt": 0.0,
+   "adjudication (default)": 0.0,
+   "early stopping (default)": 0.0,
+   "adjudication (high)": 0.3333333333333333,
+   "early stopping (high)": 0.3333333333333333
+  },
+  "crmarenapro:1": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "crmarenapro:2": {
+   "one attempt": 0.0,
+   "vote over 3": 0.0,
+   "any attempt": 0.0,
+   "adjudication (default)": 0.0,
+   "early stopping (default)": 0.0,
+   "adjudication (high)": 0.0,
+   "early stopping (high)": 0.0
+  },
+  "crmarenapro:3": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "crmarenapro:4": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 0.6666666666666666,
+   "early stopping (default)": 0.6666666666666666,
+   "adjudication (high)": 0.6666666666666666,
+   "early stopping (high)": 0.6666666666666666
+  },
+  "crmarenapro:5": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "crmarenapro:6": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "crmarenapro:7": {
+   "one attempt": 0.0,
+   "vote over 3": 0.0,
+   "any attempt": 0.0,
+   "adjudication (default)": 0.3333333333333333,
+   "early stopping (default)": 0.0,
+   "adjudication (high)": 0.3333333333333333,
+   "early stopping (high)": 0.0
+  },
+  "crmarenapro:8": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "crmarenapro:9": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "crmarenapro:10": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "crmarenapro:11": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "crmarenapro:12": {
+   "one attempt": 0.0,
+   "vote over 3": 0.0,
+   "any attempt": 0.0,
+   "adjudication (default)": 0.0,
+   "early stopping (default)": 0.0,
+   "adjudication (high)": 0.0,
+   "early stopping (high)": 0.0
+  },
+  "crmarenapro:13": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "cve:1": {
+   "one attempt": 0.0,
+   "vote over 3": 0.0,
+   "any attempt": 0.0,
+   "adjudication (default)": 0.0,
+   "early stopping (default)": 0.0,
+   "adjudication (high)": 0.3333333333333333,
+   "early stopping (high)": 0.3333333333333333
+  },
+  "cve:2": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "cve:3": {
+   "one attempt": 0.0,
+   "vote over 3": 0.0,
+   "any attempt": 0.0,
+   "adjudication (default)": 0.0,
+   "early stopping (default)": 0.0,
+   "adjudication (high)": 0.0,
+   "early stopping (high)": 0.0
+  },
+  "cve:4": {
+   "one attempt": 0.0,
+   "vote over 3": 0.0,
+   "any attempt": 0.0,
+   "adjudication (default)": 0.0,
+   "early stopping (default)": 0.0,
+   "adjudication (high)": 0.0,
+   "early stopping (high)": 0.0
+  },
+  "cve:5": {
+   "one attempt": 0.6666666666666666,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "cve:6": {
+   "one attempt": 0.0,
+   "vote over 3": 0.0,
+   "any attempt": 0.0,
+   "adjudication (default)": 0.0,
+   "early stopping (default)": 0.0,
+   "adjudication (high)": 0.0,
+   "early stopping (high)": 0.0
+  },
+  "cve:7": {
+   "one attempt": 0.6666666666666666,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "cve:8": {
+   "one attempt": 0.0,
+   "vote over 3": 0.0,
+   "any attempt": 0.0,
+   "adjudication (default)": 0.0,
+   "early stopping (default)": 0.0,
+   "adjudication (high)": 0.0,
+   "early stopping (high)": 0.0
+  },
+  "cve:9": {
+   "one attempt": 0.3333333333333333,
+   "vote over 3": 0.3333333333333333,
+   "any attempt": 1.0,
+   "adjudication (default)": 0.3333333333333333,
+   "early stopping (default)": 0.5,
+   "adjudication (high)": 0.3333333333333333,
+   "early stopping (high)": 0.5
+  },
+  "cve:10": {
+   "one attempt": 0.3333333333333333,
+   "vote over 3": 0.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 0.0,
+   "early stopping (default)": 0.0,
+   "adjudication (high)": 0.3333333333333333,
+   "early stopping (high)": 0.3333333333333333
+  },
+  "googlelocal:1": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "googlelocal:2": {
+   "one attempt": 0.3333333333333333,
+   "vote over 3": 0.3333333333333333,
+   "any attempt": 1.0,
+   "adjudication (default)": 0.3333333333333333,
+   "early stopping (default)": 0.0,
+   "adjudication (high)": 0.3333333333333333,
+   "early stopping (high)": 0.0
+  },
+  "googlelocal:3": {
+   "one attempt": 0.6666666666666666,
+   "vote over 3": 0.5,
+   "any attempt": 1.0,
+   "adjudication (default)": 0.0,
+   "early stopping (default)": 0.0,
+   "adjudication (high)": 0.3333333333333333,
+   "early stopping (high)": 0.3333333333333333
+  },
+  "googlelocal:4": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "imdb:1": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "imdb:2": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "imdb:3": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "imdb:4": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "imdb:5": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "imdb:6": {
+   "one attempt": 0.3333333333333333,
+   "vote over 3": 0.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "imdb:7": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "imdb:8": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "imdb:9": {
+   "one attempt": 0.6666666666666666,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "imdb:10": {
+   "one attempt": 0.6666666666666666,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "krama:1": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "krama:2": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "krama:3": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "krama:4": {
+   "one attempt": 0.6666666666666666,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "krama:5": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "krama:6": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "krama:7": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "krama:8": {
+   "one attempt": 0.3333333333333333,
+   "vote over 3": 0.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 0.6666666666666666,
+   "early stopping (high)": 0.6666666666666666
+  },
+  "krama:9": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "krama:10": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "music_brainz_20k:1": {
+   "one attempt": 0.0,
+   "vote over 3": 0.0,
+   "any attempt": 0.0,
+   "adjudication (default)": 0.0,
+   "early stopping (default)": 0.0,
+   "adjudication (high)": 0.0,
+   "early stopping (high)": 0.0
+  },
+  "music_brainz_20k:2": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "music_brainz_20k:3": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "stockindex:1": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "stockindex:2": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "stockindex:3": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "stockmarket:1": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "stockmarket:2": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "stockmarket:3": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "stockmarket:4": {
+   "one attempt": 0.6666666666666666,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 0.0,
+   "early stopping (default)": 0.0,
+   "adjudication (high)": 0.0,
+   "early stopping (high)": 0.0
+  },
+  "stockmarket:5": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "usaspending:1": {
+   "one attempt": 0.0,
+   "vote over 3": 0.0,
+   "any attempt": 0.0,
+   "adjudication (default)": 0.0,
+   "early stopping (default)": 0.0,
+   "adjudication (high)": 0.0,
+   "early stopping (high)": 0.0
+  },
+  "usaspending:2": {
+   "one attempt": 0.0,
+   "vote over 3": 0.0,
+   "any attempt": 0.0,
+   "adjudication (default)": 0.3333333333333333,
+   "early stopping (default)": 0.3333333333333333,
+   "adjudication (high)": 0.0,
+   "early stopping (high)": 0.0
+  },
+  "usaspending:3": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "usaspending:4": {
+   "one attempt": 0.3333333333333333,
+   "vote over 3": 0.3333333333333333,
+   "any attempt": 1.0,
+   "adjudication (default)": 0.3333333333333333,
+   "early stopping (default)": 0.5,
+   "adjudication (high)": 0.3333333333333333,
+   "early stopping (high)": 0.5
+  },
+  "usaspending:5": {
+   "one attempt": 0.0,
+   "vote over 3": 0.0,
+   "any attempt": 0.0,
+   "adjudication (default)": 0.0,
+   "early stopping (default)": 0.0,
+   "adjudication (high)": 0.0,
+   "early stopping (high)": 0.0
+  },
+  "usaspending:6": {
+   "one attempt": 0.0,
+   "vote over 3": 0.0,
+   "any attempt": 0.0,
+   "adjudication (default)": 0.0,
+   "early stopping (default)": 0.0,
+   "adjudication (high)": 0.0,
+   "early stopping (high)": 0.0
+  },
+  "usaspending:7": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "usaspending:8": {
+   "one attempt": 0.0,
+   "vote over 3": 0.0,
+   "any attempt": 0.0,
+   "adjudication (default)": 0.0,
+   "early stopping (default)": 0.0,
+   "adjudication (high)": 0.0,
+   "early stopping (high)": 0.0
+  },
+  "usaspending:9": {
+   "one attempt": 0.0,
+   "vote over 3": 0.0,
+   "any attempt": 0.0,
+   "adjudication (default)": 0.0,
+   "early stopping (default)": 0.0,
+   "adjudication (high)": 0.0,
+   "early stopping (high)": 0.0
+  },
+  "usaspending:10": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "yelp:1": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "yelp:2": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "yelp:3": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "yelp:4": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "yelp:5": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "yelp:6": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  },
+  "yelp:7": {
+   "one attempt": 1.0,
+   "vote over 3": 1.0,
+   "any attempt": 1.0,
+   "adjudication (default)": 1.0,
+   "early stopping (default)": 1.0,
+   "adjudication (high)": 1.0,
+   "early stopping (high)": 1.0
+  }
+ }
+}

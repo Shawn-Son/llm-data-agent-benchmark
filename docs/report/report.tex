@@ -1,0 +1,669 @@
+% Team report: adjudication of disagreeing attempts. Build: pdflatex report.tex (twice).
+% Needs fontawesome5 in the TeX tree (on Great Lakes: ~/texmf, see docs/report/README.md).
+\documentclass[10pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{charter}
+\usepackage[scale=0.90]{tgheros}
+\usepackage[letterpaper,left=1.15in,right=1.15in,top=0.92in,bottom=0.95in]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc,positioning,arrows.meta,shapes.geometric}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{textcomp}
+\usepackage[font={small,sf},labelfont={bf},labelsep=quad,justification=raggedright,singlelinecheck=false,skip=6pt]{caption}
+\pdfmapfile{+fontawesome5.map}
+\usepackage{fontawesome5}
+\usepackage{longtable}
+\newcommand{\mkGood}{\textcolor{cGood}{\faArrowCircleUp}}
+\newcommand{\mkPos}{\textcolor{cRetry}{\faAngleUp}}
+\newcommand{\mkFlat}{\textcolor{faint}{\faMinus}}
+\newcommand{\mkBad}{\textcolor{cBad}{\faAngleDown}}
+\newcommand{\grp}[1]{\noalign{\penalty-400}\addlinespace[5pt]\multicolumn{8}{@{}l}{\textbf{#1}}\\*[1pt]}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- numbers of the replication (experiments/results/replication.md) ----------
+\newcommand{\repN}{101}            % questions
+\newcommand{\repDis}{39}           % questions whose two attempts disagree
+\newcommand{\repBase}{61.4}        % one attempt
+\newcommand{\repRetry}{63.4}       % third attempt, no adjudication
+\newcommand{\repPipe}{67.0}        % early stopping with adjudication
+\newcommand{\repGain}{+5.6}
+\newcommand{\repLo}{1.8}\newcommand{\repHi}{9.7}
+\newcommand{\repRetryGain}{+2.0}\newcommand{\repRetryLo}{-3.0}\newcommand{\repRetryHi}{6.9}
+\newcommand{\repUp}{13}\newcommand{\repDown}{3}\newcommand{\repP}{0.021}
+\newcommand{\repCost}{2.83}
+\newcommand{\repDisBase}{35.9}\newcommand{\repDisRetry}{41.0}\newcommand{\repDisPipe}{50.4}
+
+% ---------- colours ----------
+\definecolor{ink}{HTML}{191919}
+\definecolor{sub}{HTML}{666666}
+\definecolor{faint}{HTML}{9A9A9A}
+\definecolor{rule}{HTML}{E2E2E2}
+\definecolor{accent}{HTML}{257DE0}
+\definecolor{accentpale}{HTML}{E8F1FC}
+\definecolor{neutral}{HTML}{C4C4C4}
+\definecolor{neutralpale}{HTML}{ECECEC}
+% one hue per method, the same in every figure
+\definecolor{cOne}{HTML}{F47230}      % one attempt (and single attempts with a changed prompt)
+\definecolor{cAdj}{HTML}{257DE0}      % adjudication, more thinking (the pipeline)
+\definecolor{cAdjMid}{HTML}{6AA8EC}   % adjudication, default thinking
+\definecolor{cAdjLight}{HTML}{A9CDF5} % adjudication + probe warnings
+\definecolor{cEarly}{HTML}{153E87}    % stop early, then adjudicate
+\definecolor{cVote}{HTML}{00B894}     % majority vote
+\definecolor{cRetry}{HTML}{F2A600}    % answer again, no adjudication
+\definecolor{cSonnet}{HTML}{6A4CE2}   % Sonnet, one attempt
+\definecolor{cTables}{HTML}{EE7FAC}   % derived tables only
+\definecolor{cBad}{HTML}{EC4647}
+\definecolor{cGood}{HTML}{008A17}
+\color{ink}
+
+% ---------- layout ----------
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\linespread{1.06}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-1.6em}{0.5em}{\sffamily\bfseries\Large\color{ink}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-1.0em}{0.3em}{\sffamily\bfseries\normalsize\color{ink}}}
+\def\@seccntformat#1{{\color{accent}\csname the#1\endcsname}\hspace{0.7em}}
+\makeatother
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\sffamily\footnotesize\color{faint}CSE 584 \textperiodcentered{} Catching silent failures in data agents}
+\fancyhead[R]{\sffamily\footnotesize\color{faint}Progress notes, 5 Dec 2026}
+\fancyfoot[R]{\sffamily\footnotesize\color{faint}\thepage}
+\setlist[itemize]{leftmargin=1.2em,itemsep=0.15em,topsep=0.2em,label={\color{accent}\raisebox{0.15ex}{\tiny\faCircle}}}
+\setlist[enumerate]{leftmargin=1.5em,itemsep=0.15em,topsep=0.2em}
+\newcommand{\pts}{\,pts}
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+
+% ---------- figure styles ----------
+\tikzset{
+  every picture/.style={font=\sffamily\footnotesize, line cap=round, line join=round},
+  lab/.style={text=ink, inner sep=1.5pt},
+  sublab/.style={text=sub, font=\sffamily\scriptsize, inner sep=1.5pt},
+  gridline/.style={draw=rule, line width=0.4pt},
+  zeroline/.style={draw=faint, line width=0.5pt},
+  whisk/.style={line width=1.5pt},
+  dot/.style={circle, inner sep=0pt, minimum size=7.6pt, draw=white, line width=0.9pt},
+  diam/.style={diamond, inner sep=0pt, minimum size=9.4pt, draw=white, line width=0.9pt},
+  box/.style={draw=neutral, line width=0.5pt, rounded corners=2.5pt, fill=white, inner sep=5pt, align=center},
+  flow/.style={-{Stealth[length=4.5pt,width=4pt]}, draw=sub, line width=0.6pt},
+}
+% a row of a dot-and-interval chart: #1 y, #2 value, #3 low, #4 high, #5 colour
+\newcommand{\dotrow}[5]{%
+  \draw[whisk, draw=#5!45] (#3,#1) -- (#4,#1);
+  \node[dot, fill=#5] at (#2,#1) {};}
+
+\begin{document}
+
+% =====================================================================
+{\sffamily
+{\footnotesize\color{accent}\bfseries PROGRESS NOTES FOR THE TEAM}\\[0.5em]
+{\fontsize{21}{25}\selectfont\bfseries When three attempts disagree,\\ go back to the data}\\[0.7em]
+{\small\color{sub}Fu-Shiang Yang \textperiodcentered{} for Minhyeok and Kevin \textperiodcentered{} 5 December 2026}
+}
+
+\vspace{0.4em}
+{\color{rule}\rule{\linewidth}{0.6pt}}
+
+\section*{The short version}
+
+Our checkers (card, probes, tables, profile) did not move the total score. So I tried a different idea.
+It is simple, and it works. The agent is Claude Haiku 5.5 everywhere, and all numbers are pass@1.
+
+\begin{itemize}
+  \item Let the agent answer each question \textbf{three times}.
+  \item If the three answers are the same, keep the answer.
+  \item If they are different, start \textbf{one more session}. It reads the three attempts, finds where they
+        split, checks that point on the data, and answers. I call this session the \emph{adjudicator}.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[box, minimum width=1.9cm, minimum height=1.3cm] (q) at (0,0) {{\large\color{sub}\faQuestionCircle[regular]}\\[3pt]Question};
+  \foreach \i/\y/\n in {1/1.08/A,2/0/B,3/-1.08/C}{
+    \node[box, draw=cOne!75, fill=cOne!9, minimum width=2.5cm, minimum height=0.84cm] (a\i) at (3.45,\y) {{\color{cOne}\faRobot}\hspace{0.5em}Attempt \n};
+    \draw[flow] (q.east) -- ++(0.38,0) |- (a\i.west);
+  }
+  \node[sublab] at (3.45,-1.8) {three separate sessions, same prompt};
+  \node[box, minimum width=2.5cm, minimum height=1.3cm] (c) at (7.2,0) {Same final\\answer?};
+  \foreach \i in {1,2,3}{\draw[flow] (a\i.east) -- ++(0.36,0) |- (c.west);}
+  \node[sublab, align=center] at (7.2,-1.0) {judged from the\\answers alone};
+  \node[box, draw=cGood!70, fill=cGood!7, minimum width=4.1cm, minimum height=1.05cm] (keep) at (12.2,1.42)
+    {{\color{cGood}\faCheck}\hspace{0.5em}Keep the answer\\[1pt]{\scriptsize\color{sub}61 of 101 questions}};
+  \node[box, draw=cAdj, line width=0.9pt, fill=cAdj!10, minimum width=4.1cm, minimum height=2.2cm, align=left] (adj) at (12.2,-0.85)
+    {{\bfseries{\color{cAdj}\faBalanceScale}\hspace{0.5em}Adjudicator}\hspace{0.6em}{\scriptsize\color{sub}40 of 101}\hspace{0.9em}{\color{cAdj}\faDatabase}\\[4pt]
+     {\scriptsize 1.\hspace{0.5em}read the three attempts}\\
+     {\scriptsize 2.\hspace{0.5em}find where they split}\\
+     {\scriptsize 3.\hspace{0.5em}check that point on the data}\\
+     {\scriptsize 4.\hspace{0.5em}give one answer}};
+  \draw[flow, draw=cGood] (c.east) -- ++(0.55,0) |- (keep.west);
+  \draw[flow, draw=cAdj] (c.east) -- ++(0.55,0) |- (adj.west);
+  \node[sublab, anchor=south] at (9.55,1.42) {yes};
+  \node[sublab, anchor=south] at (9.55,-0.85) {no};
+\end{tikzpicture}
+\caption{The pipeline. The fourth session runs only when the attempts disagree. It is told not to vote,
+and it gets more thinking budget (\code{--effort high}).}
+\label{fig:pipeline}
+\end{figure}
+
+Figure~\ref{fig:hero} shows what this gives.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.62cm,y=0.84cm]
+  % x: pass@1 in percent, drawn as (value - 60)
+  \foreach \v in {60,62,64,66,68,70,72,74}{
+    \draw[gridline] (\v-60,0.5) -- (\v-60,-3.5);
+    \node[sublab, anchor=north] at (\v-60,-3.55) {\v\%};
+  }
+  \foreach \y/\name/\n/\va/\vb/\gain/\pv in {
+     0/{DataAgentBench (DAB)}/{101 questions}/66.3/71.3/{+5.0}/{$p=0.019$},
+    -1/{DAB, new attempts}/{101 questions, cheaper form}/\repBase/\repPipe/{\repGain}/{$p=\repP$},
+    -2/{KramaBench}/{104 tasks}/69.6/71.5/{+1.9}/{$p=0.27$},
+    -3/{Both benchmarks}/{205 questions}/68.0/71.4/{+3.4}/{$p=0.007$}}{
+    \node[lab, anchor=east] at (-0.5,\y+0.17) {\textbf{\name}};
+    \node[sublab, anchor=east] at (-0.5,\y-0.22) {\n};
+    \draw[line width=2.4pt, draw=cAdj!32, -{Stealth[length=6.5pt,width=7pt]}] (\va-60,\y) -- (\vb-60-0.2,\y);
+    \node[dot, fill=cOne] at (\va-60,\y) {};
+    \node[dot, fill=cAdj] at (\vb-60,\y) {};
+    \node[lab, anchor=south] at (\va-60,\y+0.14) {\va\%};
+    \node[lab, anchor=south] at (\vb-60,\y+0.14) {\textbf{\vb\%}};
+    \node[lab, anchor=west] at (15.3,\y+0.17) {\textbf{\gain} points};
+    \node[sublab, anchor=west] at (15.3,\y-0.22) {\pv};
+  }
+  \node[diam, fill=cSonnet] at (13,0) {};
+  \node[lab, anchor=south] at (13,0.14) {73.0\%};
+  \node[dot, fill=cOne] at (0.3,1.3) {};       \node[lab, anchor=west] at (0.6,1.3) {one attempt};
+  \node[dot, fill=cAdj] at (4.3,1.3) {};       \node[lab, anchor=west] at (4.6,1.3) {with the pipeline};
+  \node[diam, fill=cSonnet] at (9.2,1.3) {};   \node[lab, anchor=west] at (9.5,1.3) {Sonnet, one attempt (17$\times$ the cost)};
+\end{tikzpicture}
+\caption{Pass@1 of Haiku with one attempt and with the pipeline. The pipeline costs about 3.4 attempts per
+question (2.7 in the cheaper form). The $p$ values are sign tests over the questions that moved.}
+\label{fig:hero}
+\end{figure}
+
+\section{The idea}
+
+A silent failure is a wrong answer that looks fine. The agent does not know it is wrong.
+But the agent is not stable: ask the same question again and it often takes another path.
+When the paths end at different answers, at least one of them is wrong. That is a free alarm.
+It needs no ground truth and no rules about the data. The pipeline in Figure~\ref{fig:pipeline} is built on it.
+
+
+\subsection*{Is disagreement a good alarm?}
+
+Yes. Figure~\ref{fig:alarm} shows it. When the three answers are the same, the agent is right about 8 times
+out of 10. When they differ, it is right about half the time. The gap is about 30 points in every setting
+I tried, also with Sonnet and also on a second benchmark.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.17cm,y=1.05cm]
+  \foreach \v in {40,50,60,70,80,90}{
+    \draw[gridline] (\v,0.45) -- (\v,-2.5);
+    \node[sublab, anchor=north] at (\v,-2.55) {\v\%};
+  }
+  \foreach \y/\name/\n/\lo/\hi/\nl/\nh in {
+     0/{Haiku on DAB}/{101 questions}/47.5/78.7/40/61,
+    -1/{Sonnet on DAB}/{100 questions}/55.6/86.8/42/58,
+    -2/{Haiku on KramaBench}/{104 tasks}/48.7/76.5/26/78}{
+    \node[lab, anchor=east] at (37.5,\y+0.14) {\textbf{\name}};
+    \node[sublab, anchor=east] at (37.5,\y-0.2) {\n};
+    \draw[line width=2.2pt, draw=neutralpale] (\lo,\y) -- (\hi,\y);
+    \node[diam, fill=cBad] at (\lo,\y) {};
+    \node[dot, fill=cGood] at (\hi,\y) {};
+    \node[lab, anchor=south] at (\lo,\y+0.12) {\lo\%};
+    \node[lab, anchor=south] at (\hi,\y+0.12) {\hi\%};
+    \node[sublab, anchor=north] at (\lo,\y-0.12) {\nl{} questions};
+    \node[sublab, anchor=north] at (\hi,\y-0.12) {\nh{} questions};
+  }
+  \node[diam, fill=cBad] at (40.5,1.05) {};  \node[lab, anchor=west] at (41.7,1.05) {the three answers differ};
+  \node[dot, fill=cGood] at (66,1.05) {}; \node[lab, anchor=west] at (67.2,1.05) {the three answers are the same};
+\end{tikzpicture}
+\caption{Accuracy of one attempt, split by whether the three attempts agree. Agreement is judged by a
+small model that sees only the answers, never the grades.}
+\label{fig:alarm}
+\end{figure}
+
+\section{Result on DataAgentBench}
+
+Figure~\ref{fig:waffle} shows what happens to the 101 questions. On 61 of them the attempts agree and
+nothing changes. On the other 40 the adjudicator answers. Of these, 15 get better and 4 get worse.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.4cm,y=0.4cm]
+  \def\s{0.78}
+  % 61 agreeing questions: 13 columns of 5
+  \foreach \i in {0,...,60}{
+    \pgfmathtruncatemacro{\cx}{\i/5}\pgfmathtruncatemacro{\cy}{mod(\i,5)}
+    \fill[neutralpale, rounded corners=0.8pt] (\cx,-\cy) rectangle ++(\s,\s);
+  }
+  % 40 disagreeing questions: 8 columns of 5, starting at column 16
+  \foreach \i in {0,...,39}{
+    \pgfmathtruncatemacro{\cx}{\i/5 + 16}\pgfmathtruncatemacro{\cy}{mod(\i,5)}
+    \ifnum\i<15 \def\c{cAdj}\else\ifnum\i<36 \def\c{neutral}\else\def\c{cBad}\fi\fi
+    \fill[\c, rounded corners=0.8pt] (\cx,-\cy) rectangle ++(\s,\s);
+  }
+  \node[lab, anchor=south west] at (0,1.25) {\textbf{61} questions: attempts agree, answer kept};
+  \node[lab, anchor=south west] at (16,1.25) {\textbf{40} questions: adjudicated};
+  \fill[cAdj, rounded corners=0.8pt] (16,-6.4) rectangle ++(\s,\s);  \node[lab, anchor=west] at (17,-6.0) {15 better};
+  \fill[neutral, rounded corners=0.8pt] (21.2,-6.4) rectangle ++(\s,\s); \node[lab, anchor=west] at (22.2,-6.0) {21 same};
+  \fill[cBad, rounded corners=0.8pt] (25.9,-6.4) rectangle ++(\s,\s);  \node[lab, anchor=west] at (26.9,-6.0) {4 worse};
+  \fill[neutralpale, rounded corners=0.8pt] (0,-6.4) rectangle ++(\s,\s); \node[lab, anchor=west] at (1,-6.0) {not touched};
+\end{tikzpicture}
+\caption{One square is one question. ``Better'' and ``worse'' compare the adjudicator's pass rate (three runs)
+with the pass rate of a single attempt on that question.}
+\label{fig:waffle}
+\end{figure}
+
+Is this only because we spend more attempts? No. Figure~\ref{fig:gains} compares the pipeline with the
+simple ways to spend the same money. A majority vote over three attempts gives almost nothing. A vote
+over five gives almost nothing. The adjudicator gives +5.0 points, and its interval stays above zero.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[x=0.62cm,y=0.72cm]
+  % x: gain in points, -3 .. 10
+  \foreach \v/\t in {-2/{\textminus 2},0/0,2/{+2},4/{+4},6/{+6},8/{+8},10/{+10}}{
+    \draw[gridline] (\v,0.5) -- (\v,-5.5);
+    \node[sublab, anchor=north] at (\v,-5.55) {\t};
+  }
+  \draw[zeroline] (0,0.5) -- (0,-5.5);
+  \node[sublab, anchor=north] at (4,-6.15) {gain over one attempt, in points of pass@1 (line: 95\% interval)};
+  \foreach \y/\name/\cost/\v/\lo/\hi/\col/\txt in {
+     0/{Vote over 3 attempts}/{3.0 attempts}/0.5/-1.8/2.8/cVote/{+0.5},
+    -1/{Vote over 5 attempts}/{5.0 attempts}/0.9/-1.4/3.3/cVote/{+0.9},
+    -2/{Answer again with more thinking}/{4.0 attempts, no adjudication}/2.0/-0.8/5.4/cRetry/{+2.0},
+    -3/{Adjudicate}/{3.4 attempts}/3.0/-1.0/7.3/cAdjMid/{+3.0},
+    -4/{\textbf{Adjudicate, more thinking}}/{3.4 attempts}/5.0/1.0/8.9/cAdj/{\textbf{+5.0}},
+    -5/{Stop early, then adjudicate}/{2.7 attempts}/3.6/0.0/7.6/cEarly/{+3.6}}{
+    \node[lab, anchor=east] at (-3.3,\y+0.16) {\name};
+    \node[sublab, anchor=east] at (-3.3,\y-0.24) {\cost};
+    \dotrow{\y}{\v}{\lo}{\hi}{\col}
+    \node[lab, anchor=west] at (10.5,\y) {\txt};
+  }
+\end{tikzpicture}
+\caption{DAB, 101 questions, three runs of each adjudication. The colours mean the same in every figure: orange is one attempt, blue is adjudication, green is a vote, yellow is answering again without adjudication.
+``Stop early'' makes two attempts first and makes the third only when the two disagree.}
+\label{fig:gains}
+\end{figure}
+
+\section{Which part does the work?}
+
+I looked only at the 40 questions where the attempts disagree (Figure~\ref{fig:ablation}).
+
+\begin{itemize}
+  \item More thinking alone helps a little: 47.5\% to 52.5\%. This is a fourth attempt that does not see the others.
+  \item Reading the three attempts and checking the data helps more: 55.0\%.
+  \item Both together give the best result: 60.0\%.
+  \item Our old probe warnings add nothing on top. The adjudicator already goes back to the data.
+\end{itemize}
+
+One more thing. More thinking for a normal single attempt does \emph{not} help (65.8\% against 66.3\%).
+Thinking harder only pays off at the step where the agent has something concrete to compare.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.125cm,y=0.62cm]
+  % x: accuracy on the 40 questions, 0..70
+  \foreach \v in {0,20,40,60}{
+    \draw[gridline] (\v,0.5) -- (\v,-4.5);
+    \node[sublab, anchor=north] at (\v,-4.55) {\v\%};
+  }
+  \foreach \y/\name/\v/\col in {
+     0/{One attempt}/47.5/cOne,
+    -1/{Answer again with more thinking}/52.5/cRetry,
+    -2/{Adjudicate + probe warnings}/53.3/cAdjLight,
+    -3/{Adjudicate}/55.0/cAdjMid,
+    -4/{\textbf{Adjudicate, more thinking}}/60.0/cAdj}{
+    \node[lab, anchor=east] at (-1.5,\y) {\name};
+    \fill[\col, rounded corners=1.2pt] (0,\y-0.2) rectangle (\v,\y+0.2);
+    \node[lab, anchor=west] at (68.5,\y) {\v\%};
+  }
+  \draw[draw=sub, line width=0.6pt, dash pattern=on 2pt off 2pt] (65,0.5) -- (65,-4.5);
+  \node[sublab, anchor=south, align=center] at (65,0.5) {limit of choosing among the\\three attempts: 65.0\%};
+\end{tikzpicture}
+\caption{Accuracy on the 40 DAB questions where the three attempts disagree. No method that only chooses
+among the three attempts can pass the dashed line. The adjudicator can, because it writes its own answer.}
+\label{fig:ablation}
+\end{figure}
+
+\section{What it costs}
+
+The pipeline costs about 3.4 attempts per question. Three for the attempts, and the adjudicator runs on 40\%
+of the questions. If we stop early (two attempts, a third only when they disagree), the cost falls to 2.7
+attempts and the score is 70.0\%.
+
+Figure~\ref{fig:cost} puts this next to Sonnet. One Sonnet attempt scores 73.0\% and costs about 17 Haiku
+attempts. Our pipeline gets most of the way there for one fifth of that price.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=6.2cm,y=0.56cm]
+  \foreach \v in {66,68,70,72,74}{
+    \draw[gridline] (-0.06,\v-64) -- (1.33,\v-64);
+    \node[sublab, anchor=east] at (-0.08,\v-64) {\v\%};
+  }
+  \foreach \c/\l in {1/0, 2/0.301, 3/0.477, 5/0.699, 10/1, 17/1.230}{
+    \draw[draw=faint, line width=0.4pt] (\l,0.9) -- (\l,0.68);
+    \node[sublab, anchor=north] at (\l,0.62) {\c$\times$};
+  }
+  \draw[draw=faint, line width=0.4pt] (-0.06,0.9) -- (1.33,0.9);
+  \node[sublab, anchor=north] at (0.63,-0.25) {cost per question, in Haiku attempts (log scale)};
+  \node[dot, fill=cOne, minimum size=8.5pt] at (0,2.3) {};       \node[lab, anchor=west] at (0.028,2.3) {Haiku, one attempt \textcolor{sub}{\scriptsize 66.3\%}};
+  \node[dot, fill=cVote, minimum size=8.5pt] at (0.477,2.8) {};  \node[lab, anchor=west] at (0.505,2.8) {vote over 3 \textcolor{sub}{\scriptsize 66.8\%}};
+  \node[dot, fill=cEarly, minimum size=8.5pt] at (0.433,6.0) {}; \node[lab, anchor=west] at (0.461,5.9) {stop early, then adjudicate \textcolor{sub}{\scriptsize 70.0\%}};
+  \node[dot, fill=cAdj, minimum size=8.5pt] at (0.535,7.3) {};   \node[lab, anchor=west] at (0.563,7.4) {\textbf{adjudicate} \textcolor{sub}{\scriptsize 71.3\%}};
+  \node[diam, fill=cSonnet, minimum size=10.5pt] at (1.220,9.0) {}; \node[lab, anchor=east] at (1.192,9.0) {Sonnet, one attempt \textcolor{sub}{\scriptsize 73.0\%}};
+\end{tikzpicture}
+\caption{Score against cost on DAB. Costs come from the token counts of the sessions
+(one Haiku attempt: \$0.016, one Sonnet attempt: \$0.26).}
+\label{fig:cost}
+\end{figure}
+
+\section{Does it hold on attempts it has never seen?}
+
+This matters. I wrote the adjudicator's prompt while looking at trials 1 to 3. So the 71.3\% could be
+too good. I ran the baseline again (trials 4 and 5), and ran the pipeline on these new attempts without
+changing anything. I used the cheaper ``stop early'' form: a third attempt and the adjudicator only where
+trials 4 and 5 disagree (\repDis{} of \repN{} questions).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.62cm,y=0.72cm]
+  \foreach \v/\t in {-4/{\textminus 4},-2/{\textminus 2},0/0,2/{+2},4/{+4},6/{+6},8/{+8},10/{+10}}{
+    \draw[gridline] (\v,0.5) -- (\v,-1.5);
+    \node[sublab, anchor=north] at (\v,-1.55) {\t};
+  }
+  \draw[zeroline] (0,0.5) -- (0,-1.5);
+  \node[sublab, anchor=north] at (3,-2.15) {gain over one attempt, in points of pass@1 (line: 95\% interval)};
+  \node[lab, anchor=east] at (-4.7,0.16) {Third attempt, no adjudication};
+  \node[sublab, anchor=east] at (-4.7,-0.24) {new attempts: \repBase\% $\rightarrow$ \repRetry\%};
+  \dotrow{0}{\repRetryGain}{\repRetryLo}{\repRetryHi}{cRetry}
+  \node[lab, anchor=west] at (10.9,0) {\repRetryGain};
+  \node[lab, anchor=east] at (-4.7,-0.84) {\textbf{Stop early, then adjudicate}};
+  \node[sublab, anchor=east] at (-4.7,-1.24) {new attempts: \repBase\% $\rightarrow$ \repPipe\%};
+  \dotrow{-1}{\repGain}{\repLo}{\repHi}{cEarly}
+  \node[lab, anchor=west] at (10.9,-1) {\textbf{\repGain}};
+\end{tikzpicture}
+\caption{The same pipeline on new attempts (DAB trials 4--6, \repN{} questions, three adjudication runs).
+It costs \repCost{} attempts per question.}
+\label{fig:replication}
+\end{figure}
+
+The gain holds: \repGain{} points on the new attempts (\repUp{} questions better, \repDown{} worse, sign test
+$p=\repP$). On the old attempts this form gave +3.6. The new attempts are a weaker draw of the baseline
+(\repBase\% for one attempt), and the pipeline still lifts them to \repPipe\%.
+
+On the \repDis{} questions where the two attempts disagree, one attempt is right \repDisBase\% of the time.
+A third attempt alone gives \repDisRetry\%. The adjudicator gives \repDisPipe\%. So it is the adjudication
+that helps, not the extra attempt.
+
+There is a second check. I also built the three attempts in a different way: one normal, one told to work in
+SQL first, one told to work in pandas first. Two of these three are new sessions. The adjudicator gives
+the same gain again: 65.7\% to 70.6\% (+5.0 points, 17 better, 4 worse, $p=0.007$).
+
+\section{Does it hold on another benchmark?}
+
+I ran the same code, with no changes, on KramaBench (104 tasks over raw files in six domains). The
+agent gets the files of the domain and has to find the right ones. Figure~\ref{fig:krama} shows the result.
+\pagebreak
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[x=0.62cm,y=0.6cm]
+  \foreach \v/\t in {-2/{\textminus 2},0/0,2/{+2},4/{+4},6/{+6},8/{+8},10/{+10}}{
+    \draw[gridline] (\v,0.6) -- (\v,-7.6);
+    \node[sublab, anchor=north] at (\v,-7.65) {\t};
+  }
+  \draw[zeroline] (0,0.6) -- (0,-7.6);
+  \node[sublab, anchor=north] at (4,-8.3) {gain over one attempt, in points of pass@1 (line: 95\% interval)};
+  \foreach \y/\grp/\base in {0/{DAB}/{101 questions, one attempt 66.3\%}, -3/{KramaBench}/{104 tasks, one attempt 69.6\%}, -6/{Both}/{205 questions, one attempt 68.0\%}}{
+    \node[lab, anchor=east, font=\sffamily\footnotesize\bfseries] at (-5.9,\y-0.3) {\grp};
+    \node[sublab, anchor=east] at (-5.9,\y-0.75) {\base};
+  }
+  \foreach \y/\name/\v/\lo/\hi/\col/\txt in {
+     0/{vote}/0.5/-1.8/2.8/cVote/{+0.5},
+    -1/{adjudicate}/5.0/1.0/8.9/cAdj/{\textbf{+5.0}},
+    -3/{vote}/3.7/1.1/6.4/cVote/{+3.7},
+    -4/{adjudicate}/1.9/-0.6/4.5/cAdj/{+1.9},
+    -6/{vote}/2.1/0.4/3.8/cVote/{+2.1},
+    -7/{adjudicate}/3.4/1.1/5.7/cAdj/{\textbf{+3.4}}}{
+    \node[lab, anchor=east] at (-2.6,\y) {\name};
+    \dotrow{\y}{\v}{\lo}{\hi}{\col}
+    \node[lab, anchor=west] at (10.5,\y) {\txt};
+  }
+\end{tikzpicture}
+\caption{Vote over three attempts against adjudication, on both benchmarks and on the two together.}
+\label{fig:krama}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Using three attempts helps on both benchmarks.} Nothing got worse.
+  \item \textbf{Which rule is best changes.} On DAB the vote is useless and the adjudicator wins.
+        On KramaBench the vote is a bit better than the adjudicator (73.2\% against 71.5\%). The difference is
+        about two tasks, so it may be noise.
+  \item \textbf{Why?} On KramaBench only 26 tasks have disagreeing attempts, and a wrong attempt is often a
+        one-off slip that the other two do not share. A vote removes it. On DAB two attempts often make the
+        same mistake, so the vote keeps the mistake.
+  \item \textbf{Together} (205 questions) the adjudicator gives +3.4 points ($p=0.007$) and the vote +2.1 ($p=0.05$).
+\end{itemize}
+
+We should not write ``adjudication is always the best rule''. We can write that it is the safer one: it helps on
+both benchmarks, and the vote helps on only one.
+
+\section{What did not help}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.62cm,y=0.58cm]
+  \foreach \v/\t in {-4/{\textminus 4},-2/{\textminus 2},0/0,2/{+2},4/{+4},6/{+6}}{
+    \draw[gridline] (\v,0.5) -- (\v,-5.5);
+    \node[sublab, anchor=north] at (\v,-5.55) {\t};
+  }
+  \draw[zeroline] (0,0.5) -- (0,-5.5);
+  \node[sublab, anchor=north] at (1,-6.15) {change against one normal attempt, in points of pass@1};
+  \foreach \y/\name/\note/\v/\col/\t/\side/\off in {
+     0/{Checklist of rules for messy data}/{in the prompt}/-2.4/cOne/{\textminus 2.4}/east/-0.12,
+    -1/{``Do it in SQL first''}/{in the prompt}/-1.9/cOne/{\textminus 1.9}/east/-0.12,
+    -2/{More thinking}/{one attempt, high effort}/-0.5/cOne/{\textminus 0.5}/east/-0.12,
+    -3/{``Do it in pandas first''}/{in the prompt}/1.0/cOne/{+1.0}/west/0.12,
+    -4/{Notes from sessions on other questions}/{one run only}/2.0/cOne/{+2.0}/west/0.12,
+    -5/{\textbf{Adjudicate, more thinking}}/{for comparison}/5.0/cAdj/{\textbf{+5.0}}/west/0.12}{
+    \node[lab, anchor=east] at (-5.0,\y+0.16) {\name};
+    \node[sublab, anchor=east] at (-5.0,\y-0.22) {\note};
+    \fill[\col, rounded corners=1.2pt] (0,\y-0.2) rectangle (\v,\y+0.2);
+    \node[lab, anchor=\side] at (\v+\off,\y) {\t};
+  }
+\end{tikzpicture}
+\caption{Other things I tried on DAB. All are single attempts with a changed prompt or setting. None is
+outside the noise of the baseline (about $\pm$2.5 points between runs).}
+\label{fig:failed}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{General advice in the prompt does not help.} The checklist even breaks questions that the agent
+        always got right (their accuracy fell to 90\%).
+  \item \textbf{Different styles do not make the attempts more useful.} Some attempt is right on 75.2\% of the
+        questions, with mixed styles or with the same prompt three times.
+  \item \textbf{The earlier checkers} (intent card, probes, derived tables, profile) are in \code{docs/PROGRESS\_NOTES.md}.
+        Short version: each fixes the questions it was built for, and the total does not move.
+\end{itemize}
+
+\subsection*{One thing that does combine: tables for the dataset}
+
+On the five datasets where we wrote derived tables (39 questions), I gave the tables to the adjudicator.
+Both parts add something (Figure~\ref{fig:tables}). But the tables are written by hand for each dataset, so this is
+not a general method. I report it apart.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.1cm,y=0.58cm]
+  \foreach \v in {0,20,40,60,80}{
+    \draw[gridline] (\v,0.5) -- (\v,-3.5);
+    \node[sublab, anchor=north] at (\v,-3.55) {\v\%};
+  }
+  \foreach \y/\name/\v/\col in {
+     0/{One attempt}/59.8/cOne,
+    -1/{Adjudicate only}/63.2/cAdjMid,
+    -2/{Tables only}/68.4/cTables,
+    -3/{\textbf{Adjudicate with tables}}/73.5/cAdj}{
+    \node[lab, anchor=east] at (-1.5,\y) {\name};
+    \fill[\col, rounded corners=1.2pt] (0,\y-0.2) rectangle (\v,\y+0.2);
+    \node[lab, anchor=west] at (\v+0.6,\y) {\v\%};
+  }
+\end{tikzpicture}
+\caption{39 questions of DEPS, civic, cve, krama and yelp. Every question is adjudicated here (default
+thinking budget). With 39 questions, none of the differences between the bars is significant.}
+\label{fig:tables}
+\end{figure}
+
+\section{Limits you should know}
+
+\begin{itemize}
+  \item \textbf{One agent model.} The pipeline was run with Haiku only. For Sonnet I only checked the alarm
+        (Figure~\ref{fig:alarm}), not the adjudicator.
+  \item \textbf{It costs 2.7 to 3.4 attempts.} If the budget is one attempt, this method is not an option.
+  \item \textbf{The adjudicator can overrule a correct majority.} This is most of its losses on KramaBench.
+  \item \textbf{KramaBench grading is ours.} Our agent answers in free text. A small model first pulls out the
+        final value (it does not see the truth), then the official rule compares it. So 69.6\% is not comparable
+        with the leaderboard (best published: about 56\%). The comparison between our own rows is fair.
+        Also, the official rule accepts any very small number for two astronomy tasks. I kept the rule as it is.
+  \item \textbf{DAB has 8 questions that we mark as benchmark problems.} Without them (93 questions): 71.3\% for one attempt and
+        76.7\% for the pipeline. The gain is the same (+5.4 points, $p=0.019$).
+  \item \textbf{The baseline moves between runs.} Five runs give 65.3, 65.3, 68.3, 58.4 and 64.4\%. The mean
+        of the five is 64.4\%. I always compare the pipeline with the attempts it was built from.
+\end{itemize}
+
+\section{What I think we can claim}
+
+\begin{enumerate}
+  \item Disagreement between repeated attempts is a cheap alarm for silent failures. It works for two models
+        and two benchmarks, with no rules about the data.
+  \item Spending one more session on the alarmed questions, to check the split on the data, beats spending the
+        same money on more votes (DAB) and is positive on both benchmarks.
+  \item A small model with this pipeline comes close to a model that costs 17 times more per attempt.
+\end{enumerate}
+
+As far as I could find, nobody has reported this on DAB or KramaBench. The closest work: Universal
+Self-Consistency (an LLM picks among answers, without going back to the data), CodeMonkeys and Trae Agent
+(selection among many patches on SWE-bench), DS-STAR (a verifier inside one run), and ``Fail Loudly'' (silent
+errors in data agents). We should cite them.
+
+\subsection*{Where things are}
+
+{\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Branch & \code{adjudicate} \\
+Run a condition & \code{experiments/live\_probe.py} with \code{--conditions adjudicate}, \code{DAB\_EFFORT=high} \\
+Agreement judge & \code{experiments/answer\_agreement.py} \\
+Tables in this note & \code{experiments/exp\_final.py}, \code{exp\_pool.py}, \code{exp\_replication.py}; outputs in \code{experiments/results/} \\
+KramaBench & \code{experiments/kramabench\_live.py} (setup), \code{experiments/krama\_grade.py} (grader) \\
+Plan and status & \code{docs/EXPERIMENT\_PLAN.md} \\
+\bottomrule
+\end{tabularx}}
+
+\section*{Appendix: every experiment so far}
+
+One row for one experiment, old ones too. All runs use Haiku. Numbers are pass@1 in percent. ``Before'' is one
+plain attempt on the same questions. ``Up / down'' counts the questions that got better or worse, and $p$ is
+the sign test on them. The mark in front is my reading of the row:
+
+\smallskip
+{\small\sffamily
+\mkGood~better, and unlikely to be noise ($p<0.05$)\quad
+\mkPos~better, but could be noise\quad
+\mkFlat~no real change (within 1 point)\quad
+\mkBad~worse}
+
+\medskip
+{\footnotesize\sffamily
+\renewcommand{\arraystretch}{1.13}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}c@{\hspace{5pt}}p{6.5cm}rrrrcr@{}}
+\toprule
+ & Experiment & Size & Before & After & Change & Up / down & $p$ \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\grp{A. Warnings and extra data inside one attempt (early work, small samples)}
+\mkPos  & Probe warnings during the run, round 2 & 24 runs & 66.7 & 75.0 & $+$8.3 & -- & -- \\
+\mkPos  & Probe warnings during the run, round 3 & 16 runs & 68.8 & 87.5 & $+$18.8 & -- & -- \\
+\mkBad  & Also check the wording of the final answer & 24 runs & 66.7 & 50.0 & $-$16.7 & -- & -- \\
+\mkPos  & Derived tables, generic & 69 q & 75.4 & 77.8 & $+$2.4 & 8 / 6 & 0.79 \\
+\mkPos  & Derived tables written for the dataset, first version & 10 q & 46.7 & 63.3 & $+$16.7 & 4 / 1 & 0.38 \\
+\mkBad  & Data profile shown before the question & 14 q & 57.1 & 52.4 & $-$4.8 & 0 / 2 & 0.50 \\
+\mkPos  & Fork notices held until the answer & 14 q & 57.1 & 61.9 & $+$4.8 & 3 / 2 & 1.00 \\
+\mkFlat & \quad the same, ten trials on the questions that moved & 30 runs & 36.7 & 36.7 & 0.0 & -- & 1.00 \\
+\mkFlat & Profile, fork notices and tables together & 14 q & 57.1 & 57.1 & 0.0 & 2 / 3 & 1.00 \\
+\grp{B. One attempt with a changed prompt or setting (DAB, 101 questions)}
+\mkPos  & Notes from earlier runs in the prompt & 101 q & 66.3 & 68.3 & $+$2.0 & 15 / 10 & 0.42 \\
+\mkBad  & Checklist before the final answer & 101 q & 66.3 & 63.9 & $-$2.5 & 13 / 17 & 0.58 \\
+\mkBad  & SQL-first style & 101 q & 66.3 & 64.4 & $-$2.0 & 11 / 12 & 1.00 \\
+\mkFlat & pandas-first style & 101 q & 66.3 & 67.3 & $+$1.0 & 12 / 11 & 1.00 \\
+\mkFlat & More thinking budget & 101 q & 66.3 & 65.8 & $-$0.5 & 12 / 15 & 0.70 \\
+\grp{C. Several attempts (DAB, 101 questions, attempts 1 to 3)}
+\mkFlat & Majority vote over 3 attempts & 101 q & 66.3 & 66.8 & $+$0.5 & 8 / 7 & 1.00 \\
+\mkFlat & Majority vote over 5 attempts & 101 q & 64.4 & 65.2 & $+$0.9 & -- & -- \\
+\mkPos  & On a split: answer again with more thinking, no adjudication & 101 q & 66.3 & 68.3 & $+$2.0 & 9 / 8 & 1.00 \\
+\mkPos  & On a split: adjudicate, default thinking & 101 q & 66.3 & 69.3 & $+$3.0 & 14 / 6 & 0.12 \\
+\mkPos  & On a split: adjudicate, with probe warnings & 101 q & 66.3 & 68.6 & $+$2.3 & 13 / 7 & 0.26 \\
+\mkGood & \textbf{On a split: adjudicate, more thinking (the pipeline)} & 101 q & 66.3 & \textbf{71.3} & $\mathbf{+5.0}$ & 15 / 4 & 0.019 \\
+\mkPos  & Stop early: 2 attempts first, then the pipeline & 101 q & 66.3 & 70.0 & $+$3.6 & 15 / 6 & 0.078 \\
+        & \textcolor{sub}{Ceiling: any of the 3 attempts is right} & 101 q & 66.3 & 75.2 & $+$8.9 & 18 / 0 & \\
+\grp{D. Checks of the main result (DAB)}
+\mkGood & Pipeline on attempts with three different styles & 101 q & 65.7 & 70.6 & $+$5.0 & 17 / 4 & 0.007 \\
+\mkGood & Pipeline without the 8 benchmark-problem questions & 93 q & 71.3 & 76.7 & $+$5.4 & 15 / 4 & 0.019 \\
+\mkPos  & Fresh attempts 4 to 6: third attempt, no adjudication & 101 q & 61.4 & 63.4 & $+$2.0 & 9 / 6 & 0.61 \\
+\mkGood & \textbf{Fresh attempts 4 to 6: stop early, then adjudicate} & 101 q & 61.4 & \textbf{67.0} & $\mathbf{+5.6}$ & 13 / 3 & 0.021 \\
+\grp{E. With tables written for the dataset (39 questions, every question adjudicated)}
+\mkPos  & Adjudicate only & 39 q & 59.8 & 63.2 & $+$3.4 & 6 / 4 & 0.75 \\
+\mkPos  & Tables only & 39 q & 59.8 & 68.4 & $+$8.5 & 9 / 8 & 1.00 \\
+\mkPos  & Adjudicate with tables & 39 q & 59.8 & 73.5 & $+$13.7 & 11 / 4 & 0.12 \\
+\grp{F. Another benchmark: KramaBench (104 tasks), and both benchmarks together}
+\mkGood & KramaBench: majority vote over 3 attempts & 104 q & 69.6 & 73.2 & $+$3.7 & 14 / 3 & 0.013 \\
+\mkPos  & KramaBench: the pipeline & 104 q & 69.6 & 71.5 & $+$1.9 & 9 / 4 & 0.27 \\
+\mkPos  & KramaBench: stop early, then adjudicate & 104 q & 69.6 & 72.4 & $+$2.9 & 12 / 4 & 0.077 \\
+        & \textcolor{sub}{Ceiling: any of the 3 attempts is right} & 104 q & 69.6 & 76.9 & $+$7.4 & 18 / 0 & \\
+\mkPos  & Both: majority vote over 3 attempts & 205 q & 68.0 & 70.1 & $+$2.1 & 22 / 10 & 0.050 \\
+\mkGood & \textbf{Both: the pipeline} & 205 q & 68.0 & \textbf{71.4} & $\mathbf{+3.4}$ & 24 / 8 & 0.007 \\
+\mkGood & Both: stop early, then adjudicate & 205 q & 68.0 & 71.2 & $+$3.3 & 27 / 10 & 0.008 \\
+\end{longtable}}
+
+\vspace{-4pt}
+{\footnotesize\sffamily
+\renewcommand{\arraystretch}{1.13}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}p{6.4cm}X@{}}
+\toprule
+\multicolumn{2}{@{}l}{\textbf{G. Checks without a before and after}} \\
+\midrule
+Rule warnings from the intent card (162 recorded runs) & A warning on 24\% of the wrong runs and on 19\% of the right runs. No signal. \\
+The same with an LLM judge & 38\% of the wrong runs, 31\% of the right runs. No signal. \\
+Disagreement as an alarm, Haiku on DAB & 61 questions agree: 78.7\% right. 40 disagree: 47.5\% right. \\
+Disagreement as an alarm, Sonnet on DAB & 58 agree: 86.8\% right. 42 disagree: 55.6\% right. \\
+Disagreement as an alarm, Haiku on KramaBench & 78 agree: 76.5\% right. 26 disagree: 48.7\% right. \\
+Answer-time fork on recorded answers & Fires on 8 of 617 answers, all from one question. Too rare to matter. \\
+Step warnings on reference solutions & KramaBench: 0 tasks. BIRD Mini-Dev: 8 of 500 questions (1.7\%). Few false alarms. \\
+Reference: Sonnet, one attempt, DAB & 73.0\%, at about 17 times the cost of one Haiku attempt. Not rerun. \\
+\bottomrule
+\end{tabularx}}
+
+\medskip
+{\footnotesize\sffamily\color{sub}
+Notes. Rows in A are small and came first. They pointed us to the idea, and they are not evidence by themselves.
+``Runs'' means the size is counted in sessions, not in questions. The vote over 5 is compared with the mean of
+five attempts (64.4\%). In E every question is adjudicated, so the rows there do not use the alarm.}
+
+\end{document}

@@ -16,10 +16,23 @@ Conditions, everything else identical:
   all            profile + derived tables + forks
   propose        as probe, and a join whose keys mostly find no partner gets a rewrite of its keys proposed by
                  PROPOSER_MODEL and verified on the data (dabcheck.propose); only a verified rewrite is sent
+  checklist      as probe-silent, plus working rules for messy data in the prompt (the checks our probes run, as advice;
+                 the same text for every dataset)
+  sqlfirst, pyfirst  as probe-silent, with one line that asks for the work in SQL, or in pandas (attempts that differ
+                 in approach, for adjudication over diverse attempts)
+  notes          as probe-silent, plus notes on the data that sessions on the dataset's OTHER questions established
+                 (experiments/make_notes.py; no grades or ground truth are read to make them)
+  adjtools       as adjudicate, plus the dataset's derived tables (experiments/derive_tables.py) as one more database:
+                 the adjudicating session can check the attempts against values already read and checked on the data
+  adjprobe       as adjudicate, and the hooks send the probes' defect warnings (a filter that misses near spellings, keys
+                 that do not match, a number cut by a pattern, unparsed dates); card rules and fork notices stay muted
+  adjudicate     as probe-silent, with three earlier attempts at the question in the prompt (their steps and answers,
+                 from DAB_ATTEMPTS, by default runs-derived/probe-silent trials 1-3; never whether they passed): the
+                 session finds where the attempts diverge, checks that point on the data, and gives its own answer
 
 Each session runs `claude -p` with the agent's model inside a bubblewrap jail that shows only the question's databases,
 a copy of the dabcheck package (for the hook), Python and the Claude Code binary; the DAB checkout (with the ground
-truth), this repository and the user's own Claude settings are hidden. The prompt is the 104-question harness's prompt
+truth), the runs folder (other sessions and their grades), this repository and the user's own Claude settings are hidden. The prompt is the 104-question harness's prompt
 (question + database description + hints). PostgreSQL dumps are given to the agent as SQLite files (no database server
 here); MongoDB datasets are not supported. Answers are graded with the question's unchanged validate.py, outside the jail.
 
@@ -42,7 +55,7 @@ DERIVED_GENERIC = ROOT / 'derived-generic'   # the same from dabcheck.derive (ex
 
 
 def derived_dir(condition: str, ds: str):
-    d = {'tools': DERIVED, 'derived': DERIVED_GENERIC, 'full': DERIVED_GENERIC, 'all': DERIVED_GENERIC}.get(condition)
+    d = {'tools': DERIVED, 'adjtools': DERIVED, 'derived': DERIVED_GENERIC, 'full': DERIVED_GENERIC, 'all': DERIVED_GENERIC}.get(condition)
     return d / ds if d is not None and (d / ds / 'derived.sqlite').exists() else None
 CLAUDE = Path(os.environ.get('CLAUDE_BIN', Path.home() / '.local/bin/claude')).resolve()
 PY = Path(sys.executable)
@@ -50,7 +63,9 @@ VENV = PY.parent.parent
 MODEL = os.environ.get('DAB_AGENT_MODEL', 'claude-haiku-5-5')     # the agent's model (claude -p --model)
 CARD_MODEL = 'claude-haiku-5-5'      # cards are written once per question and shared by every agent model
 EMPTY = ROOT / 'empty'                    # an empty file to mask profile scripts with
-CONDITIONS = ('probe', 'probe-answer', 'probe-silent', 'tools', 'propose', 'derived', 'full', 'profile', 'forks', 'all')
+CONDITIONS = ('probe', 'probe-answer', 'probe-silent', 'tools', 'propose', 'derived', 'full', 'profile', 'forks', 'all', 'adjudicate', 'adjprobe', 'adjtools', 'notes', 'checklist', 'sqlfirst', 'pyfirst')
+ATTEMPTS = Path(os.environ.get('DAB_ATTEMPTS', ROOT / 'runs-derived' / 'probe-silent'))   # the attempts the adjudicate condition reads
+ATTEMPT_TRIALS = tuple(int(x) for x in os.environ.get('DAB_ATTEMPT_TRIALS', '1,2,3').split(','))   # which trials of ATTEMPTS it reads
 PROFILES = ROOT / 'profiles'      # per dataset: <ds>.md from experiments/make_profiles.py (conditions profile and all)
 PROPOSER_MODEL = os.environ.get('DABCHECK_PROPOSER_MODEL', 'claude-opus-5-5')
 FULL_MUTE = 'window,as_of,rank,aggregate'   # experiments/results/replay_derived.md: these card-rule warnings fired on passing sessions
@@ -90,7 +105,67 @@ def prompt(ds: str, q: int, condition: str = '') -> str:
         text += MONGO_NOTE
     if derived_dir(condition, ds): text += '\n\n' + (derived_dir(condition, ds) / 'README.md').read_text()
     if condition in ('profile', 'all') and (PROFILES / f'{ds}.md').exists(): text += '\n\n' + (PROFILES / f'{ds}.md').read_text()
+    if condition in ('adjudicate', 'adjprobe', 'adjtools'): text += '\n\n' + attempts_block(ds, q, trials=ATTEMPT_TRIALS)
+    if condition in STYLE: text += '\n\n' + STYLE[condition]
+    notes = ROOT / 'notes' / ds / f'q{q}.md'
+    if condition == 'notes' and notes.exists() and notes.read_text().strip():
+        text += ('\n\nNOTES ON THIS DATA. Agents that worked on other questions over these databases wrote down what they found out about '
+                 'the data. Nobody has verified the notes, and some may be wrong or may not matter for this question. Where a note bears on '
+                 'what you are computing, check it with a query and then act on it.\n' + notes.read_text().strip())
     return text
+
+
+STYLE = {
+    'checklist': ('WORKING RULES FOR MESSY DATA. Apply the ones that bear on this question.\n'
+                  '- Before you filter on a text value, look at the distinct values close to it (other case, spacing or punctuation; the '
+                  'value as one item of a longer list) and include the ones that mean the same thing.\n'
+                  '- Before a join, compare the two key columns. If many keys of one side find no partner, the keys are written '
+                  'differently (a prefix, symbols, padding, case): normalise both sides and count the matches again.\n'
+                  '- Read a number out of text with a pattern that takes the whole number (thousands separators, decimals, K/M units), '
+                  'and check a few raw strings against what you extracted.\n'
+                  '- Compare dates as dates: see how the column writes them (several formats, times of day) and parse before filtering or sorting.\n'
+                  '- After each filter or join, compare the row count with what you expected; explain a count that drops or multiplies.\n'
+                  '- Do not put LIMIT on a result you go on to compute with.\n'
+                  '- Give one final answer in the form the question asks for, even when you are unsure; put the doubt in one line after it.'),
+    'sqlfirst': ('APPROACH FOR THIS RUN: do the filtering, joining and aggregation in SQL statements against the databases, and use '
+                 'Python only to combine results that come from different databases.'),
+    'pyfirst': ('APPROACH FOR THIS RUN: load the tables you need into pandas data frames first, then do the filtering, joining and '
+                'aggregation in Python, printing the row count after each step.')}
+ADJUDICATE = ('EARLIER ATTEMPTS. Three independent attempts at this question are below, each with the steps it ran and its '
+              'answer. Nobody has checked them: any of them may be wrong, and so may all three. Do not vote and do not trust an '
+              'attempt because it is longer or more confident. Work like this:\n'
+              '1. Compare the attempts and find where they diverge: a different filter value, join, parse of a text field, column, '
+              'period, or reading of the question. Differences of wording in the answers do not matter.\n'
+              '2. Check each point of divergence against the data yourself with your own queries (row counts, the rows one attempt '
+              'keeps and another drops, the raw values behind a parsed number). Also check any step all three share that looks unsafe.\n'
+              '3. Decide from what the data show. If the attempts differ only in how they read the question and the data cannot '
+              'settle it, take the reading the wording of the question supports best.\n'
+              '4. Give your own final answer to the question, in the form the question asks for. Do not describe the attempts in '
+              'the answer.')
+
+
+def attempts_block(ds: str, q: int, trials=(1, 2, 3), per_step: int = 900, per_attempt: int = 9000) -> str:
+    """The steps and answers of earlier sessions of this question, without any grading."""
+    parts = [ADJUDICATE]
+    for name, t in zip('ABC', trials):
+        f = ATTEMPTS / ds / f'query{q}' / f'trial{t}'
+        if not (f / 'answer.txt').exists(): continue
+        steps, used = [], 0
+        sj = f / 'stepcheck' / 'steps.jsonl'
+        for i, line in enumerate(sj.read_text(errors='replace').splitlines() if sj.exists() else [], 1):
+            try: st = json.loads(line)
+            except ValueError: continue
+            inp = st.get('input') or {}
+            code = str(inp.get('command') or inp.get('content') or inp.get('new_string') or '')[:per_step]
+            out = str(st.get('output') or '')[:per_step // 2]
+            piece = f'[step {i}] {code}\n-> {out}'
+            if used + len(piece) > per_attempt: steps.append('[later steps left out]'); break
+            steps.append(piece); used += len(piece)
+        answer = (f / 'answer.txt').read_text(errors='replace').strip()[:3000] or '(no answer given)'
+        parts.append(f'===== ATTEMPT {name} =====\n' + '\n'.join(steps) + f'\n\nANSWER OF ATTEMPT {name}:\n{answer}')
+    text = '\n\n'.join(parts)
+    text = re.sub(r'/[\w./-]*?/trial\d+/work', '.', text)              # the attempts' own folders do not exist in this session
+    return re.sub(r'/(?:gpfs|home|scratch)/[\w./-]*', '<path>', text)
 
 
 # ------------------------------------------------------------------ preparation shared by every session of a question
@@ -175,7 +250,11 @@ PROXY_VARS = ('http_proxy', 'https_proxy', 'HTTP_PROXY', 'HTTPS_PROXY', 'no_prox
 def jail(folder: Path, view: Path, ds: str, code: Path) -> list:
     home = Path.home()
     src = DAB / f'query_{ds}'
-    binds = ['--ro-bind', '/', '/', '--tmpfs', str(home), '--tmpfs', '/tmp', '--dev', '/dev', '--proc', '/proc',
+    # the benchmark checkout (ground truth, graders) and the runs folder (other sessions, their grades) are hidden whole,
+    # wherever they live; only what this session needs is bound back in below
+    # DAB_HIDE: further folders to hide (':'-separated), e.g. another benchmark's clone with its answers
+    hide = [x for h in os.environ.get('DAB_HIDE', '').split(':') if h.strip() for x in ('--tmpfs', str(Path(h).resolve()))]
+    binds = ['--ro-bind', '/', '/', '--tmpfs', str(home), '--tmpfs', '/tmp'] + hide + ['--tmpfs', str(DAB), '--tmpfs', str(ROOT), '--dev', '/dev', '--proc', '/proc',
              '--ro-bind', str(CLAUDE), str(CLAUDE), '--ro-bind', str(VENV), str(VENV), '--ro-bind', str(code), str(code),
              '--ro-bind', str(src / 'query_dataset'), str(src / 'query_dataset'), '--ro-bind', str(src / 'db_config.yaml'), str(src / 'db_config.yaml'),
              '--ro-bind', str(view), str(view), '--bind', str(folder), str(folder)]
@@ -216,7 +295,9 @@ def session(ds: str, q: int, condition: str, trial: int, key: str, code: Path, b
            'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC': '1', 'CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS': '1', 'CLAUDE_CODE_DISABLE_BACKGROUND_TASKS': '1',
            'DABCHECK_STATE': str(state), 'DABCHECK_DAB_ROOT': str(DAB), 'DABCHECK_DATASET': ds, 'DABCHECK_PG_BUILD': '0',
            'DABCHECK_PG_CACHE': str(Path(os.environ.get('DABCHECK_PG_CACHE', ROOT / 'pgcache')).resolve()),
-           'DABCHECK_MODE': 'silent' if condition in ('probe-silent', 'tools', 'derived', 'profile') else 'warn', 'DABCHECK_PG_ENGINE': 'sqlite'}
+           'DABCHECK_MODE': 'silent' if condition in ('probe-silent', 'tools', 'derived', 'profile', 'adjudicate', 'adjtools', 'notes', 'checklist', 'sqlfirst', 'pyfirst') else 'warn', 'DABCHECK_PG_ENGINE': 'sqlite'}
+    if condition == 'adjprobe':         # evidence-bearing defects only: everything that rests on the card or on a reading is muted
+        env['DABCHECK_MUTE'] = FULL_MUTE + ',date_field,population,denominator,keyword_scope,exclusion,answer'
     if condition == 'probe-answer': env['DABCHECK_ANSWER_FORM'] = '1'      # the probes plus the check of how the answer is written
     if condition in ('full', 'forks', 'all'):   # the kinds that fired almost only on passing sessions in the replay are not sent
         env['DABCHECK_MUTE'] = FULL_MUTE
@@ -232,7 +313,8 @@ def session(ds: str, q: int, condition: str, trial: int, key: str, code: Path, b
                                          '--settings', str(config / 'settings.json'), '--permission-mode', 'acceptEdits',
                                          '--tools', 'Bash,Read,Edit,Write,Glob,Grep', '--disallowedTools', 'WebFetch,WebSearch,Agent',
                                          '--no-session-persistence', '--max-budget-usd', str(budget)]
-    record = {'dataset': ds, 'query': q, 'condition': condition, 'trial': trial, 'model': MODEL, 'started': datetime.datetime.now().isoformat(timespec='seconds')}
+    if os.environ.get('DAB_EFFORT'): cmd += ['--effort', os.environ['DAB_EFFORT']]      # reasoning effort (CLI default when unset)
+    record = {'dataset': ds, 'query': q, 'condition': condition, 'trial': trial, 'model': MODEL, 'effort': os.environ.get('DAB_EFFORT', ''), 'started': datetime.datetime.now().isoformat(timespec='seconds')}
     t0 = time.time(); status = 'completed'
     with (folder / 'events.jsonl').open('w') as out, (folder / 'stderr.log').open('w') as err:
         proc = subprocess.Popen(cmd, env=env, stdin=subprocess.PIPE, stdout=out, stderr=err, text=True, start_new_session=True)
@@ -324,16 +406,27 @@ def report() -> str:
     return out
 
 
+def spent() -> float:
+    """API cost recorded by the finished sessions of this tag."""
+    total = 0.0
+    for p in runs_dir().glob('*/*/*/*/result.json'):
+        try: total += json.loads(p.read_text()).get('cost_usd') or 0.0
+        except (OSError, ValueError): pass
+    return total
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--questions', nargs='*', default=[], help='DATASET:N ...')
     ap.add_argument('--conditions', nargs='*', default=['probe', 'probe-silent'], choices=list(CONDITIONS))
     ap.add_argument('--tag', default='', help='name of this round: its sessions go to runs-<tag> and its report to REPORT-<tag>.md')
     ap.add_argument('--trials', type=int, default=1)
+    ap.add_argument('--first-trial', type=int, default=1, help='number of the first trial to run (trials first..trials)')
     ap.add_argument('--parallel', type=int, default=2)
     ap.add_argument('--budget', type=float, default=5.0, help='cap per session in Claude Code\'s own estimate (--max-budget-usd); this Claude Code '
                     'version does not know the model and prices it about 50 times too high, so the real cost is recomputed from tokens')
     ap.add_argument('--timeout', type=int, default=1800, help='seconds per session')
+    ap.add_argument('--cap-usd', type=float, default=0.0, help='stop starting sessions once the sessions of this tag have cost this much (0: no cap)')
     ap.add_argument('--report', action='store_true')
     args = ap.parse_args()
     global TAG
@@ -342,11 +435,15 @@ def main():
     key = api_key(); ROOT.mkdir(parents=True, exist_ok=True)
     EMPTY.write_text('')
     code = code_copy()
-    jobs = [(ds, int(q), c, t) for spec in args.questions for ds, q in [spec.split(':')] for t in range(1, args.trials + 1) for c in args.conditions]
+    jobs = [(ds, int(q), c, t) for spec in args.questions for ds, q in [spec.split(':')] for t in range(args.first_trial, args.trials + 1) for c in args.conditions]
     for ds in {j[0] for j in jobs}: dataset_view(ds)
     for ds, q in {(j[0], j[1]) for j in jobs}: card_for(ds, q, key)
     with concurrent.futures.ThreadPoolExecutor(args.parallel) as pool:
-        list(pool.map(lambda j: session(*j, key, code, args.budget, args.timeout), jobs))
+        def run(j):
+            if args.cap_usd and spent() >= args.cap_usd:
+                print(f'cap of ${args.cap_usd} reached (${spent():.2f} spent): {j} not started', flush=True); return None
+            return session(*j, key, code, args.budget, args.timeout)
+        list(pool.map(run, jobs))
     print(report())
 
 

@@ -1,0 +1,2661 @@
+{
+ "summary": {
+  "all": {
+   "n": 101,
+   "single": 0.6633663366336634,
+   "vote": 0.6732673267326733,
+   "adjudicate": 0.693069306930693,
+   "pipeline": 0.693069306930693,
+   "oracle": 0.7524752475247525
+  },
+  "attempts disagree": {
+   "n": 40,
+   "single": 0.475,
+   "vote": 0.5,
+   "adjudicate": 0.55,
+   "pipeline": 0.55,
+   "oracle": 0.65
+  },
+  "attempts agree": {
+   "n": 61,
+   "single": 0.7868852459016393,
+   "vote": 0.7868852459016393,
+   "adjudicate": 0.7868852459016393,
+   "pipeline": 0.7868852459016393,
+   "oracle": 0.819672131147541
+  },
+  "no attempt right": {
+   "n": 25,
+   "single": 0.0,
+   "vote": 0.0,
+   "adjudicate": 0.10666666666666666,
+   "pipeline": 0.06666666666666667,
+   "oracle": 0.0
+  },
+  "1-2 attempts right": {
+   "n": 18,
+   "single": 0.5,
+   "vote": 0.5555555555555556,
+   "adjudicate": 0.5925925925925926,
+   "pipeline": 0.5925925925925926,
+   "oracle": 1.0
+  },
+  "3 attempts right": {
+   "n": 58,
+   "single": 1.0,
+   "vote": 1.0,
+   "adjudicate": 0.9770114942528735,
+   "pipeline": 0.9942528735632183,
+   "oracle": 1.0
+  }
+ },
+ "rows": [
+  {
+   "dataset": "DEPS_DEV_V1",
+   "query": 1,
+   "attempts": [
+    true,
+    false,
+    false
+   ],
+   "n_right": 1,
+   "min_overlap": 0.44,
+   "abstained": false,
+   "vote": false,
+   "groups": [
+    [
+     "A",
+     "B"
+    ],
+    [
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    false,
+    false,
+    false
+   ],
+   "adj_rate": 0.0
+  },
+  {
+   "dataset": "DEPS_DEV_V1",
+   "query": 2,
+   "attempts": [
+    true,
+    false,
+    false
+   ],
+   "n_right": 1,
+   "min_overlap": 0.5,
+   "abstained": false,
+   "vote": false,
+   "groups": [
+    [
+     "A"
+    ],
+    [
+     "B"
+    ],
+    [
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true,
+    true,
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "GITHUB_REPOS",
+   "query": 1,
+   "attempts": [
+    false,
+    false,
+    false
+   ],
+   "n_right": 0,
+   "min_overlap": 0.28,
+   "abstained": false,
+   "vote": false,
+   "groups": [
+    [
+     "A"
+    ],
+    [
+     "B"
+    ],
+    [
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    false,
+    false,
+    false
+   ],
+   "adj_rate": 0.0
+  },
+  {
+   "dataset": "GITHUB_REPOS",
+   "query": 2,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.51,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "GITHUB_REPOS",
+   "query": 3,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.48,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A"
+    ],
+    [
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true,
+    true,
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "GITHUB_REPOS",
+   "query": 4,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.75,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "PANCANCER_ATLAS",
+   "query": 1,
+   "attempts": [
+    false,
+    false,
+    false
+   ],
+   "n_right": 0,
+   "min_overlap": 0.59,
+   "abstained": false,
+   "vote": false,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    false
+   ],
+   "adj_rate": 0.0
+  },
+  {
+   "dataset": "PANCANCER_ATLAS",
+   "query": 2,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.75,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "PANCANCER_ATLAS",
+   "query": 3,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.68,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "agnews",
+   "query": 1,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.42,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "agnews",
+   "query": 2,
+   "attempts": [
+    false,
+    false,
+    false
+   ],
+   "n_right": 0,
+   "min_overlap": 0.4,
+   "abstained": false,
+   "vote": false,
+   "groups": [
+    [
+     "A"
+    ],
+    [
+     "B"
+    ],
+    [
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    false,
+    false,
+    true
+   ],
+   "adj_rate": 0.3333333333333333
+  },
+  {
+   "dataset": "agnews",
+   "query": 3,
+   "attempts": [
+    false,
+    false,
+    false
+   ],
+   "n_right": 0,
+   "min_overlap": 0.43,
+   "abstained": false,
+   "vote": false,
+   "groups": [
+    [
+     "A"
+    ],
+    [
+     "B"
+    ],
+    [
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    false,
+    false,
+    false
+   ],
+   "adj_rate": 0.0
+  },
+  {
+   "dataset": "agnews",
+   "query": 4,
+   "attempts": [
+    true,
+    true,
+    false
+   ],
+   "n_right": 2,
+   "min_overlap": 0.31,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B"
+    ],
+    [
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true,
+    true,
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "bookreview",
+   "query": 1,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.69,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "bookreview",
+   "query": 2,
+   "attempts": [
+    false,
+    true,
+    false
+   ],
+   "n_right": 1,
+   "min_overlap": 0.74,
+   "abstained": false,
+   "vote": false,
+   "groups": [
+    [
+     "A",
+     "B"
+    ],
+    [
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true,
+    true,
+    false
+   ],
+   "adj_rate": 0.6666666666666666
+  },
+  {
+   "dataset": "bookreview",
+   "query": 3,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.86,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "civic_unstructured",
+   "query": 1,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.7,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "civic_unstructured",
+   "query": 2,
+   "attempts": [
+    false,
+    false,
+    false
+   ],
+   "n_right": 0,
+   "min_overlap": 0.51,
+   "abstained": false,
+   "vote": false,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    false
+   ],
+   "adj_rate": 0.0
+  },
+  {
+   "dataset": "civic_unstructured",
+   "query": 3,
+   "attempts": [
+    false,
+    false,
+    false
+   ],
+   "n_right": 0,
+   "min_overlap": 0.4,
+   "abstained": false,
+   "vote": false,
+   "groups": [
+    [
+     "A"
+    ],
+    [
+     "B"
+    ],
+    [
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    false,
+    false,
+    false
+   ],
+   "adj_rate": 0.0
+  },
+  {
+   "dataset": "civic_unstructured",
+   "query": 4,
+   "attempts": [
+    false,
+    true,
+    true
+   ],
+   "n_right": 2,
+   "min_overlap": 0.36,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A"
+    ],
+    [
+     "B"
+    ],
+    [
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    false,
+    false,
+    false
+   ],
+   "adj_rate": 0.0
+  },
+  {
+   "dataset": "civic_unstructured",
+   "query": 5,
+   "attempts": [
+    false,
+    false,
+    false
+   ],
+   "n_right": 0,
+   "min_overlap": 0.41,
+   "abstained": false,
+   "vote": false,
+   "groups": [
+    [
+     "A"
+    ],
+    [
+     "B"
+    ],
+    [
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    false,
+    false,
+    false
+   ],
+   "adj_rate": 0.0
+  },
+  {
+   "dataset": "civic_unstructured",
+   "query": 6,
+   "attempts": [
+    false,
+    false,
+    false
+   ],
+   "n_right": 0,
+   "min_overlap": 0.26,
+   "abstained": false,
+   "vote": false,
+   "groups": [
+    [
+     "A",
+     "B"
+    ],
+    [
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true,
+    false,
+    true
+   ],
+   "adj_rate": 0.6666666666666666
+  },
+  {
+   "dataset": "civic_unstructured",
+   "query": 7,
+   "attempts": [
+    false,
+    false,
+    false
+   ],
+   "n_right": 0,
+   "min_overlap": 0.56,
+   "abstained": false,
+   "vote": false,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    false
+   ],
+   "adj_rate": 0.0
+  },
+  {
+   "dataset": "civic_unstructured",
+   "query": 8,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.63,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "civic_unstructured",
+   "query": 9,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.56,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "civic_unstructured",
+   "query": 10,
+   "attempts": [
+    false,
+    false,
+    false
+   ],
+   "n_right": 0,
+   "min_overlap": 0.37,
+   "abstained": false,
+   "vote": false,
+   "groups": [
+    [
+     "A"
+    ],
+    [
+     "B"
+    ],
+    [
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    false,
+    false,
+    false
+   ],
+   "adj_rate": 0.0
+  },
+  {
+   "dataset": "crmarenapro",
+   "query": 1,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.52,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A"
+    ],
+    [
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true,
+    true,
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "crmarenapro",
+   "query": 2,
+   "attempts": [
+    false,
+    false,
+    false
+   ],
+   "n_right": 0,
+   "min_overlap": 1.0,
+   "abstained": false,
+   "vote": false,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    false
+   ],
+   "adj_rate": 0.0
+  },
+  {
+   "dataset": "crmarenapro",
+   "query": 3,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 1.0,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "crmarenapro",
+   "query": 4,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.69,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A"
+    ],
+    [
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true,
+    true,
+    false
+   ],
+   "adj_rate": 0.6666666666666666
+  },
+  {
+   "dataset": "crmarenapro",
+   "query": 5,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 1.0,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "crmarenapro",
+   "query": 6,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 1.0,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "crmarenapro",
+   "query": 7,
+   "attempts": [
+    false,
+    false,
+    false
+   ],
+   "n_right": 0,
+   "min_overlap": 0.0,
+   "abstained": false,
+   "vote": false,
+   "groups": [
+    [
+     "A",
+     "B"
+    ],
+    [
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    false,
+    false,
+    true
+   ],
+   "adj_rate": 0.3333333333333333
+  },
+  {
+   "dataset": "crmarenapro",
+   "query": 8,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.52,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "C"
+    ],
+    [
+     "B"
+    ]
+   ],
+   "adjudicated": [
+    true,
+    true,
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "crmarenapro",
+   "query": 9,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 1.0,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "crmarenapro",
+   "query": 10,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.79,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "crmarenapro",
+   "query": 11,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.72,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "crmarenapro",
+   "query": 12,
+   "attempts": [
+    false,
+    false,
+    false
+   ],
+   "n_right": 0,
+   "min_overlap": 1.0,
+   "abstained": false,
+   "vote": false,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    false
+   ],
+   "adj_rate": 0.0
+  },
+  {
+   "dataset": "crmarenapro",
+   "query": 13,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.62,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    false
+   ],
+   "adj_rate": 0.0
+  },
+  {
+   "dataset": "cve",
+   "query": 1,
+   "attempts": [
+    false,
+    false,
+    false
+   ],
+   "n_right": 0,
+   "min_overlap": 0.4,
+   "abstained": false,
+   "vote": false,
+   "groups": [
+    [
+     "A"
+    ],
+    [
+     "B"
+    ],
+    [
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    false,
+    false,
+    false
+   ],
+   "adj_rate": 0.0
+  },
+  {
+   "dataset": "cve",
+   "query": 2,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.41,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "cve",
+   "query": 3,
+   "attempts": [
+    false,
+    false,
+    false
+   ],
+   "n_right": 0,
+   "min_overlap": 0.22,
+   "abstained": true,
+   "vote": false,
+   "groups": [
+    [
+     "A",
+     "C"
+    ],
+    [
+     "B"
+    ]
+   ],
+   "adjudicated": [
+    false,
+    false,
+    false
+   ],
+   "adj_rate": 0.0
+  },
+  {
+   "dataset": "cve",
+   "query": 4,
+   "attempts": [
+    false,
+    false,
+    false
+   ],
+   "n_right": 0,
+   "min_overlap": 0.26,
+   "abstained": true,
+   "vote": false,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    false
+   ],
+   "adj_rate": 0.0
+  },
+  {
+   "dataset": "cve",
+   "query": 5,
+   "attempts": [
+    true,
+    false,
+    true
+   ],
+   "n_right": 2,
+   "min_overlap": 0.48,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "C"
+    ],
+    [
+     "B"
+    ]
+   ],
+   "adjudicated": [
+    true,
+    true,
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "cve",
+   "query": 6,
+   "attempts": [
+    false,
+    false,
+    false
+   ],
+   "n_right": 0,
+   "min_overlap": 0.36,
+   "abstained": true,
+   "vote": false,
+   "groups": [
+    [
+     "A"
+    ],
+    [
+     "B"
+    ],
+    [
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    false,
+    false,
+    false
+   ],
+   "adj_rate": 0.0
+  },
+  {
+   "dataset": "cve",
+   "query": 7,
+   "attempts": [
+    true,
+    false,
+    true
+   ],
+   "n_right": 2,
+   "min_overlap": 0.23,
+   "abstained": true,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "C"
+    ],
+    [
+     "B"
+    ]
+   ],
+   "adjudicated": [
+    true,
+    true,
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "cve",
+   "query": 8,
+   "attempts": [
+    false,
+    false,
+    false
+   ],
+   "n_right": 0,
+   "min_overlap": 0.23,
+   "abstained": true,
+   "vote": false,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    false
+   ],
+   "adj_rate": 0.0
+  },
+  {
+   "dataset": "cve",
+   "query": 9,
+   "attempts": [
+    false,
+    true,
+    false
+   ],
+   "n_right": 1,
+   "min_overlap": 0.26,
+   "abstained": true,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    false
+   ],
+   "adj_rate": 0.0
+  },
+  {
+   "dataset": "cve",
+   "query": 10,
+   "attempts": [
+    false,
+    true,
+    false
+   ],
+   "n_right": 1,
+   "min_overlap": 0.29,
+   "abstained": true,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "C"
+    ],
+    [
+     "B"
+    ]
+   ],
+   "adjudicated": [
+    false,
+    false,
+    false
+   ],
+   "adj_rate": 0.0
+  },
+  {
+   "dataset": "googlelocal",
+   "query": 1,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.68,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "googlelocal",
+   "query": 2,
+   "attempts": [
+    true,
+    false,
+    false
+   ],
+   "n_right": 1,
+   "min_overlap": 0.82,
+   "abstained": false,
+   "vote": false,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "googlelocal",
+   "query": 3,
+   "attempts": [
+    true,
+    false,
+    true
+   ],
+   "n_right": 2,
+   "min_overlap": 0.67,
+   "abstained": false,
+   "vote": false,
+   "groups": [
+    [
+     "B",
+     "C"
+    ],
+    [
+     "A"
+    ]
+   ],
+   "adjudicated": [
+    false,
+    false,
+    false
+   ],
+   "adj_rate": 0.0
+  },
+  {
+   "dataset": "googlelocal",
+   "query": 4,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.54,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "imdb",
+   "query": 1,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.46,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "imdb",
+   "query": 2,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.32,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "imdb",
+   "query": 3,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.3,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "imdb",
+   "query": 4,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.31,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "imdb",
+   "query": 5,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.55,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "imdb",
+   "query": 6,
+   "attempts": [
+    false,
+    true,
+    false
+   ],
+   "n_right": 1,
+   "min_overlap": 0.3,
+   "abstained": false,
+   "vote": false,
+   "groups": [
+    [
+     "A",
+     "C"
+    ],
+    [
+     "B"
+    ]
+   ],
+   "adjudicated": [
+    true,
+    true,
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "imdb",
+   "query": 7,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.38,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "imdb",
+   "query": 8,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.53,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "imdb",
+   "query": 9,
+   "attempts": [
+    true,
+    false,
+    true
+   ],
+   "n_right": 2,
+   "min_overlap": 0.41,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "C"
+    ],
+    [
+     "B"
+    ]
+   ],
+   "adjudicated": [
+    true,
+    true,
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "imdb",
+   "query": 10,
+   "attempts": [
+    true,
+    true,
+    false
+   ],
+   "n_right": 2,
+   "min_overlap": 0.27,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A"
+    ],
+    [
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true,
+    true,
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "krama",
+   "query": 1,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.39,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "krama",
+   "query": 2,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.26,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "krama",
+   "query": 3,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.55,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "krama",
+   "query": 4,
+   "attempts": [
+    true,
+    false,
+    true
+   ],
+   "n_right": 2,
+   "min_overlap": 0.25,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "C"
+    ],
+    [
+     "B"
+    ]
+   ],
+   "adjudicated": [
+    true,
+    true,
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "krama",
+   "query": 5,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.49,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "krama",
+   "query": 6,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.44,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "krama",
+   "query": 7,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.64,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "krama",
+   "query": 8,
+   "attempts": [
+    false,
+    true,
+    false
+   ],
+   "n_right": 1,
+   "min_overlap": 0.35,
+   "abstained": false,
+   "vote": false,
+   "groups": [
+    [
+     "A",
+     "C"
+    ],
+    [
+     "B"
+    ]
+   ],
+   "adjudicated": [
+    true,
+    true,
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "krama",
+   "query": 9,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.55,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "C"
+    ],
+    [
+     "B"
+    ]
+   ],
+   "adjudicated": [
+    true,
+    true,
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "krama",
+   "query": 10,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.45,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "music_brainz_20k",
+   "query": 1,
+   "attempts": [
+    false,
+    false,
+    false
+   ],
+   "n_right": 0,
+   "min_overlap": 0.71,
+   "abstained": false,
+   "vote": false,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "music_brainz_20k",
+   "query": 2,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.51,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A"
+    ],
+    [
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true,
+    true,
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "music_brainz_20k",
+   "query": 3,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.47,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "stockindex",
+   "query": 1,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.57,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "stockindex",
+   "query": 2,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.74,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "stockindex",
+   "query": 3,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.48,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "C"
+    ],
+    [
+     "B"
+    ]
+   ],
+   "adjudicated": [
+    true,
+    true,
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "stockmarket",
+   "query": 1,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.7,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "stockmarket",
+   "query": 2,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.49,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "stockmarket",
+   "query": 3,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.85,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "stockmarket",
+   "query": 4,
+   "attempts": [
+    true,
+    false,
+    true
+   ],
+   "n_right": 2,
+   "min_overlap": 0.49,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "C"
+    ],
+    [
+     "B"
+    ]
+   ],
+   "adjudicated": [
+    false,
+    false,
+    false
+   ],
+   "adj_rate": 0.0
+  },
+  {
+   "dataset": "stockmarket",
+   "query": 5,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.75,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "usaspending",
+   "query": 1,
+   "attempts": [
+    false,
+    false,
+    false
+   ],
+   "n_right": 0,
+   "min_overlap": 0.41,
+   "abstained": false,
+   "vote": false,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    false
+   ],
+   "adj_rate": 0.0
+  },
+  {
+   "dataset": "usaspending",
+   "query": 2,
+   "attempts": [
+    false,
+    false,
+    false
+   ],
+   "n_right": 0,
+   "min_overlap": 0.22,
+   "abstained": true,
+   "vote": false,
+   "groups": [
+    [
+     "A"
+    ],
+    [
+     "B"
+    ],
+    [
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    false,
+    false,
+    true
+   ],
+   "adj_rate": 0.3333333333333333
+  },
+  {
+   "dataset": "usaspending",
+   "query": 3,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.46,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "usaspending",
+   "query": 4,
+   "attempts": [
+    false,
+    false,
+    true
+   ],
+   "n_right": 1,
+   "min_overlap": 0.22,
+   "abstained": false,
+   "vote": false,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    false
+   ],
+   "adj_rate": 0.0
+  },
+  {
+   "dataset": "usaspending",
+   "query": 5,
+   "attempts": [
+    false,
+    false,
+    false
+   ],
+   "n_right": 0,
+   "min_overlap": 0.53,
+   "abstained": false,
+   "vote": false,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    false
+   ],
+   "adj_rate": 0.0
+  },
+  {
+   "dataset": "usaspending",
+   "query": 6,
+   "attempts": [
+    false,
+    false,
+    false
+   ],
+   "n_right": 0,
+   "min_overlap": 0.49,
+   "abstained": false,
+   "vote": false,
+   "groups": [
+    [
+     "A",
+     "C"
+    ],
+    [
+     "B"
+    ]
+   ],
+   "adjudicated": [
+    false,
+    false,
+    false
+   ],
+   "adj_rate": 0.0
+  },
+  {
+   "dataset": "usaspending",
+   "query": 7,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.34,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "C"
+    ],
+    [
+     "B"
+    ]
+   ],
+   "adjudicated": [
+    true,
+    true,
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "usaspending",
+   "query": 8,
+   "attempts": [
+    false,
+    false,
+    false
+   ],
+   "n_right": 0,
+   "min_overlap": 0.42,
+   "abstained": true,
+   "vote": false,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    false
+   ],
+   "adj_rate": 0.0
+  },
+  {
+   "dataset": "usaspending",
+   "query": 9,
+   "attempts": [
+    false,
+    false,
+    false
+   ],
+   "n_right": 0,
+   "min_overlap": 0.23,
+   "abstained": false,
+   "vote": false,
+   "groups": [
+    [
+     "A"
+    ],
+    [
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    false,
+    false,
+    false
+   ],
+   "adj_rate": 0.0
+  },
+  {
+   "dataset": "usaspending",
+   "query": 10,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.53,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "yelp",
+   "query": 1,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.54,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "C"
+    ],
+    [
+     "B"
+    ]
+   ],
+   "adjudicated": [
+    true,
+    true,
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "yelp",
+   "query": 2,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.51,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "yelp",
+   "query": 3,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.6,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "yelp",
+   "query": 4,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.42,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "C"
+    ],
+    [
+     "B"
+    ]
+   ],
+   "adjudicated": [
+    true,
+    true,
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "yelp",
+   "query": 5,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.52,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "yelp",
+   "query": 6,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.77,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B"
+    ],
+    [
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true,
+    true,
+    true
+   ],
+   "adj_rate": 1.0
+  },
+  {
+   "dataset": "yelp",
+   "query": 7,
+   "attempts": [
+    true,
+    true,
+    true
+   ],
+   "n_right": 3,
+   "min_overlap": 0.68,
+   "abstained": false,
+   "vote": true,
+   "groups": [
+    [
+     "A",
+     "B",
+     "C"
+    ]
+   ],
+   "adjudicated": [
+    true
+   ],
+   "adj_rate": 1.0
+  }
+ ],
+ "cost_usd": 2.56
+}

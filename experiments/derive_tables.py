@@ -50,8 +50,11 @@ HEAD = ('DERIVED TABLES (database derived_db in db_config.yaml, SQLite file deri
 # ---------------------------------------------------------------------------------------------------------------- cve
 
 def cve() -> None:
-    res = json.loads((HERE / 'results' / 'cve_keysearch.json').read_text())
-    readings = pickle.load(open(LIVE / 'cve' / 'readings.pkl', 'rb'))
+    # the run that also learned from pairs mined from the description documents, when it exists (experiments/exp_cve_keysearch.py --extra-desc)
+    desc = (HERE / 'results' / 'cve_keysearch_desc.json').exists() and (LIVE / 'cve' / 'readings_desc.pkl').exists()
+    res = json.loads((HERE / 'results' / ('cve_keysearch_desc.json' if desc else 'cve_keysearch.json')).read_text())
+    readings = pickle.load(open(LIVE / 'cve' / ('readings_desc.pkl' if desc else 'readings.pkl'), 'rb'))
+    if 'heldout_with_desc' in res: res['heldout'] = res['heldout_with_desc']
     ratio = res.get('ratio', 0.5)
     src = {'cves.cve_id': 'vulns_db.cves.cve_id', 'cvss_metadata.cve_id': 'vulns_db.cvss_metadata.cve_id',
            'cpe_matches.cve_id': 'cpe_db.cpe_matches.cve_id', 'kev_entries.cve_ref': 'kev_db.kev_entries.cve_ref'}
