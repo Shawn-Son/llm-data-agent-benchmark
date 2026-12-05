@@ -1,0 +1,66 @@
+{
+  "population": {
+    "text": "Support cases in the support database that relate to SecureAnalytics Pro (product Id 01tWt000006hVJdIAM), grouped by calendar month over the past 10 months, to find whether one month significantly exceeds the others.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "Cases must be linked to the product 01tWt000006hVJdIAM through the case's order item or issue relationship (Case.orderitemid__c to OrderItem / OpportunityLineItem, or via Case.issueid__c), since the Case table has no direct product field",
+    "Case Id values and related identifiers may carry a leading '#' and text fields may carry trailing whitespace; normalize before joining",
+    "Restrict to the past 10 months counted back from 2021-04-10"
+  ],
+  "date_field": {
+    "field": "Case.createddate",
+    "alternatives": [
+      "Case.closeddate"
+    ],
+    "reason": "The question asks about the number of cases in a month, so the period applies to when cases were opened, which is the creation date; closeddate would measure resolution timing instead.",
+    "columns": [
+      "Case.createddate",
+      "Case.closeddate",
+      "casehistory__c.createddate",
+      "emailmessage.messagedate",
+      "livechattranscript.endtime"
+    ]
+  },
+  "window": {
+    "start": "2020-06-01",
+    "end": "2021-04-10",
+    "basis": "relative"
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "count",
+    "of": "Case.id for cases linked to product 01tWt000006hVJdIAM",
+    "per": [
+      "calendar month of Case.createddate"
+    ]
+  },
+  "denominator": null,
+  "rank": {
+    "by": "monthly case count",
+    "direction": "desc",
+    "limit": 1
+  },
+  "output": "The month name of the outlier month (only the month name), or the answer that no month significantly exceeds the others.",
+  "forks": [
+    {
+      "field": "window",
+      "options": [
+        "Past 10 full calendar months ending March 2021 (2020-06-01 to 2021-03-31)",
+        "Past 10 months counted back from 2021-04-10 (2020-06-10 to 2021-04-10)"
+      ],
+      "chosen": "2020-06-01 to 2021-04-10",
+      "reason": "The period is relative to today's date 2021-04-10 and the question says 'past 10 months'; the month-level grouping makes the partial current month a possible outlier source, so the window is kept as stated relative to the reference date."
+    },
+    {
+      "field": "date_field",
+      "options": [
+        "Case.createddate",
+        "Case.closeddate"
+      ],
+      "chosen": "Case.createddate",
+      "reason": "Counting cases in a month refers to when cases arose, the creation date."
+    }
+  ],
+  "question": "Is there a particular month in the past 10 months where the number of SecureAnalytics Pro cases significantly exceeds those of other months? The associated product Id is 01tWt000006hVJdIAM. Return only the month name.\n\n- Today's date: 2021-04-10"
+}

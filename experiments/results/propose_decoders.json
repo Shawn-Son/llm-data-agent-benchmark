@@ -1,0 +1,200 @@
+[
+ {
+  "problem": "cve",
+  "train": 1061,
+  "test": 456,
+  "dsl_test": {
+   "train": 1061,
+   "test": 456,
+   "templates": 26,
+   "right": 390,
+   "none": 34,
+   "wrong": 28,
+   "several, right among them": 4
+  },
+  "claude-opus-5-5": {
+   "best": null,
+   "rounds": []
+  },
+  "fallbacks": [],
+  "claude-haiku-5-5": {
+   "best": {
+    "round": 0,
+    "why": "The noisy keys have a prefix, a '#' separator, a payload, and a trailing tail. The payload mixes real digits with look-alike letters (O for 0, I or l for 1, Z for 2, S for 5, B for 8) and filler characters. Some keys contain a literal 'CVE' that precedes the digits. The decoder isolates the payload,",
+    "train": {
+     "n": 1061,
+     "right": 1,
+     "wrong": 0,
+     "none": 1060,
+     "precision": 1.0,
+     "coverage": 0.0009
+    },
+    "src": "def decode(x):\n    if '#' not in x:\n        return None\n    body = x.split('#', 1)[1]\n    body = re.split(r'[:|]', body)[0]\n    if 'CVE' in body:\n        body = body.split('CVE', 1)[1]\n    table = {'O': '0', 'o': '0', 'I': '1', 'l': '1', 'Z': '2', 'z': '2', 'S': '5', 'B': '8'}\n    digits = ''\n    for c in body:\n        if c.isdigit():\n            digits += c\n        elif c in table:\n            digits += table[c]\n    if len(digits) != 9:\n        return None\n    year = digits[:4]\n    if not (1999 <= int(year) <= 2026):\n        return None\n    return 'CVE-' + year + '-' + digits[4:]\n",
+    "test": {
+     "n": 456,
+     "right": 0,
+     "wrong": 0,
+     "none": 456,
+     "precision": 0.0,
+     "coverage": 0.0
+    },
+    "test_failures": [
+     [
+      "mirror-enhcc#ctx:ojl@sp12_A!lm8J19_14_20eoj@node-ibam",
+      "CVE-2019-1214",
+      null
+     ],
+     [
+      "scan-cpifb|id:foj@cve:2021:PM@APD44228:rawkpg++trace-ihio",
+      "CVE-2021-44228",
+      null
+     ],
+     [
+      "catalog-bajkd::id=join:naf/truf6~CLi6068-190144:joinpgb/leaf-dkam",
+      "CVE-2022-38028",
+      null
+     ],
+     [
+      "feed-jkfli--<ekab36mixLG12?Is_3568000:docjoh::via=tail-opgj",
+      "CVE-2018-8653",
+      null
+     ],
+     [
+      "nvd-ejcni=>ctx:ahd/mx20-55-19-91AA&485:keyjic::end=tail-dbnp",
+      "CVE-2019-5591",
+      null
+     ],
+     [
+      "row-magki--slot:dnp|2022e9e~NN-20708}lfc::via=note-nlmf",
+      "CVE-2022-20708",
+      null
+     ],
+     [
+      "idx-cookl/id:fic::n100640_y~BBu7n113:idcao__mark-jibh",
+      "CVE-2013-0640",
+      null
+     ],
+     [
+      "blob-mhlom=>raw:dmf@z3ok.5IBG$20202}lgp~tag-hgdc",
+      "CVE-2025-2747",
+      null
+     ],
+     [
+      "cpe-fmokh=>{hme|off20MC$61958.30124]hlj::aux=src-fmok",
+      "CVE-2021-22205",
+      null
+     ],
+     [
+      "cpe-ncbdo=><nfn/CVE_201q02#AK6_9079:keybaf--src-kcci",
+      "CVE-2016-9079",
+      null
+     ],
+     [
+      "doc-imlkk%raw:ikj#swap000-2017-50LE&60730]oka/tail-nbih",
+      "CVE-2017-5030",
+      null
+     ],
+     [
+      "link-daeco@bol::n150603_OG~PLPy124:slotdmh::end=node-ndcg",
+      "CVE-2024-50603",
+      null
+     ],
+     [
+      "doc-gaamb::key=olb|MIG!24swap003-2023-6851:rawlnj::end=tag-mpgg",
+      "CVE-2023-36851",
+      null
+     ],
+     [
+      "link-lkcch::key=ctx:nadhexmix1420%KNOa52_47:keykpj|trace-lnff",
+      "CVE-2017-6738",
+      null
+     ],
+     [
+      "kev-icifb%(kdd:cve:2026:2569%PEG1533:rawhme$mark-nbnf",
+      "CVE-2026-21533",
+      null
+     ],
+     [
+      "feed-dfjgg#{ifi::cve-CG#2022022-33891]odc++tag-cmpk",
+      "CVE-2022-33891",
+      null
+     ],
+     [
+      "cpe-cmdcd~~ctx:mma::20PH40%E22::22706)oeo__leaf-dpmj",
+      "CVE-2022-22706",
+      null
+     ],
+     [
+      "ref-jajgh%(akl:b3CE&4566mixw_7282400:slotdfo=>slot-ilod",
+      "CVE-2022-42827",
+      null
+     ],
+     [
+      "feed-jgenn$doc:ooa/ri3922CPJ!020521200apc~src-khce",
+      "CVE-2023-21529",
+      null
+     ],
+     [
+      "xref-iagmp::key=<jkm#202NJ43%F0::0683:rawbbj__batch-jnkp",
+      "CVE-2020-0683",
+      null
+     ]
+    ]
+   },
+   "rounds": [
+    {
+     "round": 0,
+     "why": "The noisy keys have a prefix, a '#' separator, a payload, and a trailing tail. The payload mixes real digits with look-alike letters (O for 0, I or l for 1, Z for 2, S for 5, B for 8) and filler characters. Some keys contain a literal 'CVE' that precedes the digits. The decoder isolates the payload,",
+     "train": {
+      "n": 1061,
+      "right": 1,
+      "wrong": 0,
+      "none": 1060,
+      "precision": 1.0,
+      "coverage": 0.0009
+     },
+     "src": "def decode(x):\n    if '#' not in x:\n        return None\n    body = x.split('#', 1)[1]\n    body = re.split(r'[:|]', body)[0]\n    if 'CVE' in body:\n        body = body.split('CVE', 1)[1]\n    table = {'O': '0', 'o': '0', 'I': '1', 'l': '1', 'Z': '2', 'z': '2', 'S': '5', 'B': '8'}\n    digits = ''\n    for c in body:\n        if c.isdigit():\n            digits += c\n        elif c in table:\n            digits += table[c]\n    if len(digits) != 9:\n        return None\n    year = digits[:4]\n    if not (1999 <= int(year) <= 2026):\n        return None\n    return 'CVE-' + year + '-' + digits[4:]\n"
+    },
+    {
+     "round": 1,
+     "why": "Each noisy key is a prefix word, then a '#' and an optional '(', '<' or '|' marker, then a payload with junk characters and separators (':', '|', '.', '~', '$', '@'), then a suffix word. Some payloads spell out 'CVE' with letter-for-digit lookalikes (O->0, Z->2, I->1, S->5, B->8). Others split the y",
+     "train": {
+      "n": 1061,
+      "right": 2,
+      "wrong": 7,
+      "none": 1052,
+      "precision": 0.2222,
+      "coverage": 0.0019
+     },
+     "src": "def decode(x):\n    if '#' not in x:\n        return None\n    body = x.split('#', 1)[1].lstrip('(<')\n    segs = re.split(r'[:|]', body)\n    for i, s in enumerate(segs):\n        if re.fullmatch(r'(19|20)\\d\\d', s):\n            for t in segs[i + 1:]:\n                if re.fullmatch(r'\\d{4,5}', t):\n                    return 'CVE-' + s + '-' + t\n    table = {'O': '0', 'o': '0', 'I': '1', 'l': '1', 'Z': '2', 'z': '2', 'S': '5', 'B': '8'}\n    if 'CVE' in body:\n        body = body.split('CVE', 1)[1]\n    else:\n        body = re.split(r'[:|]', body)[0]\n    digits = ''\n    for c in body:\n        if c.isdigit():\n            digits += c\n        elif c in table:\n            digits += table[c]\n    if len(digits) == 9:\n        year, num = digits[:4], digits[4:]\n    elif len(digits) == 11:\n        year, num = digits[:4], digits[-5:]\n    else:\n        return None\n    if not (1999 <= int(year) <= 2026):\n        return None\n    return 'CVE-' + year + '-' + num"
+    },
+    {
+     "round": 2,
+     "why": "Each noisy key is a prefix word, then a '#' and an optional '(', '<' or '|' marker, then a payload with junk characters and separators (':', '|', '.', '~', '$', '@'), then a suffix word. Some payloads spell out 'CVE' with letter-for-digit lookalikes (O->0, Z->2, I->1, S->5, B->8). Others split the y",
+     "train": {
+      "n": 1061,
+      "right": 2,
+      "wrong": 7,
+      "none": 1052,
+      "precision": 0.2222,
+      "coverage": 0.0019
+     },
+     "src": "def decode(x):\n    if '#' not in x:\n        return None\n    body = x.split('#', 1)[1].lstrip('(<')\n    segs = re.split(r'[:|]', body)\n    for i, s in enumerate(segs):\n        if re.fullmatch(r'(19|20)\\d\\d', s):\n            for t in segs[i + 1:]:\n                if re.fullmatch(r'\\d{4,5}', t):\n                    return 'CVE-' + s + '-' + t\n    table = {'O': '0', 'o': '0', 'I': '1', 'l': '1', 'Z': '2', 'z': '2', 'S': '5', 'B': '8'}\n    if 'CVE' in body:\n        body = body.split('CVE', 1)[1]\n    else:\n        body = re.split(r'[:|]', body)[0]\n    digits = ''\n    for c in body:\n        if c.isdigit():\n            digits += c\n        elif c in table:\n            digits += table[c]\n    if len(digits) == 9:\n        year, num = digits[:4], digits[4:]\n    elif len(digits) == 11:\n        year, num = digits[:4], digits[-5:]\n    else:\n        return None\n    if not (1999 <= int(year) <= 2026):\n        return None\n    return 'CVE-' + year + '-' + num"
+    },
+    {
+     "round": 3,
+     "why": "Each noisy key is a prefix word, then a '#' and an optional '(', '<' or '|' marker, then a payload with junk characters and separators (':', '|', '.', '~', '$', '@'), then a suffix word. Some payloads spell out 'CVE' with letter-for-digit lookalikes (O->0, Z->2, I->1, S->5, B->8). Others split the y",
+     "train": {
+      "n": 1061,
+      "right": 2,
+      "wrong": 7,
+      "none": 1052,
+      "precision": 0.2222,
+      "coverage": 0.0019
+     },
+     "src": "def decode(x):\n    if '#' not in x:\n        return None\n    body = x.split('#', 1)[1].lstrip('(<')\n    segs = re.split(r'[:|]', body)\n    for i, s in enumerate(segs):\n        if re.fullmatch(r'(19|20)\\d\\d', s):\n            for t in segs[i + 1:]:\n                if re.fullmatch(r'\\d{4,5}', t):\n                    return 'CVE-' + s + '-' + t\n    table = {'O': '0', 'o': '0', 'I': '1', 'l': '1', 'Z': '2', 'z': '2', 'S': '5', 'B': '8'}\n    if 'CVE' in body:\n        body = body.split('CVE', 1)[1]\n    else:\n        body = re.split(r'[:|]', body)[0]\n    digits = ''\n    for c in body:\n        if c.isdigit():\n            digits += c\n        elif c in table:\n            digits += table[c]\n    if len(digits) == 9:\n        year, num = digits[:4], digits[4:]\n    elif len(digits) == 11:\n        year, num = digits[:4], digits[-5:]\n    else:\n        return None\n    if not (1999 <= int(year) <= 2026):\n        return None\n    return 'CVE-' + year + '-' + num"
+    }
+   ]
+  }
+ }
+]

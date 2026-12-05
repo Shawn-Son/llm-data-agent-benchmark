@@ -1,0 +1,71 @@
+{
+  "population": {
+    "text": "Businesses in the business collection that offer WiFi (per attributes), grouped by the U.S. state in their description, with their ratings from the review table.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "Business offers WiFi, according to the business attributes field",
+    "Business is located in the United States (state taken from the description field)"
+  ],
+  "date_field": {
+    "field": null,
+    "alternatives": [],
+    "reason": "",
+    "columns": [
+      "review.date",
+      "tip.date",
+      "user.yelping_since",
+      "checkin.date"
+    ]
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "basis": null
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "count",
+    "of": "businesses offering WiFi per U.S. state; then mean of review.rating for those businesses per the top state",
+    "per": [
+      "state (from business.description)"
+    ]
+  },
+  "denominator": null,
+  "rank": {
+    "by": "number of WiFi-offering businesses per state",
+    "direction": "desc",
+    "limit": 1
+  },
+  "output": "The state with the most WiFi-offering businesses, its business count, and the average review rating across those businesses.",
+  "forks": [
+    {
+      "field": "aggregate.of",
+      "options": [
+        "average of all review ratings for the businesses in the top state (each review weighted equally)",
+        "average of per-business average ratings for those businesses"
+      ],
+      "chosen": "average of all review ratings for the businesses in the top state (each review weighted equally)",
+      "reason": "The question asks for 'the average rating for those businesses' without specifying per-business averaging, so review-level mean is the default reading."
+    },
+    {
+      "field": "population",
+      "options": [
+        "businesses with at least one review only",
+        "all WiFi-offering businesses, with businesses lacking reviews excluded from the rating average"
+      ],
+      "chosen": "all WiFi-offering businesses, with businesses lacking reviews excluded from the rating average",
+      "reason": "Counting businesses should include every WiFi business, while the rating average can only use businesses that have reviews."
+    },
+    {
+      "field": "filters",
+      "options": [
+        "WiFi attribute value is 'free' or 'paid' (any non-'no' value)",
+        "WiFi attribute value is specifically 'free'"
+      ],
+      "chosen": "WiFi attribute value is 'free' or 'paid' (any non-'no' value)",
+      "reason": "The question says 'offer WiFi' without restricting to free WiFi, so any WiFi offering counts."
+    }
+  ],
+  "question": "Which U.S. state has the highest number of businesses that offer WiFi, and what is the average rating for those businesses?"
+}

@@ -1,0 +1,50 @@
+{
+  "population": {
+    "text": "Businesses located in Los Angeles, California, with their reviews from the review database, each business scored by its average review rating",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "Business is located in Los Angeles, California",
+    "Business must have at least one review to have an average rating"
+  ],
+  "date_field": {
+    "field": null,
+    "alternatives": [],
+    "reason": "",
+    "columns": [
+      "review.time"
+    ]
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "basis": null
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "mean",
+    "of": "review.rating",
+    "per": [
+      "business_description.gmap_id"
+    ]
+  },
+  "denominator": "All reviews of the business in review_database for that gmap_id",
+  "rank": {
+    "by": "average review.rating per business",
+    "direction": "desc",
+    "limit": 5
+  },
+  "output": "Top 5 businesses (business name and gmap_id) in Los Angeles, California, with their average rating, ordered from highest to lowest average",
+  "forks": [
+    {
+      "field": "population",
+      "options": [
+        "Location is taken from the description text mentioning Los Angeles, California",
+        "Location is taken from a city/state field in the business metadata"
+      ],
+      "chosen": "Location is taken from the description text mentioning Los Angeles, California",
+      "reason": "The business_database has no dedicated city or address field; the hint says to use the description column for needed information"
+    }
+  ],
+  "question": "What are the top 5 businesses located in Los Angeles, California, ranked by highest average rating in descending order?"
+}

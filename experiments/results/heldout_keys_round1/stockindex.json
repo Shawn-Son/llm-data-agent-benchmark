@@ -1,0 +1,12 @@
+{
+ "dataset": "stockindex",
+ "columns": 10,
+ "key_like": [
+  "index_trade.Date"
+ ],
+ "joins": [],
+ "mined": [],
+ "held_out": true,
+ "review_join_failures": [],
+ "seconds": 1.3
+}

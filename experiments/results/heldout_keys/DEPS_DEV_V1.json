@@ -1,0 +1,14 @@
+{
+ "dataset": "DEPS_DEV_V1",
+ "columns": 27,
+ "key_like": [
+  "packageinfo.Version",
+  "packageinfo.VersionInfo",
+  "project_packageversion.Version"
+ ],
+ "joins": [],
+ "mined": [],
+ "held_out": false,
+ "review_join_failures": [],
+ "seconds": 21.5
+}

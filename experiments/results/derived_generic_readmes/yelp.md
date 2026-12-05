@@ -1,0 +1,10 @@
+DERIVED TABLES (database derived_db in db_config.yaml, SQLite file derived/derived.sqlite). They were computed from this dataset alone, before any question was read, by programs that were checked on the data. Each maps a value of a source column to what was read from it. They can be wrong where the program is: check what you use.
+- labels__business__description: from businessinfo_database.business.description, the labels listed in the text, one row per label. Program: segment=runs2-noloc, vocabulary pass=ci (71 labels). 444 rows for 100 distinct source values. Join on source_value = description.
+- embedded_date__checkin__date: from businessinfo_database.checkin.date, the one date the text mentions, as YYYY-MM-DD (texts with several dates are left out). Program: 9999-99-99 99:99:99 -> Ymd. 4 rows for 60 distinct source values. Join on source_value = date.
+- date__review__date: from user_database.review.date, the date the value states, as YYYY-MM-DD. Program: M 99, 9999 -> month-name; 9999-99-99 99:99:99 -> Ymd; 99 M 9999 -> month-name. 2000 rows for 2000 distinct source values. Join on source_value = date.
+- date__tip__date: from user_database.tip.date, the date the value states, as YYYY-MM-DD. Program: 99 M 9999 -> month-name; 9999-99-99 99:99:99 -> Ymd; M 99, 9999 -> month-name. 784 rows for 784 distinct source values. Join on source_value = date.
+- date__user__yelping_since: from user_database.user.yelping_since, the date the value states, as YYYY-MM-DD. Program: 9999-99-99 99:99:99 -> Ymd; M 99, 9999 -> month-name; 99 M 9999 -> month-name. 1998 rows for 1998 distinct source values. Join on source_value = yelping_since.
+- key_canonical(source_column, form, source_value, key): key columns whose values are written in several ways, each read in a canonical form. Two columns join on equal key (filter each side on its source_column and form). Forms:
+    'the part after the last separator': business.business_id, checkin.business_id, review.business_ref
+  Joins this pairs better than the values as written (keys that pair; as written):
+    business.business_id = review.business_ref (100; 0); checkin.business_id = review.business_ref (90; 0)

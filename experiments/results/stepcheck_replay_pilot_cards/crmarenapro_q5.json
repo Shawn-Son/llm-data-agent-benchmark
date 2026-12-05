@@ -1,0 +1,72 @@
+{
+  "population": {
+    "text": "Custom issue records (issue__c) reported against support cases for product Id 01tWt000006hV8LIAU over the past five months, counted by issue.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "The product is identified by Id 01tWt000006hV8LIAU",
+    "Only problems encountered by AI Cirku-Tech are considered",
+    "Only the past five months relative to today's date (2023-01-16) are considered",
+    "The issue must be linked to the product through the support case chain (Case.orderitemid__c to the product, or Case.issueid__c to the issue)"
+  ],
+  "date_field": {
+    "field": "Case.createddate",
+    "alternatives": [
+      "Case.closeddate",
+      "casehistory__c.createddate",
+      "emailmessage.messagedate"
+    ],
+    "reason": "The question asks about problems encountered over the past five months, which is the time a case was opened; null is not used because the period is stated relative to today.",
+    "columns": [
+      "Case.createddate",
+      "Case.closeddate",
+      "casehistory__c.createddate",
+      "emailmessage.messagedate",
+      "livechattranscript.endtime",
+      "Opportunity.CreatedDate",
+      "Opportunity.CloseDate",
+      "OpportunityLineItem.Id"
+    ]
+  },
+  "window": {
+    "start": "2022-08-16",
+    "end": "2023-01-16",
+    "basis": "relative"
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "count",
+    "of": "support cases linked to each issue__c Id for the product",
+    "per": [
+      "issue__c.id"
+    ]
+  },
+  "denominator": null,
+  "rank": {
+    "by": "count of cases per issue__c.id",
+    "direction": "desc",
+    "limit": 1
+  },
+  "output": "The single issue__c Id (id) that was reported most frequently for product 01tWt000006hV8LIAU in the window.",
+  "forks": [
+    {
+      "field": "date_field",
+      "options": [
+        "Case.createddate (case opened)",
+        "Case.closeddate (case closed)"
+      ],
+      "chosen": "Case.createddate (case opened)",
+      "reason": "'encountered over the past five months' refers to when the problem arose, which is when the case was opened."
+    },
+    {
+      "field": "rank.by",
+      "options": [
+        "count of cases per issue",
+        "count of distinct cases per issue via casehistory or emails"
+      ],
+      "chosen": "count of cases per issue__c.id",
+      "reason": "'most frequent problem... most reported issue' counts reports, taken as support cases carrying the issue."
+    }
+  ],
+  "question": "What has been the most frequent problem AI Cirku-Tech encountered over the past five months? The associated product Id is 01tWt000006hV8LIAU. Return only the issue Id of the most reported issue for this product.\n\n- Today's date: 2023-01-16"
+}

@@ -1,0 +1,69 @@
+{
+  "population": {
+    "text": "Orders in products_orders.Order placed in the five months before 2022-11-25, grouped by their agent (OwnerId), with each agent's total sales over those orders.",
+    "unmatched": "unknown"
+  },
+  "filters": [
+    "Only orders whose date falls in the past five months counted back from 2022-11-25",
+    "Sales per order = Quantity * UnitPrice, taken from the order lines (OrderItem), summed per order",
+    "Agent is the Order.OwnerId, matched to User.Id in core_crm; strip any leading '#' and trailing whitespace from IDs before joining"
+  ],
+  "date_field": {
+    "field": "products_orders.Order.EffectiveDate",
+    "alternatives": [],
+    "reason": "The question says 'orders made in the past five months'; Order.EffectiveDate is the only date on the order record.",
+    "columns": [
+      "products_orders.Order.EffectiveDate"
+    ]
+  },
+  "window": {
+    "start": "2022-06-25",
+    "end": "2022-11-25",
+    "basis": "relative"
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "sum",
+    "of": "Quantity * UnitPrice per order line (OrderItem), summed per agent",
+    "per": [
+      "Order.OwnerId"
+    ]
+  },
+  "denominator": null,
+  "rank": {
+    "by": "total sales per agent over the window",
+    "direction": "desc",
+    "limit": 1
+  },
+  "output": "The Id of the top agent (User.Id), only the Id.",
+  "forks": [
+    {
+      "field": "window",
+      "options": [
+        "Rolling: 2022-06-25 to 2022-11-25",
+        "Calendar months: 2022-06-01 to 2022-11-25"
+      ],
+      "chosen": "Rolling: 2022-06-25 to 2022-11-25",
+      "reason": "'past five months' counted back from today's date 2022-11-25 is a relative period."
+    },
+    {
+      "field": "filters",
+      "options": [
+        "Apply the policy rule that the opportunity's contract must have a CompanySignedDate in the window",
+        "Ignore the contract rule and use only the order's EffectiveDate"
+      ],
+      "chosen": "Ignore the contract rule and use only the order's EffectiveDate",
+      "reason": "The question asks about orders, not opportunities or contracts; the contract eligibility rule belongs to opportunities."
+    },
+    {
+      "field": "aggregate.of",
+      "options": [
+        "Order.Quantity * Order.UnitPrice (policy wording, but the Order table has no such fields)",
+        "OrderItem.Quantity * OrderItem.UnitPrice (the fields that exist)"
+      ],
+      "chosen": "OrderItem.Quantity * OrderItem.UnitPrice (the fields that exist)",
+      "reason": "The policy names the Order object, but Quantity and UnitPrice are only in OrderItem; the policy's intent is the quantity times unit price of each order line."
+    }
+  ],
+  "question": "Identify the agent who achieved the top sales figures for orders made in the past five months. Return only the Id of the agent.\n\n## Sales Amount Policy\n- Definition: The sales amount for an order is calculated as the product of the quantity and the unit price from the Order object (Quantity * UnitPrice). An opportunity is eligible if its associated contract has a company signed date that falls within the time interval of interest.\n\n- Today's date: 2022-11-25"
+}

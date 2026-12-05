@@ -83,11 +83,12 @@ class DABDataset:
             for doc in bson.decode_file_iter(f): yield doc
 
     # ---------------------------------------------------------------- schemas for SQL verification
-    def sql_schemas(self, sample_rows: int = 2, schema_rows: int = 50) -> Dict[str, Any]:
-        """{alias: Schema} for every SQL database (sqlite, duckdb, postgres dump); mongo is skipped."""
+    def sql_schemas(self, sample_rows: int = 2, schema_rows: int = 50, aliases: Optional[Sequence[str]] = None) -> Dict[str, Any]:
+        """{alias: Schema} for every SQL database (sqlite, duckdb, postgres dump), or only `aliases`; mongo is skipped."""
         from .sqlverify.schema import schema_from_sqlite, schema_from_duckdb, schema_from_ddl, Schema, Table, Column
         out = {}
         for alias, c in self.clients.items():
+            if aliases is not None and alias not in aliases: continue
             k = c['db_type']
             if k == 'sqlite': out[alias] = schema_from_sqlite(str(self.path(alias)), sample_rows=sample_rows)
             elif k == 'duckdb': out[alias] = schema_from_duckdb(str(self.path(alias)), sample_rows=sample_rows)

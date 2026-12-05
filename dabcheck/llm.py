@@ -16,6 +16,7 @@ CACHE_DIR = Path(os.environ.get('DABCHECK_CACHE', '~/.cache/dabcheck')).expandus
 
 # USD per million tokens (input, output); used only for the running estimate in LLM.usage.
 PRICES = {'claude-haiku-5-5': (0.10, 0.50), 'claude-sonnet-5-5': (2.0, 10.0), 'claude-opus-5-5': (4.0, 20.0)}
+FALLBACK_MODELS = {'claude-opus-5-5', 'claude-sonnet-5-5'}      # requests to these carry server-side refusal fallbacks
 
 
 def load_api_key() -> Optional[str]:
@@ -144,7 +145,7 @@ class LLM(BaseLLM):
         import anthropic
         self._client = anthropic.Anthropic(api_key=self.api_key, max_retries=max_retries)
         self.cache = cache; self.cache_dir = Path(cache_dir); self.usage = Usage()
-        self._lock = threading.Lock()
+        self._lock = threading.Lock(); self.fallbacks: list = []
         if cache: self.cache_dir.mkdir(parents=True, exist_ok=True)
 
     def _cache_path(self, model, system, user, max_tokens, effort):
@@ -168,7 +169,14 @@ class LLM(BaseLLM):
         kwargs = dict(model=model, max_tokens=max_tokens, messages=[{'role': m['role'], 'content': m['content']} for m in messages],
                       output_config={'effort': effort})
         if system: kwargs['system'] = system
-        resp = self._client.messages.create(**kwargs)
+        if model in FALLBACK_MODELS:
+            # a request declined by a safety classifier (CVE ids can trip the cyber one) is re-run by the API on a
+            # fallback model chosen for the refusal category; the reply says which model served it
+            resp = self._client.beta.messages.create(**kwargs, betas=['server-side-fallback-2026-07-01'], fallbacks='default')
+            if getattr(resp, 'model', model) != model:
+                with self._lock: self.fallbacks.append({'tag': tag, 'asked': model, 'served': resp.model})
+                model = resp.model
+        else: resp = self._client.messages.create(**kwargs)
         if resp.stop_reason == 'refusal':
             raise RuntimeError(f'model refused ({tag}): {getattr(resp, "stop_details", None)}')
         text = ''.join(b.text for b in resp.content if getattr(b, 'type', '') == 'text')

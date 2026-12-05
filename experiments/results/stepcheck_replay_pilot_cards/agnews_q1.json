@@ -1,0 +1,48 @@
+{
+  "population": {
+    "text": "All news articles classified as Sports (judged from title and description) that have a record in the articles collection, ranked by the number of characters in their description.",
+    "unmatched": "unknown"
+  },
+  "filters": [
+    "The article belongs to the Sports category, determined by understanding the meaning of its title and description",
+    "The ranking is on the number of characters in the description field"
+  ],
+  "date_field": {
+    "field": null,
+    "alternatives": [],
+    "reason": "",
+    "columns": [
+      "article_metadata.publication_date"
+    ]
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "basis": null
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "max",
+    "of": "character length of articles.description",
+    "per": []
+  },
+  "denominator": null,
+  "rank": {
+    "by": "character length of articles.description",
+    "direction": "desc",
+    "limit": 1
+  },
+  "output": "The title (articles.title) of the single Sports article whose description has the greatest number of characters.",
+  "forks": [
+    {
+      "field": "rank.by",
+      "options": [
+        "Count of characters in the description, including spaces and punctuation",
+        "Count of non-space characters in the description"
+      ],
+      "chosen": "Count of characters in the description, including spaces and punctuation",
+      "reason": "The question says 'greatest number of characters' with no qualification, so the plain string length is taken."
+    }
+  ],
+  "question": "What is the title of the sports article whose description has the greatest number of characters?"
+}

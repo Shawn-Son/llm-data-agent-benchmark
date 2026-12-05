@@ -1,0 +1,54 @@
+{
+  "population": {
+    "text": "The single quote with Id 0Q0Wt000001WSDVKA4, its quote line items, and the knowledge articles (knowledge__kav) that define the quote approval policy for cost and setup.",
+    "unmatched": "unknown"
+  },
+  "filters": [
+    "The quote must be the one with Id 0Q0Wt000001WSDVKA4 (ids may carry a leading # and may be corrupted, so match on normalized Id).",
+    "Assess whether the quote's cost (pricing from QuoteLineItem, e.g. UnitPrice, Discount, TotalPrice) and setup comply with company policy stated in the knowledge articles.",
+    "Return only the Id of the knowledge article the quote violates; if no violation, return None."
+  ],
+  "date_field": {
+    "field": null,
+    "alternatives": [],
+    "reason": "",
+    "columns": [
+      "Quote.CreatedDate",
+      "Quote.ExpirationDate",
+      "QuoteLineItem has no date column",
+      "knowledge__kav has no date column",
+      "Opportunity.CreatedDate",
+      "Opportunity.CloseDate"
+    ]
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "basis": null
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "none",
+    "of": "policy compliance check for the single quote, then the Id of the violated knowledge article",
+    "per": []
+  },
+  "denominator": null,
+  "rank": {
+    "by": null,
+    "direction": null,
+    "limit": null
+  },
+  "output": "A single knowledge article Id (e.g. kav-style Id from knowledge__kav.id) that the quote violates, or None.",
+  "forks": [
+    {
+      "field": "population",
+      "options": [
+        "Only the quote's own line items and pricing against article rules",
+        "Quote plus its parent opportunity and account context"
+      ],
+      "chosen": "Only the quote's own line items and pricing against article rules",
+      "reason": "The question asks whether the quote's cost and setup comply with policy; no other entity is named."
+    }
+  ],
+  "question": "Does the cost and setup of this quote comply with our company policy? If it doesn't, which knowledge article is it in conflict with? Return only the Id of the knowledge article that the quote violates. If no violation is found, return None.\n\n## Quote approval guide.\nLook for relevant knowledge articles to justify the quote approval.\n\n- Quote Id to be considered is: 0Q0Wt000001WSDVKA4"
+}

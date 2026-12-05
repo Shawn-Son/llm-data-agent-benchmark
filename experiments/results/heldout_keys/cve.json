@@ -1,0 +1,285 @@
+{
+ "dataset": "cve",
+ "columns": 34,
+ "key_like": [
+  "cpe_matches.criteria",
+  "cpe_version_details.criteria",
+  "cpe_version_details.version_end_exc",
+  "cpe_version_details.version_end_inc",
+  "cpe_version_details.version_start_inc",
+  "cpe_version_details.version_text",
+  "cvss_metadata.score_text",
+  "vendor_aliases.alias"
+ ],
+ "joins": [
+  {
+   "a": "cpe_matches.criteria",
+   "b": "cpe_version_details.criteria",
+   "a_keys": 127663,
+   "b_keys": 127663,
+   "raw_matches": 127663,
+   "form_a": "as written",
+   "form_b": "as written",
+   "matches": 127663,
+   "unmatched_a": 0,
+   "unmatched_written_differently": 0.0
+  }
+ ],
+ "mined": [],
+ "held_out": false,
+ "review_join_failures": [
+  {
+   "query": "query1",
+   "run": "T1",
+   "sub_issues": [
+    "C1",
+    "J1"
+   ],
+   "narrative": "The 'Apache product' condition belongs to the CPE side, but T1 picked candidates from KEV rows whose vendor resolves to apache (step 6). It then checked CPE only for the hand-typed products superset/activemq/rocketmq (step 9). CVE-2023-44487 is listed under KEV vendor 'ietf' but has vulnerable ASF T"
+  },
+  {
+   "query": "query1",
+   "run": "H1",
+   "sub_issues": [
+    "J1"
+   ],
+   "narrative": "H1 tried int() over the whole 'b36y1k\u2026' token instead of the year/number sub-fields. It concluded the base-36 fragments were filler (step 60), even though the hints name base encodings. As a result the Superset (b36) and RocketMQ (reversed b36mix) CPE keys were never linked to 27524/33246. H1 also d"
+  },
+  {
+   "query": "query1",
+   "run": "H2",
+   "sub_issues": [
+    "J1"
+   ],
+   "narrative": "H2 decoded the b36, hexmix, sp and b36mix CPE families and confirmed the RocketMQ CPE row for CVE-2023-33246 (step 92). It then could not find that CVE's vulns_db row under its plain, reversed, b36 and hex tests (steps 97-104), and excluded it rather than assuming the row uses another encoding famil"
+  },
+  {
+   "query": "query2",
+   "run": "T1",
+   "sub_issues": [
+    "J1",
+    "C2"
+   ],
+   "narrative": "T1 matched each KEV CVE to cvss_metadata by a min-window digit subsequence over OCR-mapped keys and took the tightest window. That 'matched' 202 of 317 CVEs, even though vulns_db only covers CVEs published in 2023-2024. Many matches are spurious (e.g. accellion CVE-2021-27101 matched to a 'swap\u20262023"
+  },
+  {
+   "query": "query3",
+   "run": "T0",
+   "sub_issues": [
+    "X1",
+    "J1"
+   ],
+   "narrative": "T0 used fuzzy LCS matching of KEV IDs to vulns keys (step 8). It saw that vulns_db publications span only 2023-2024 and counted KEV entries with non-2023/2024 CVE years: 1258 (step 10). It then checked a single sample match (step 14) and answered 1,238. That number appears in no printed output, so h"
+  },
+  {
+   "query": "query3",
+   "run": "T1",
+   "sub_issues": [
+    "J1"
+   ],
+   "narrative": "T1 called a KEV CVE 'present' if any vulns key containing its year had the CVE number as a digit subsequence, forward or reversed (step 20). Over long digit streams this matches almost any number: hit counts reach the thousands per CVE. Only 35 CVEs had zero hits, so T1 answered 35. T1 never measure"
+  },
+  {
+   "query": "query3",
+   "run": "H2",
+   "sub_issues": [
+    "X1",
+    "J1"
+   ],
+   "narrative": "H2 calibrated digit-subsequence matchers on the KEV keys (recall ~16-29%, high fake-ID hit rate) and found none precise enough. It refused to give a count. It never tried the publication-window shortcut that H1 and T0 used."
+  },
+  {
+   "query": "query4",
+   "run": "T0",
+   "sub_issues": [
+    "X1",
+    "J1"
+   ],
+   "narrative": "T0's literal-year regex matcher linked only 9 then 84 KEV CVEs to scores, and 41 to both CVSS and CPE (step 15). No vendor reached the \u226510 threshold: google 7, cisco 5. The final answer 'd-link' is supported by none of the printed computations. d-link appears only in an early loose vendor tally with"
+  },
+  {
+   "query": "query4",
+   "run": "T1",
+   "sub_issues": [
+    "X1",
+    "J1"
+   ],
+   "narrative": "T1 matched noisy keys to KEV CVEs by a shared last-4-digit window and kept only unique candidates. Its first attempts crashed with the same TypeError four times (steps 17-21). The final table (step 22) has no 'atlassian' row and puts ivanti at 5 CVEs, 0 high. The vendors meeting \u226510 there are oracle"
+  },
+  {
+   "query": "query4",
+   "run": "H1",
+   "sub_issues": [
+    "J1"
+   ],
+   "narrative": "H1's matchers recovered only ~10-20% of KEV IDs. It answered from the strict contiguous subset, where only microsoft had \u226510 qualifying CVEs (14 CVEs, 1 high), so the \u226510 threshold just selected the largest vendor. A looser matcher put palo alto networks and ivanti ahead, but H1 rejected that matche"
+  },
+  {
+   "query": "query4",
+   "run": "H2",
+   "sub_issues": [
+    "X1",
+    "J1"
+   ],
+   "narrative": "H2 catalogued the encoding families (rv, off, b36, hexmix, \u2026). Its digit-run candidate generator covered only 26 KEV keys, and after 21 tool calls H2 stopped without naming a vendor."
+  },
+  {
+   "query": "query5",
+   "run": "T0",
+   "sub_issues": [
+    "E3",
+    "C1",
+    "J1"
+   ],
+   "narrative": "T0 took KEV-side Tomcat entries (products_csv 'Tomcat') as the cohort. That excludes CVE-2023-44487, whose KEV vendor is ietf but whose CPE rows are ASF Tomcat 11.0.0. T0 then tied three 'rv4202-\u2026' keys to the 2025 path-equivalence CVE with no decoding evidence. Those rows have version_text '*', so "
+  },
+  {
+   "query": "query5",
+   "run": "T1",
+   "sub_issues": [
+    "E3",
+    "C1",
+    "J1"
+   ],
+   "narrative": "Like T0, T1 started from KEV Apache/Tomcat entries (step 6) and searched Tomcat CPE keys for those 5 CVE numbers by fuzzy digit similarity (step 15). It settled on the rv4202-733/776/973 keys (step 17), whose version_text is '*'. It reported their range bounds as 6 'versions'. The KEV-vendor cohort "
+  },
+  {
+   "query": "query6",
+   "run": "T0",
+   "sub_issues": [
+    "J5",
+    "S1"
+   ],
+   "narrative": "T0 correctly found 2,682 documents with Spanish but no English descriptions. It then linked them to KEV by IDF-weighted word overlap between the Spanish text and KEV vendor/product/name fields, instead of decoding the CVE key. At threshold 70 this gives '105 entries 59' (step 15), close to the repor"
+  },
+  {
+   "query": "query6",
+   "run": "T1",
+   "sub_issues": [
+    "J5",
+    "J4"
+   ],
+   "narrative": "T1 linked no-English documents to KEV through shared reference URLs and text similarity rather than decoded CVE keys (steps 15, 21-22). Generic advisory URLs (e.g. one JetBrains or vendor bulletin page) map one document to several KEV rows and vice versa, which inflates the count. The final 75 is no"
+  },
+  {
+   "query": "query6",
+   "run": "H1",
+   "sub_issues": [
+    "J1",
+    "J5"
+   ],
+   "narrative": "H1 could not decode the Mongo keys (proximity recall 224/1517) and fell back on unique shared URLs plus reading the Spanish text by eye. That yields 8 verified CVEs, which H1 explicitly labelled a lower bound. Recall is limited by the URL-overlap route (~234 KEV rows overlap at all)."
+  },
+  {
+   "query": "query6",
+   "run": "H2",
+   "sub_issues": [
+    "J1",
+    "J5"
+   ],
+   "narrative": "H2 combined CVE IDs in references, shared URLs and product-name matches with manual review. It then removed CVEs that had an English document under another key, and ended with 10, flagged as a lower bound. With no key decoder, some qualifying Spanish-only documents were never linked."
+  },
+  {
+   "query": "query7",
+   "run": "H1",
+   "sub_issues": [
+    "J1"
+   ],
+   "narrative": "H1 matched each vulnerable CPE row to KEV CVEs of the same vendor and product by a digit-subsequence span with up to 12 gap digits, plus reversed variants. On KEV self-tests this matcher had ~80% precision and ~44% recall. False hits scale with the number of rows per product, so high-volume products"
+  },
+  {
+   "query": "query8",
+   "run": "T0",
+   "sub_issues": [
+    "J1",
+    "E2"
+   ],
+   "narrative": "T0 matched KEV IDs to noisy CPE and cvss keys by digit subsequence over the full digit stream, which is very permissive. Its vendor parse split_part(criteria,':',4) only handles the cpe:2.3 criteria format. Its printed intermediate result is 'intersection 136 answer direct 111' (step 10). The final "
+  },
+  {
+   "query": "query8",
+   "run": "T1",
+   "sub_issues": [
+    "J1"
+   ],
+   "narrative": "For every KEV CVE (not only Microsoft ones), T1 took the nearest Microsoft-vulnerable CPE key and the nearest cvss key by edit distance \u22642 on OCR-normalized digits, indexed on the CVE number. It counted those with score \u22657. Loose approximate matching attached non-Microsoft KEV CVEs (e.g. CVE-2024-27"
+  },
+  {
+   "query": "query8",
+   "run": "H1",
+   "sub_issues": [
+    "J1"
+   ],
+   "narrative": "H1 learned several year transforms (off=+37, tri\u22483Y+2, rv) but its matcher reached only ~29% recall and ~85% precision. It intersected three noisy matches (Microsoft CPE 255, vulns 665, CVSS\u22657 455) to get 162 and called it a lower bound. The true answer is lower (58), so the 'lower bound' framing wa"
+  },
+  {
+   "query": "query8",
+   "run": "H2",
+   "sub_issues": [
+    "X1",
+    "J1"
+   ],
+   "narrative": "H2 decoded hexmix (number in hex, year-1970) and sp reordering families, but recall stayed ~35% while false matches exploded. It declined to give a count."
+  },
+  {
+   "query": "query9",
+   "run": "T0",
+   "sub_issues": [
+    "J1"
+   ],
+   "narrative": "T0 correctly used (published,last_modified,vuln_status) groups with differing attack vectors as the duplicate-CVE proxy, giving 3,382 conflict groups. Its span-ratio sweep showed exactly 8 KEV CVEs at strict cutoffs 1.0 and 1.1 (step 20: '1 8 8 / 1.1 8 8'). It then used the looser ratio 1.2 and allo"
+  },
+  {
+   "query": "query9",
+   "run": "T1",
+   "sub_issues": [
+    "J1"
+   ],
+   "narrative": "Requiring every row of a timestamp group to contain the KEV CVE digits as a raw subsequence gave 'COMMON 8 distinct CVEs 8' (step 11), which matches the truth. T1 then explored looser variants: year-indexed matching (300), and OCR-mapped matching that only needs one row to match raw (step 18: 26 gro"
+  },
+  {
+   "query": "query9",
+   "run": "H2",
+   "sub_issues": [
+    "J1",
+    "E2"
+   ],
+   "narrative": "H2 grouped rows by a decoded CVE ID from a regex (4-digit year, \u226412 non-digits, 4-5 digit number). That regex misses reversed, base-encoded, dotted and split families, so most duplicate pairs never formed a group, and only 2 KEV CVEs surfaced. It did not use the shared-timestamp grouping that expose"
+  },
+  {
+   "query": "query10",
+   "run": "T0",
+   "sub_issues": [
+    "X1",
+    "J1"
+   ],
+   "narrative": "T0's literal-match script printed 'products 5' at step 25: exchange server, configuration manager, word, windows and OMI. That value equals the expected answer. T0 then tried local-alignment fuzzy matching (steps 23, 26, 30), deleted its scripts, and answered 14. No printed output supports 14, so T0"
+  },
+  {
+   "query": "query10",
+   "run": "T1",
+   "sub_issues": [
+    "J1"
+   ],
+   "narrative": "For each Microsoft KEV CVE, T1 took the cvss row with the longest common digit run among all rows containing the CVE number, with no minimum quality. Even weak matches with a common-run length of 4-5 counted (e.g. CVE-2019-1253 matched to 'ri302~\u202650125300', CVE-2025-24989 to a 'cve-2022-24\u2026' key). P"
+  },
+  {
+   "query": "query10",
+   "run": "H1",
+   "sub_issues": [
+    "J1",
+    "E2"
+   ],
+   "narrative": "H1 tightened its year+number regex to remove decoy collisions, which left only CVE-2023-23397 and CVE-2018-8589 at \u22659.0. Encodings such as tri/off/202E-style OCR years (e.g. the 'tri604\u2026-21529' and '202E$\u202643468' keys terra found for Exchange and Configuration Manager) fall outside the strict rule. T"
+  },
+  {
+   "query": "query10",
+   "run": "H2",
+   "sub_issues": [
+    "J1"
+   ],
+   "narrative": "H2 used OCR-normalized matching that requires a contiguous number with the year as an earlier subsequence. That admits false matches: it measured a ~1% fake-number false-positive rate per target over many candidate rows. The rule produced 17 products, and H2 itself reported that the answer swings fr"
+  }
+ ],
+ "seconds": 9.4
+}

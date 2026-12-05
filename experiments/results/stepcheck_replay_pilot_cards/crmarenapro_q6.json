@@ -1,0 +1,53 @@
+{
+  "population": {
+    "text": "The product lines (QuoteLineItem rows) of quote 0Q0Wt000001WRAzKAO, with their product, quantity and unit price, checked against the company knowledge articles that define valid product configurations.",
+    "unmatched": "unknown"
+  },
+  "filters": [
+    "Quote Id equals 0Q0Wt000001WRAzKAO (ignore a leading # if present)",
+    "Product setup considered includes quantity and price of the quoted line items",
+    "Relevant rules are found in knowledge__kav articles (title, faq_answer__c, summary)",
+    "Answer is the single knowledge article Id that the invalid configuration violates"
+  ],
+  "date_field": {
+    "field": null,
+    "alternatives": [],
+    "reason": "",
+    "columns": [
+      "Quote.CreatedDate",
+      "Quote.ExpirationDate",
+      "QuoteLineItem has no date column",
+      "knowledge__kav has no date column"
+    ]
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "basis": null
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "none",
+    "of": "knowledge article Id violated by the quote configuration",
+    "per": []
+  },
+  "denominator": null,
+  "rank": {
+    "by": null,
+    "direction": null,
+    "limit": null
+  },
+  "output": "Only the Id of the knowledge article whose rule the invalid quote configuration violates.",
+  "forks": [
+    {
+      "field": "population",
+      "options": [
+        "Only the quote's line items checked against all knowledge articles",
+        "Quote line items compared with the relevant knowledge articles on quantity and price only"
+      ],
+      "chosen": "Quote line items compared with the relevant knowledge articles on quantity and price only",
+      "reason": "The question names quantity and price as the elements to judge, and asks for the article the invalid config violates"
+    }
+  ],
+  "question": "Is the product setup in this quotation, including elements like quantity and price, against company regulations? Return only the Id of the knowledge article that the invalid config violates.\n\n## Invalid config guide.\nLook for the relevant knowledge articles to justify the invalid config.\n\n- Quote Id to be considered is: 0Q0Wt000001WRAzKAO"
+}

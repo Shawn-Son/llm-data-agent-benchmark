@@ -1,0 +1,60 @@
+{
+  "population": {
+    "text": "News articles classified as Business that have an author-metadata row with region Europe and a publication_date between 2010-01-01 and 2020-12-31 inclusive, grouped by publication year.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "Article category is Business (determined from the title and description, per the hint)",
+    "article_metadata.region is Europe",
+    "publication_date falls within 2010 through 2020, inclusive"
+  ],
+  "date_field": {
+    "field": "article_metadata.publication_date",
+    "alternatives": [],
+    "reason": "The question's period 'from 2010 to 2020, inclusive' applies to when articles were published, and publication_date is the only publication date field.",
+    "columns": [
+      "article_metadata.publication_date"
+    ]
+  },
+  "window": {
+    "start": "2010-01-01",
+    "end": "2020-12-31",
+    "basis": "stated"
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "mean",
+    "of": "count of Business Europe articles per calendar year",
+    "per": [
+      "publication year"
+    ]
+  },
+  "denominator": "The number of years in the period, 2010 through 2020 (11 years), so years with zero Business articles still count toward the average.",
+  "rank": {
+    "by": null,
+    "direction": null,
+    "limit": null
+  },
+  "output": "A single number: the average number of Business articles published per year in Europe over 2010-2020 inclusive.",
+  "forks": [
+    {
+      "field": "denominator",
+      "options": [
+        "Divide total count by 11 (all years in the period, including zero-count years)",
+        "Divide total count by the number of years that have at least one matching article"
+      ],
+      "chosen": "Divide total count by 11 (all years in the period, including zero-count years)",
+      "reason": "'average number of ... articles published per year ... from 2010 to 2020, inclusive' implies averaging over the full span of years."
+    },
+    {
+      "field": "population_unmatched",
+      "options": [
+        "drop: only articles that have a matching article_metadata row count",
+        "keep: articles without metadata would still count"
+      ],
+      "chosen": "drop",
+      "reason": "Region and publication year exist only in article_metadata, so an article without that row cannot be placed in Europe or in a year."
+    }
+  ],
+  "question": "What is the average number of business articles published per year in Europe from 2010 to 2020, inclusive?"
+}

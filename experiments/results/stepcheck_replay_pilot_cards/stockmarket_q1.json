@@ -1,0 +1,48 @@
+{
+  "population": {
+    "text": "The single company The RealReal, Inc. (its ticker's daily price table in stocktrade_database, identified via its company description in stockinfo_database).",
+    "unmatched": "unknown"
+  },
+  "filters": [
+    "Company is The RealReal, Inc. (identified by Company Description in stockinfo_database.stockinfo, then its Symbol used to select the price table in stocktrade_database)",
+    "Only trading days within calendar year 2020"
+  ],
+  "date_field": {
+    "field": "stocktrade_database.<ticker>.Date",
+    "alternatives": [],
+    "reason": "The question says 'in 2020', a calendar period applied to the trading date of the daily price rows.",
+    "columns": [
+      "stocktrade_database.<ticker>.Date"
+    ]
+  },
+  "window": {
+    "start": "2020-01-01",
+    "end": "2020-12-31",
+    "basis": "stated"
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "max",
+    "of": "stocktrade_database.<ticker>.Adj Close",
+    "per": []
+  },
+  "denominator": null,
+  "rank": {
+    "by": null,
+    "direction": null,
+    "limit": null
+  },
+  "output": "A single value: the maximum Adj Close price over 2020 for The RealReal, Inc.",
+  "forks": [
+    {
+      "field": "aggregate.of",
+      "options": [
+        "Adj Close (adjusted closing price, as the question names)",
+        "Close (unadjusted closing price)"
+      ],
+      "chosen": "Adj Close",
+      "reason": "The question explicitly asks for the maximum adjusted closing price."
+    }
+  ],
+  "question": "What was the maximum adjusted closing price in 2020 for The RealReal, Inc.?"
+}

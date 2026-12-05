@@ -1,0 +1,72 @@
+{
+  "population": {
+    "text": "CPC group-level (level 5) technology areas, built from the primary CPC entries (first = true) of patents in publication_database, with yearly filing counts per group, smoothed by an exponential moving average (smoothing factor 0.2) over each group's filing years.",
+    "unmatched": "unknown"
+  },
+  "filters": [
+    "Only CPC entries flagged first = true in the cpc field are used.",
+    "Each patent is counted once per CPC group, even if the same code is listed multiple times.",
+    "For each group, the average runs over every year from the group's first filing year to its last, with years without filings counted as zero.",
+    "If multiple years share the highest average for a group, the earliest such year is taken as its best year.",
+    "Only CPC group codes at level 5 are returned, as taken from cpc_definition.symbol and cpc_definition.level.",
+    "Only groups whose best year is 2022 are returned."
+  ],
+  "date_field": {
+    "field": null,
+    "alternatives": [
+      "publicationinfo.filing_date",
+      "publicationinfo.publication_date",
+      "publicationinfo.grant_date",
+      "publicationinfo.priority_date"
+    ],
+    "reason": "The question says 'patent filings each year', which points to filing dates, but the period is not bounded by a stated window; the year grouping uses filing date, so the field is set to null for the window and the year is taken from filing_date.",
+    "columns": [
+      "publicationinfo.filing_date",
+      "publicationinfo.publication_date",
+      "publicationinfo.grant_date",
+      "publicationinfo.priority_date"
+    ]
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "basis": null
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "mean",
+    "of": "exponential moving average (smoothing factor 0.2) of yearly patent filing counts per level-5 CPC group, computed over all years from the group's first to last filing year, with zero for empty years",
+    "per": [
+      "cpc_definition.symbol (level 5 CPC group)",
+      "filing year"
+    ]
+  },
+  "denominator": null,
+  "rank": {
+    "by": "EMA of yearly filing counts per CPC group; the best year is the year with the highest EMA",
+    "direction": "desc",
+    "limit": null
+  },
+  "output": "The level-5 CPC group codes (cpc_definition.symbol) whose best year (highest EMA, earliest on ties) is 2022.",
+  "forks": [
+    {
+      "field": "date_field",
+      "options": [
+        "publicationinfo.filing_date",
+        "publicationinfo.publication_date"
+      ],
+      "chosen": "publicationinfo.filing_date",
+      "reason": "The question says 'patent filings each year', and filing is the event that counts filings."
+    },
+    {
+      "field": "rank.limit",
+      "options": [
+        "all qualifying CPC groups",
+        "only the single top group"
+      ],
+      "chosen": "all qualifying CPC groups",
+      "reason": "The question asks to 'identify the CPC technology areas' with best year 2022 and does not limit the count."
+    }
+  ],
+  "question": "Identify the CPC technology areas with the highest exponential moving average of patent filings each year (smoothing factor 0.2), and return only the CPC group codes at level 5 whose best year is 2022."
+}

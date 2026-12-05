@@ -1,0 +1,61 @@
+{
+  "population": {
+    "text": "Stock market indices in the index_trade table whose exchange is located in North America (United States and Canada), restricted to trading days in 2018.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "Index must belong to a North American exchange (inferred geographically: e.g., NYSE/NASDAQ-type US indices such as GSPC, DJI, IXIC, RUT and Canadian indices such as GSPTSE)",
+    "Trading date falls within calendar year 2018",
+    "A day counts as an up day when Close is greater than Open",
+    "Indices are kept only when their count of up days is greater than their count of down days"
+  ],
+  "date_field": {
+    "field": "index_trade.Date",
+    "alternatives": [],
+    "reason": "The question asks about 2018 trading activity, and Date is the only trading date column in the index_trade table.",
+    "columns": [
+      "index_trade.Date"
+    ]
+  },
+  "window": {
+    "start": "2018-01-01",
+    "end": "2018-12-31",
+    "basis": "stated"
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "count",
+    "of": "trading days where Close > Open, compared with trading days where Close < Open, per index",
+    "per": [
+      "index_trade.Index"
+    ]
+  },
+  "denominator": null,
+  "rank": {
+    "by": null,
+    "direction": null,
+    "limit": null
+  },
+  "output": "The list of North American index symbols (with exchange name where available) whose up-day count exceeds their down-day count in 2018, optionally with both counts.",
+  "forks": [
+    {
+      "field": "population",
+      "options": [
+        "Only United States indices",
+        "United States and Canadian indices"
+      ],
+      "chosen": "United States and Canadian indices",
+      "reason": "The question says 'North American stock indices', which covers both the US and Canada."
+    },
+    {
+      "field": "aggregate.of",
+      "options": [
+        "Days with Close > Open compared with days with Close < Open",
+        "Days with Close > Previous Close"
+      ],
+      "chosen": "Days with Close > Open compared with days with Close < Open",
+      "reason": "The hint defines up and down days by comparing Close with Open on the same day."
+    }
+  ],
+  "question": "Among North American stock indices, which indices had more up days than down days in 2018?"
+}

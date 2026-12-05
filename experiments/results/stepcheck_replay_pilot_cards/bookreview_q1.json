@@ -1,0 +1,69 @@
+{
+  "population": {
+    "text": "Amazon books with a publication date, grouped by decade of publication, restricted to decades containing at least 10 distinct books that have been rated, and scored by the average review rating of their reviews.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "Only decades with at least 10 distinct books that have been rated",
+    "Only books that have a matching review record (rated books)",
+    "Decade is derived from the book's publication date"
+  ],
+  "date_field": {
+    "field": null,
+    "alternatives": [],
+    "reason": "The question asks for the decade of publication, which is a grouping attribute derived from a publication date; no time window is stated. The books_info table has no explicit publication date field; the year is likely in the details column.",
+    "columns": [
+      "review.review_time"
+    ]
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "basis": null
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "mean",
+    "of": "review.rating for books in each decade",
+    "per": [
+      "decade of publication"
+    ]
+  },
+  "denominator": "All reviews of books published in the decade (average over reviews); decades qualify only if they contain at least 10 distinct rated books",
+  "rank": {
+    "by": "average rating per decade",
+    "direction": "desc",
+    "limit": 1
+  },
+  "output": "The decade label (e.g., 1980s) with the highest average rating, plus its average rating value.",
+  "forks": [
+    {
+      "field": "aggregate.of",
+      "options": [
+        "Mean of all individual review ratings within each decade",
+        "Mean of per-book average ratings within each decade"
+      ],
+      "chosen": "Mean of all individual review ratings within each decade",
+      "reason": "The question says 'highest average rating' without specifying per-book averaging, so the plain average over review ratings is the direct reading."
+    },
+    {
+      "field": "population_unmatched",
+      "options": [
+        "drop: only books with reviews count",
+        "keep: books without reviews count toward the decade's book total"
+      ],
+      "chosen": "drop",
+      "reason": "The question counts 'books that have been rated', so books without reviews are excluded from both the count and the average."
+    },
+    {
+      "field": "aggregate.per",
+      "options": [
+        "decade only",
+        "decade and book_id"
+      ],
+      "chosen": "decade only",
+      "reason": "The question asks for the decade with the highest average rating, so grouping is by decade alone."
+    }
+  ],
+  "question": "Which decade of publication (e.g., 1980s) has the highest average rating among decades with at least 10 distinct books that have been rated? Return the decade with the highest average rating."
+}

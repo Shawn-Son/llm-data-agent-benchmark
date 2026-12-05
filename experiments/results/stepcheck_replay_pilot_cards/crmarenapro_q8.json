@@ -1,0 +1,68 @@
+{
+  "population": {
+    "text": "Agents (users) who handled more than 0 cases, considering both the case's first assigned owner and any agent it was transferred to, over the last 4 quarters.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "Only cases that fall within the last 4 quarters relative to today's date (2023-04-10).",
+    "Agent must have handled more than 0 cases (counting both initial assignments and cases transferred to the agent).",
+    "Transfer count for an agent is the number of times a case was reassigned from that agent to another agent."
+  ],
+  "date_field": {
+    "field": "Case.createddate",
+    "alternatives": [
+      "Case.closeddate",
+      "casehistory__c.createddate"
+    ],
+    "reason": "The question says 'in the last 4 quarters' applied to handling cases; the case creation date anchors the case to the period, while transfers are recorded in case history with their own timestamps.",
+    "columns": [
+      "Case.createddate",
+      "Case.closeddate",
+      "casehistory__c.createddate",
+      "emailmessage.messagedate",
+      "livechattranscript.endtime",
+      "issue__c.id"
+    ]
+  },
+  "window": {
+    "start": "2022-04-01",
+    "end": "2023-04-10",
+    "basis": "relative"
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "count",
+    "of": "transfers initiated by each agent (case reassignments from that agent to another agent) and cases handled by each agent",
+    "per": [
+      "agent Id"
+    ]
+  },
+  "denominator": null,
+  "rank": {
+    "by": "transfer count per agent",
+    "direction": "asc",
+    "limit": 1
+  },
+  "output": "Only the Id of the single agent with the fewest transfers among agents who handled more than 0 cases.",
+  "forks": [
+    {
+      "field": "date_field",
+      "options": [
+        "Case.createddate",
+        "Case.closeddate"
+      ],
+      "chosen": "Case.createddate",
+      "reason": "'in the last 4 quarters' without further wording most naturally bounds when the case was opened, and creation is the default period anchor."
+    },
+    {
+      "field": "window",
+      "options": [
+        "Last 4 full calendar quarters (2022-01-01 to 2022-12-31)",
+        "Rolling 12 months back from 2023-04-10 (2022-04-01 to 2023-04-10)"
+      ],
+      "chosen": "Rolling 12 months back from 2023-04-10 (2022-04-01 to 2023-04-10)",
+      "reason": "Today's date is given as 2023-04-10 and the period is counted back from that reference date, which is a relative window."
+    }
+  ],
+  "question": "Identify the agent with the fewest transfer counts in the last 4 quarters among those who handled more than 0 cases. Return only the Id of the agent.\n\n## Transfer Count Policy\n- Definition: The number of instances a case was reassigned or transferred from one agent to another. Each transfer from agent A to agent B adds to the transfer count for agent A.\n- In the queries that specify 'agents managed/queries x cases' -- this filter applies to both the first agent that the case was first assigned to and the agent that the case was transferred to. This means that if an agent has 2 cases that was initially assigned to itself by admin and 1 case transferred from another agent, a filter like 'handled/managed at least 3 cases' would not filter this agent out.\n- For cases that have NOT been transferred to an other agent, there will be only ONE 'Owner Assignment', and for those that have been transferred, there will be MORE THAN ONE 'Owner Assignment'.\n\n## Today's date: 2023-04-10"
+}

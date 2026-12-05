@@ -1,0 +1,77 @@
+{
+  "population": {
+    "text": "Sales agents (opportunity owners) who have opportunities created in April 2023 that were closed, with the sales cycle measured from each opportunity's creation date to the company signed date of its corresponding contract, averaged per agent.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "Only opportunities opened (created) in April 2023",
+    "Only opportunities that have a corresponding contract with a company signed date (per the sales cycle policy)",
+    "Agents are the owners of the opportunities"
+  ],
+  "date_field": {
+    "field": "Opportunity.CreatedDate",
+    "alternatives": [
+      "Opportunity.CloseDate",
+      "Contract.CompanySignedDate",
+      "Contract.StartDate"
+    ],
+    "reason": "The question says 'in April 2023' applied to 'opening' opportunities, which matches the opportunity creation date; the turnaround is then measured to closing, which the sales cycle policy defines as the contract's company signed date.",
+    "columns": [
+      "Opportunity.CreatedDate",
+      "Opportunity.CloseDate",
+      "Contract.CompanySignedDate",
+      "Contract.StartDate",
+      "Contract.CustomerSignedDate"
+    ]
+  },
+  "window": {
+    "start": "2023-04-01",
+    "end": "2023-04-30",
+    "basis": "stated"
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "mean",
+    "of": "days between Opportunity.CreatedDate and Contract.CompanySignedDate (sales cycle) per opportunity",
+    "per": [
+      "Opportunity.OwnerId"
+    ]
+  },
+  "denominator": "Number of qualifying opportunities per agent in April 2023 that have a matched contract with a company signed date",
+  "rank": {
+    "by": "average sales cycle days per agent",
+    "direction": "asc",
+    "limit": 1
+  },
+  "output": "The Id of the single agent (OwnerId) with the smallest average sales cycle in April 2023, returned as only the Id.",
+  "forks": [
+    {
+      "field": "date_field",
+      "options": [
+        "Opportunity.CreatedDate (opening filtered to April 2023)",
+        "Opportunity.CloseDate (closing filtered to April 2023)"
+      ],
+      "chosen": "Opportunity.CreatedDate (opening filtered to April 2023)",
+      "reason": "'opening' in 'from opening to closing' ties the April 2023 period to the opening date."
+    },
+    {
+      "field": "aggregate.of",
+      "options": [
+        "Days from Opportunity.CreatedDate to Contract.CompanySignedDate",
+        "Days from Opportunity.CreatedDate to Opportunity.CloseDate"
+      ],
+      "chosen": "Days from Opportunity.CreatedDate to Contract.CompanySignedDate",
+      "reason": "The sales cycle policy defines the cycle as creation date to company signed date on the corresponding contract."
+    },
+    {
+      "field": "population_unmatched",
+      "options": [
+        "drop (only opportunities with a signed contract)",
+        "keep (opportunities without a contract included)"
+      ],
+      "chosen": "drop",
+      "reason": "The policy measures against the corresponding contract, so opportunities without one cannot yield a cycle length."
+    }
+  ],
+  "question": "Who had the quickest average turnaround from opening to closing opportunities among agents in April 2023? Return only the Id of the agent.\n\n## Sales Cycle Policy\n- Definition: The sales cycle is measured as the number of days between an opportunity's creation date and the company signed date on the corresponding contract.\n\n## Today's date: 2024-09-12"
+}

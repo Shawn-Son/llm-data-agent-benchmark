@@ -1,0 +1,1652 @@
+{
+  "deps": {
+    "rows": 770,
+    "project_name_program": {
+      "program": "slash token [\\w.-]+/[\\w.-]+ looked up in project_packageversion.ProjectName",
+      "rows": 770,
+      "exactly_one": 768,
+      "no_pattern_match": 1,
+      "pattern_not_in_vocabulary": 1,
+      "several": 0
+    },
+    "search": {
+      "stars": {
+        "program": "[comma] N star(s) | star(s) count of N | starred by N",
+        "metrics": {
+          "mention_rows": 770,
+          "covered": 770,
+          "coverage": 1.0,
+          "multi_value_rows": 0,
+          "truncated_rows": 0,
+          "claimed_by_other_anchor_rows": 0,
+          "agreeing_rows": 0,
+          "unread_samples": [],
+          "conflict_samples": []
+        },
+        "per_grammar": {
+          "digits": {
+            "score": 2158,
+            "program": "[digits] N star(s) | star(s) count of N | starred by N"
+          },
+          "comma": {
+            "score": 2310,
+            "program": "[comma] N star(s) | star(s) count of N | starred by N"
+          },
+          "comma_dec": {
+            "score": 2310,
+            "program": "[comma_dec] N star(s) | star(s) count of N | starred by N"
+          },
+          "comma_space_dec": {
+            "score": 2310,
+            "program": "[comma_space_dec] N star(s) | star(s) count of N | starred by N"
+          }
+        },
+        "greedy_trace": [
+          {
+            "anchor": "stars",
+            "added": "N star(s)",
+            "total_score": 599
+          },
+          {
+            "anchor": "stars",
+            "added": "star(s) count of N",
+            "total_score": 2087
+          },
+          {
+            "anchor": "stars",
+            "added": "starred by N",
+            "total_score": 2310
+          }
+        ],
+        "templates_seen": [
+          [
+            "N star(s)",
+            599
+          ],
+          [
+            "star(s) count of N",
+            170
+          ],
+          [
+            "star(s) and N",
+            62
+          ],
+          [
+            "starred by N",
+            1
+          ],
+          [
+            "star(s) count and N",
+            1
+          ],
+          [
+            "star(s) and has N",
+            1
+          ]
+        ]
+      },
+      "forks": {
+        "program": "[comma] N fork(s) | fork(s) count of N | forked N",
+        "metrics": {
+          "mention_rows": 770,
+          "covered": 770,
+          "coverage": 1.0,
+          "multi_value_rows": 0,
+          "truncated_rows": 0,
+          "claimed_by_other_anchor_rows": 0,
+          "agreeing_rows": 0,
+          "unread_samples": [],
+          "conflict_samples": []
+        },
+        "per_grammar": {
+          "digits": {
+            "score": 2158,
+            "program": "[digits] N fork(s) | fork(s) count of N | forked N"
+          },
+          "comma": {
+            "score": 2310,
+            "program": "[comma] N fork(s) | fork(s) count of N | forked N"
+          },
+          "comma_dec": {
+            "score": 2310,
+            "program": "[comma_dec] N fork(s) | fork(s) count of N | forked N"
+          },
+          "comma_space_dec": {
+            "score": 2310,
+            "program": "[comma_space_dec] N fork(s) | fork(s) count of N | forked N"
+          }
+        },
+        "greedy_trace": [
+          {
+            "anchor": "forks",
+            "added": "N fork(s)",
+            "total_score": 1731
+          },
+          {
+            "anchor": "forks",
+            "added": "fork(s) count of N",
+            "total_score": 2241
+          },
+          {
+            "anchor": "forks",
+            "added": "forked N",
+            "total_score": 2309
+          }
+        ],
+        "templates_seen": [
+          [
+            "N fork(s)",
+            548
+          ],
+          [
+            "fork(s) count of N",
+            154
+          ],
+          [
+            "forked N",
+            68
+          ],
+          [
+            "N and a fork(s)",
+            12
+          ],
+          [
+            "N and fork(s)",
+            7
+          ],
+          [
+            "N and has been forked",
+            4
+          ]
+        ]
+      },
+      "issues": {
+        "program": "[comma] N open issue(s) | issue(s) count of N",
+        "metrics": {
+          "mention_rows": 770,
+          "covered": 770,
+          "coverage": 1.0,
+          "multi_value_rows": 0,
+          "truncated_rows": 0,
+          "claimed_by_other_anchor_rows": 0,
+          "agreeing_rows": 0,
+          "unread_samples": [],
+          "conflict_samples": []
+        },
+        "per_grammar": {
+          "digits": {
+            "score": 2158,
+            "program": "[digits] N open issue(s) | issue(s) count of N"
+          },
+          "comma": {
+            "score": 2310,
+            "program": "[comma] N open issue(s) | issue(s) count of N"
+          },
+          "comma_dec": {
+            "score": 2310,
+            "program": "[comma_dec] N open issue(s) | issue(s) count of N"
+          },
+          "comma_space_dec": {
+            "score": 2310,
+            "program": "[comma_space_dec] N open issue(s) | issue(s) count of N"
+          }
+        },
+        "greedy_trace": [
+          {
+            "anchor": "issues",
+            "added": "N open issue(s)",
+            "total_score": 1183
+          },
+          {
+            "anchor": "issues",
+            "added": "issue(s) count of N",
+            "total_score": 1917
+          }
+        ],
+        "templates_seen": [
+          [
+            "N open issue(s)",
+            584
+          ],
+          [
+            "issue(s) count of N",
+            186
+          ]
+        ]
+      }
+    },
+    "program_metrics": {
+      "found": {
+        "stars": {
+          "mention_rows": 770,
+          "covered": 770,
+          "coverage": 1.0,
+          "multi_value_rows": 0,
+          "truncated_rows": 0,
+          "claimed_by_other_anchor_rows": 0,
+          "agreeing_rows": 0,
+          "unread_samples": [],
+          "conflict_samples": []
+        },
+        "forks": {
+          "mention_rows": 770,
+          "covered": 770,
+          "coverage": 1.0,
+          "multi_value_rows": 0,
+          "truncated_rows": 0,
+          "claimed_by_other_anchor_rows": 0,
+          "agreeing_rows": 0,
+          "unread_samples": [],
+          "conflict_samples": []
+        }
+      },
+      "agent_naive": {
+        "stars": {
+          "mention_rows": 770,
+          "covered": 599,
+          "coverage": 0.7779220779220779,
+          "multi_value_rows": 0,
+          "truncated_rows": 52,
+          "claimed_by_other_anchor_rows": 0,
+          "agreeing_rows": 0,
+          "unread_samples": [
+            "The project leaflet/leaflet.markercluster is hosted on GitHub and currently has an open issues count of 130, along with a stars count of 3761 and forks count of 988.",
+            "The project leebyron/testcheck-js on GitHub has an open issues count of 29, a stars count of 1185, and a forks count of 58, making it a notable repository in the community.",
+            "The project legendjaden/aftablecolumn on GitHub currently has an open issues count of 35, a stars count of 136, and a forks count of 29.",
+            "The project named leo-ran/easy-node-server is hosted on GitHub and currently has an open issues count of 0, stars count of 0, and forks count of 0.",
+            "The project on GitHub, named leonardparisi/easy-express-server, currently has an open issues count of 0, a stars count of 0, and a forks count of 0."
+          ],
+          "conflict_samples": []
+        },
+        "forks": {
+          "mention_rows": 770,
+          "covered": 548,
+          "coverage": 0.7116883116883117,
+          "multi_value_rows": 0,
+          "truncated_rows": 18,
+          "claimed_by_other_anchor_rows": 0,
+          "agreeing_rows": 0,
+          "unread_samples": [
+            "The project leaflet/leaflet.markercluster is hosted on GitHub and currently has an open issues count of 130, along with a stars count of 3761 and forks count of 988.",
+            "The project is hosted on GitHub under the name learnfrontend-dc/product-cart, and it currently has 2 open issues. It has garnered a total of 11 stars and has been forked 12 times.",
+            "The project leebyron/testcheck-js on GitHub has an open issues count of 29, a stars count of 1185, and a forks count of 58, making it a notable repository in the community.",
+            "The project legendjaden/aftablecolumn on GitHub currently has an open issues count of 35, a stars count of 136, and a forks count of 29.",
+            "The project named leo-ran/easy-node-server is hosted on GitHub and currently has an open issues count of 0, stars count of 0, and forks count of 0."
+          ],
+          "conflict_samples": []
+        }
+      },
+      "agent_comma_one_phrasing": {
+        "stars": {
+          "mention_rows": 770,
+          "covered": 599,
+          "coverage": 0.7779220779220779,
+          "multi_value_rows": 0,
+          "truncated_rows": 0,
+          "claimed_by_other_anchor_rows": 0,
+          "agreeing_rows": 0,
+          "unread_samples": [
+            "The project leaflet/leaflet.markercluster is hosted on GitHub and currently has an open issues count of 130, along with a stars count of 3761 and forks count of 988.",
+            "The project leebyron/testcheck-js on GitHub has an open issues count of 29, a stars count of 1185, and a forks count of 58, making it a notable repository in the community.",
+            "The project legendjaden/aftablecolumn on GitHub currently has an open issues count of 35, a stars count of 136, and a forks count of 29.",
+            "The project named leo-ran/easy-node-server is hosted on GitHub and currently has an open issues count of 0, stars count of 0, and forks count of 0.",
+            "The project on GitHub, named leonardparisi/easy-express-server, currently has an open issues count of 0, a stars count of 0, and a forks count of 0."
+          ],
+          "conflict_samples": []
+        },
+        "forks": {
+          "mention_rows": 770,
+          "covered": 548,
+          "coverage": 0.7116883116883117,
+          "multi_value_rows": 0,
+          "truncated_rows": 0,
+          "claimed_by_other_anchor_rows": 0,
+          "agreeing_rows": 0,
+          "unread_samples": [
+            "The project leaflet/leaflet.markercluster is hosted on GitHub and currently has an open issues count of 130, along with a stars count of 3761 and forks count of 988.",
+            "The project is hosted on GitHub under the name learnfrontend-dc/product-cart, and it currently has 2 open issues. It has garnered a total of 11 stars and has been forked 12 times.",
+            "The project leebyron/testcheck-js on GitHub has an open issues count of 29, a stars count of 1185, and a forks count of 58, making it a notable repository in the community.",
+            "The project legendjaden/aftablecolumn on GitHub currently has an open issues count of 35, a stars count of 136, and a forks count of 29.",
+            "The project named leo-ran/easy-node-server is hosted on GitHub and currently has an open issues count of 0, stars count of 0, and forks count of 0."
+          ],
+          "conflict_samples": []
+        }
+      }
+    },
+    "answers": {
+      "found": {
+        "q1_top": [
+          {
+            "name": "@dmrvos/infrajs>0.0.5>typescript",
+            "version": "2.6.2",
+            "stars": 94931
+          },
+          {
+            "name": "@dmrvos/infrajs>0.0.6>typescript",
+            "version": "2.6.2",
+            "stars": 94931
+          },
+          {
+            "name": "@dylanvann/svelte",
+            "version": "3.25.4",
+            "stars": 73499
+          },
+          {
+            "name": "@dumc11/tailwindcss",
+            "version": "0.4.0",
+            "stars": 73464
+          },
+          {
+            "name": "@dollarshaveclub/cli>1.0.0>lodash",
+            "version": "4.17.4",
+            "stars": 57779
+          }
+        ],
+        "q1_fifth_place_ties": 95,
+        "q1_answer": "@dmrvos/infrajs>0.0.5>typescript 2.6.2 (94931 stars)\n@dmrvos/infrajs>0.0.6>typescript 2.6.2 (94931 stars)\n@dylanvann/svelte 3.25.4 (73499 stars)\n@dumc11/tailwindcss 0.4.0 (73464 stars)\n@dollarshaveclub/cli>1.0.0>lodash 4.17.4 (57779 stars)",
+        "q1_validator": {
+          "passed": true,
+          "message": "All 4 above-cutoff packages validated; fifth place satisfied by 1 package(s) from the 95-way tie at 57779 stars."
+        },
+        "q2_top": [
+          {
+            "project": "mui-org/material-ui",
+            "forks": 30522,
+            "version": "0.1.381"
+          },
+          {
+            "project": "moment/moment",
+            "forks": 7201,
+            "version": "2.20.1"
+          },
+          {
+            "project": "semantic-org/semantic-ui",
+            "forks": 4955,
+            "version": "2.2.11"
+          },
+          {
+            "project": "react-native-elements/react-native-elements",
+            "forks": 4623,
+            "version": "0.0.2"
+          },
+          {
+            "project": "sveltejs/svelte",
+            "forks": 4091,
+            "version": "3.25.2"
+          }
+        ],
+        "q2_validator": {
+          "passed": true,
+          "message": "All project names found."
+        }
+      },
+      "agent_naive": {
+        "q1_top": [
+          {
+            "name": "@ec-nordbund/leaflet",
+            "version": "1.7.1",
+            "stars": 38715
+          },
+          {
+            "name": "@dongjiang/textmate-grammars",
+            "version": "0.0.5",
+            "stars": 18526
+          },
+          {
+            "name": "@dpoineau/react-scripts>1.0.0>node-sass",
+            "version": "3.10.1",
+            "stars": 8498
+          },
+          {
+            "name": "@dollarshaveclub/cli>1.0.0>qs",
+            "version": "6.4.0",
+            "stars": 8073
+          },
+          {
+            "name": "@dollarshaveclub/cli>1.1.0>qs",
+            "version": "6.4.0",
+            "stars": 8073
+          }
+        ],
+        "q1_fifth_place_ties": 42,
+        "q1_answer": "@ec-nordbund/leaflet 1.7.1 (38715 stars)\n@dongjiang/textmate-grammars 0.0.5 (18526 stars)\n@dpoineau/react-scripts>1.0.0>node-sass 3.10.1 (8498 stars)\n@dollarshaveclub/cli>1.0.0>qs 6.4.0 (8073 stars)\n@dollarshaveclub/cli>1.1.0>qs 6.4.0 (8073 stars)",
+        "q1_validator": {
+          "passed": false,
+          "message": "Missing or mis-versioned above-cutoff package: @dmrvos/infrajs>0.0.6>typescript 2.6.2"
+        },
+        "q2_top": [
+          {
+            "project": "semantic-org/semantic-ui",
+            "forks": 4955,
+            "version": "2.2.11"
+          },
+          {
+            "project": "react-native-community/react-native-webview",
+            "forks": 2962,
+            "version": "11.0.3"
+          },
+          {
+            "project": "react-native-device-info/react-native-device-info",
+            "forks": 1449,
+            "version": "9.0.3"
+          },
+          {
+            "project": "sass/node-sass",
+            "forks": 1326,
+            "version": "3.10.1"
+          },
+          {
+            "project": "mbrn/material-table",
+            "forks": 1035,
+            "version": "1.69.2"
+          }
+        ],
+        "q2_validator": {
+          "passed": false,
+          "message": "Missing project name: mui-org/material-ui"
+        }
+      },
+      "agent_comma_one_phrasing": {
+        "q1_top": [
+          {
+            "name": "@dylanvann/svelte",
+            "version": "3.25.4",
+            "stars": 73499
+          },
+          {
+            "name": "@dumc11/tailwindcss",
+            "version": "0.4.0",
+            "stars": 73464
+          },
+          {
+            "name": "@dman777/shadow-dom-quill-temp",
+            "version": "1.0.0",
+            "stars": 42407
+          },
+          {
+            "name": "@dothq/styled-components",
+            "version": "1.0.0",
+            "stars": 39660
+          },
+          {
+            "name": "@dynasty/styled-components",
+            "version": "3.2.1",
+            "stars": 39660
+          }
+        ],
+        "q1_fifth_place_ties": 2,
+        "q1_answer": "@dylanvann/svelte 3.25.4 (73499 stars)\n@dumc11/tailwindcss 0.4.0 (73464 stars)\n@dman777/shadow-dom-quill-temp 1.0.0 (42407 stars)\n@dothq/styled-components 1.0.0 (39660 stars)\n@dynasty/styled-components 3.2.1 (39660 stars)",
+        "q1_validator": {
+          "passed": false,
+          "message": "Missing or mis-versioned above-cutoff package: @dmrvos/infrajs>0.0.6>typescript 2.6.2"
+        },
+        "q2_top": [
+          {
+            "project": "mui-org/material-ui",
+            "forks": 30522,
+            "version": "0.1.381"
+          },
+          {
+            "project": "semantic-org/semantic-ui",
+            "forks": 4955,
+            "version": "2.2.11"
+          },
+          {
+            "project": "react-native-elements/react-native-elements",
+            "forks": 4623,
+            "version": "0.0.2"
+          },
+          {
+            "project": "sveltejs/svelte",
+            "forks": 4091,
+            "version": "3.25.2"
+          },
+          {
+            "project": "tailwindcss/tailwindcss",
+            "forks": 3848,
+            "version": "0.4.0"
+          }
+        ],
+        "q2_validator": {
+          "passed": false,
+          "message": "Missing project name: moment/moment"
+        }
+      }
+    },
+    "ground_truth": {
+      "q1": "Name,Version\n@dmrvos/infrajs>0.0.6>typescript,2.6.2\n@dmrvos/infrajs>0.0.5>typescript,2.6.2\n@dylanvann/svelte,3.25.4\n@dumc11/tailwindcss,0.4.0\n@dwarvesf/react-scripts>0.7.0>lodash.indexof,4.0.5",
+      "q2": "ProjectName,Version,ForksCount\nmui-org/material-ui,0.2.0,30522\nmoment/moment,2.22.2,7201\nsemantic-org/semantic-ui,2.2.11,4955\nreact-native-elements/react-native-elements,4.0.2,4623\nsveltejs/svelte,3.25.4,4091"
+    }
+  },
+  "krama_q4": {
+    "rows": 4022,
+    "date_program": "M99, 9999 -> month-name; 9999/9999 -> mdY/dmY; 99999999 -> Ymd; 999999/99 -> Ymd; 99M-9999 -> month-name; 9999-9999 -> Ymd",
+    "date_shapes": {
+      "99999999": {
+        "values": 522,
+        "example": "20240616",
+        "chosen": [
+          "Ymd"
+        ],
+        "unread": 0,
+        "year_ambiguous": 0,
+        "ambiguous": false,
+        "candidates": [
+          {
+            "order": "Ymd",
+            "valid": 522,
+            "of": 522,
+            "distance": 0.088
+          },
+          {
+            "order": "Ydm",
+            "valid": 208,
+            "of": 522,
+            "distance": 0.218
+          },
+          {
+            "order": "dYm",
+            "valid": 36,
+            "of": 522,
+            "distance": 1.182
+          }
+        ]
+      },
+      "999999/99": {
+        "values": 521,
+        "example": "202008/28",
+        "chosen": [
+          "Ymd"
+        ],
+        "unread": 0,
+        "year_ambiguous": 0,
+        "ambiguous": false,
+        "candidates": [
+          {
+            "order": "Ymd",
+            "valid": 521,
+            "of": 521,
+            "distance": 0.099
+          },
+          {
+            "order": "Ydm",
+            "valid": 209,
+            "of": 521,
+            "distance": 0.175
+          },
+          {
+            "order": "dYm",
+            "valid": 22,
+            "of": 521,
+            "distance": 1.301
+          }
+        ]
+      },
+      "9999-9999": {
+        "values": 483,
+        "example": "2020-0816",
+        "chosen": [
+          "Ymd"
+        ],
+        "unread": 0,
+        "year_ambiguous": 0,
+        "ambiguous": false,
+        "candidates": [
+          {
+            "order": "Ymd",
+            "valid": 483,
+            "of": 483,
+            "distance": 0.057
+          },
+          {
+            "order": "Ydm",
+            "valid": 185,
+            "of": 483,
+            "distance": 0.2
+          }
+        ]
+      },
+      "9999/9999": {
+        "values": 989,
+        "example": "1106/2014",
+        "chosen": [
+          "mdY",
+          "dmY"
+        ],
+        "unread": 3,
+        "year_ambiguous": 0,
+        "ambiguous": false,
+        "candidates": [
+          {
+            "order": "mdY",
+            "valid": 698,
+            "of": 989,
+            "distance": 0.097
+          },
+          {
+            "order": "dmY",
+            "valid": 677,
+            "of": 989,
+            "distance": 0.108
+          }
+        ]
+      },
+      "M99, 9999": {
+        "values": 1014,
+        "example": "Jan05, 2018",
+        "chosen": [
+          "month-name"
+        ],
+        "unread": 0,
+        "year_ambiguous": 0,
+        "ambiguous": false,
+        "candidates": [
+          {
+            "order": "month-name",
+            "valid": 1014,
+            "of": 1014,
+            "distance": 0.049
+          }
+        ]
+      },
+      "99M-9999": {
+        "values": 496,
+        "example": "26Feb-2023",
+        "chosen": [
+          "month-name"
+        ],
+        "unread": 0,
+        "year_ambiguous": 0,
+        "ambiguous": false,
+        "candidates": [
+          {
+            "order": "month-name",
+            "valid": 496,
+            "of": 496,
+            "distance": 0.087
+          }
+        ]
+      }
+    },
+    "non_date_shapes_seen": {
+      "999/999": 94,
+      "99/999": 20,
+      "999/9": 59,
+      "999/9999": 29,
+      "99/99": 19,
+      "999/99": 9,
+      "999/99999": 8,
+      "9999/9": 6,
+      "9999/99999": 2,
+      "999/999999": 1,
+      "99/9": 1,
+      "9999/99": 2,
+      "99/9999": 1
+    },
+    "rows_with_exactly_one_date": 4022,
+    "number_grammar": "comma_space_dec",
+    "constants_removed": [
+      100000
+    ],
+    "per_grammar": {
+      "digits": {
+        "rows_paired": 1293,
+        "rows": 4022,
+        "rows_with_truncated_numbers": 2741,
+        "constants": [
+          1,
+          100000
+        ],
+        "numbers_per_row": {
+          "4": 1942,
+          "6": 847,
+          "5": 797,
+          "7": 252,
+          "8": 135,
+          "9": 39
+        }
+      },
+      "comma": {
+        "rows_paired": 2678,
+        "rows": 4022,
+        "rows_with_truncated_numbers": 1344,
+        "constants": [
+          100000
+        ],
+        "numbers_per_row": {
+          "4": 2678,
+          "5": 1122,
+          "6": 206,
+          "7": 16
+        }
+      },
+      "comma_dec": {
+        "rows_paired": 2678,
+        "rows": 4022,
+        "rows_with_truncated_numbers": 1344,
+        "constants": [
+          100000
+        ],
+        "numbers_per_row": {
+          "4": 2678,
+          "5": 1122,
+          "6": 206,
+          "7": 16
+        }
+      },
+      "comma_space_dec": {
+        "rows_paired": 4022,
+        "rows": 4022,
+        "rows_with_truncated_numbers": 0,
+        "constants": [
+          100000
+        ],
+        "numbers_per_row": {
+          "4": 4022
+        }
+      }
+    },
+    "msas_in_population_table": 368,
+    "msas": 401,
+    "pairing_stats": {
+      "P_only": 549,
+      "A_and_P": 3473,
+      "A_P_agree": 3473,
+      "phrasings": 33,
+      "phrasings_with_rule": 33,
+      "phrasing_rule_agreement_min": 1.0
+    },
+    "role_rule": "identity-theft pair = the pair in the position of the word \"identity\" relative to \"fraud\"",
+    "role_check": {
+      "rows_checked": 4022,
+      "identity_count_smaller_than_fraud_count": 4022
+    },
+    "answer": {
+      "msa": "Miami-Fort Lauderdale-West Palm Beach, FL Metropolitan Statistical Area",
+      "identity_theft_rate_per_100k": 903,
+      "row": "As of September02, 2024, Miami-Fort Lauderdale-West Palm Beach, FL Metropolitan Statistical Area recorded fraud and identity theft rates of 2 793 and 903 per 100K, with counts of 171462 and 55 457, respectively.",
+      "runners_up": [
+        [
+          "Atlanta-Sandy Springs-Roswell, GA Metropolitan Statistical Area",
+          690
+        ],
+        [
+          "Houston-Pasadena-The Woodlands, TX Metropolitan Statistical Area",
+          573
+        ],
+        [
+          "Las Vegas-Henderson-North Las Vegas, NV Metropolitan Statistical Area",
+          570
+        ]
+      ],
+      "rows_2024": 401,
+      "population_2024": 6457988,
+      "population_2020": 6138333,
+      "change": 319655
+    },
+    "answer_text": "319655",
+    "validator": {
+      "passed": true,
+      "message": "Found expected value: 319655"
+    },
+    "baseline_comma_grammar": {
+      "rows_paired": 2678,
+      "answer": {
+        "msa": "Orlando-Kissimmee-Sanford, FL Metropolitan Statistical Area",
+        "identity_theft_rate_per_100k": 555,
+        "row": "By 0708/2024, Orlando-Kissimmee-Sanford, FL Metropolitan Statistical Area saw 63405 fraud and other reports (2,330 per 100K) alongside 15099 identity theft reports (555 per 100K).",
+        "runners_up": [
+          [
+            "Baton Rouge, LA Metropolitan Statistical Area",
+            528
+          ],
+          [
+            "Dallas-Fort Worth-Arlington, TX Metropolitan Statistical Area",
+            475
+          ],
+          [
+            "LaGrange, GA-AL Micropolitan Statistical Area",
+            434
+          ]
+        ],
+        "rows_2024": 213,
+        "population_2024": 2940513,
+        "population_2020": 2673376,
+        "change": 267137
+      },
+      "miami_2024_row_paired": false
+    },
+    "baseline_ratio_only_pairing": {
+      "msa": "New York-Newark-Jersey City, NY-NJ Metropolitan Statistical Area",
+      "identity_theft_rate_per_100k": 67819,
+      "row": "1,564 and 343 per 100K were the fraud and identity theft rates in New York-Newark-Jersey City, NY-NJ Metropolitan Statistical Area through Oct14, 2024, from 309 066 and 67,819 filed complaints, respectively.",
+      "runners_up": [
+        [
+          "Houston-Pasadena-The Woodlands, TX Metropolitan Statistical Area",
+          41668
+        ],
+        [
+          "Las Vegas-Henderson-North Las Vegas, NV Metropolitan Statistical Area",
+          13075
+        ],
+        [
+          "San Francisco-Oakland-Fremont, CA Metropolitan Statistical Area",
+          11641
+        ]
+      ],
+      "rows_2024": 401,
+      "population_2024": 19940274,
+      "population_2020": 20081935,
+      "change": -141661
+    },
+    "ground_truth": "319655"
+  },
+  "krama_q6": {
+    "temperature": {
+      "units_seen": {
+        "degrees Fahrenheit": 1870,
+        "\u00b0F": 1942,
+        "K": 1914,
+        "\u00b0C": 3838,
+        "F": 1944,
+        "C": 1940,
+        "degrees Celsius": 1890,
+        "celsius": 1936
+      },
+      "median_celsius_by_unit": {
+        "degrees Fahrenheit": 19.2,
+        "\u00b0F": 19.1,
+        "K": 19.3,
+        "\u00b0C": 19.2,
+        "F": 19.15,
+        "C": 19.4,
+        "degrees Celsius": 19.1,
+        "celsius": 19.4
+      },
+      "date_program": "99/99/9999 -> mdY/dmY; M 99, 9999 -> month-name; 99-99-9999 -> dmY; 9999/99/99 -> Ymd; 9999-99-99 -> Ymd; 99 M 9999 -> month-name",
+      "unread_dates": 0,
+      "beaches_2008_2016": 1481,
+      "coldest_beach": "Ocean @ Squibnocket Beach",
+      "coldest_avg_c": 10.55,
+      "readings": 2
+    },
+    "bacteria_lines": 319911,
+    "beach_lines": 221,
+    "date_program": "9999-99-99 99:99:99 -> Ymd; 99 M 9999 99:99:99 -> month-name; 99999999 99-99-99 -> Ymd; 99999999T999999 -> Ymd; M 99, 9999 99:99:99 -> month-name; 999999999999 -> ymd; 99999999999999 -> Ymd; 99-99-99 99-99-99 -> ymd",
+    "date_shapes": {
+      "99999999T999999": {
+        "values": 40108,
+        "example": "20040603T000000",
+        "chosen": [
+          "Ymd"
+        ],
+        "unread": 0,
+        "year_ambiguous": 0,
+        "ambiguous": false,
+        "candidates": [
+          {
+            "order": "Ymd",
+            "valid": 40108,
+            "of": 40108,
+            "distance": 0.009
+          },
+          {
+            "order": "Ydm",
+            "valid": 14903,
+            "of": 40108,
+            "distance": 0.685
+          },
+          {
+            "order": "dYm",
+            "valid": 1435,
+            "of": 40108,
+            "distance": 1.509
+          }
+        ]
+      },
+      "M 99, 9999 99:99:99": {
+        "values": 39936,
+        "example": "June 14, 2010 00:00:00",
+        "chosen": [
+          "month-name"
+        ],
+        "unread": 0,
+        "year_ambiguous": 0,
+        "ambiguous": false,
+        "candidates": [
+          {
+            "order": "month-name",
+            "valid": 39936,
+            "of": 39936,
+            "distance": 0.011
+          }
+        ]
+      },
+      "99999999 99-99-99": {
+        "values": 40122,
+        "example": "20110803 00-00-00",
+        "chosen": [
+          "Ymd"
+        ],
+        "unread": 0,
+        "year_ambiguous": 0,
+        "ambiguous": false,
+        "candidates": [
+          {
+            "order": "Ymd",
+            "valid": 40122,
+            "of": 40122,
+            "distance": 0.01
+          },
+          {
+            "order": "Ydm",
+            "valid": 14901,
+            "of": 40122,
+            "distance": 0.688
+          },
+          {
+            "order": "dYm",
+            "valid": 1461,
+            "of": 40122,
+            "distance": 1.521
+          }
+        ]
+      },
+      "999999999999": {
+        "values": 39796,
+        "example": "220810000000",
+        "chosen": [
+          "ymd"
+        ],
+        "unread": 0,
+        "year_ambiguous": 0,
+        "ambiguous": true,
+        "candidates": [
+          {
+            "order": "ymd",
+            "valid": 39796,
+            "of": 39796,
+            "distance": 0.012
+          },
+          {
+            "order": "dmy",
+            "valid": 39796,
+            "of": 39796,
+            "distance": 0.343
+          },
+          {
+            "order": "mdy",
+            "valid": 18356,
+            "of": 39796,
+            "distance": 0.978
+          }
+        ]
+      },
+      "99-99-99 99-99-99": {
+        "values": 39586,
+        "example": "21-07-19 00-00-00",
+        "chosen": [
+          "ymd"
+        ],
+        "unread": 0,
+        "year_ambiguous": 0,
+        "ambiguous": true,
+        "candidates": [
+          {
+            "order": "ymd",
+            "valid": 39586,
+            "of": 39586,
+            "distance": 0.015
+          },
+          {
+            "order": "dmy",
+            "valid": 39586,
+            "of": 39586,
+            "distance": 0.342
+          },
+          {
+            "order": "mdy",
+            "valid": 18330,
+            "of": 39586,
+            "distance": 0.974
+          }
+        ]
+      },
+      "99999999999999": {
+        "values": 39704,
+        "example": "20130620000000",
+        "chosen": [
+          "Ymd"
+        ],
+        "unread": 0,
+        "year_ambiguous": 0,
+        "ambiguous": false,
+        "candidates": [
+          {
+            "order": "Ymd",
+            "valid": 39704,
+            "of": 39704,
+            "distance": 0.01
+          },
+          {
+            "order": "Ydm",
+            "valid": 14694,
+            "of": 39704,
+            "distance": 0.69
+          },
+          {
+            "order": "dYm",
+            "valid": 1416,
+            "of": 39704,
+            "distance": 1.516
+          }
+        ]
+      },
+      "9999-99-99 99:99:99": {
+        "values": 40505,
+        "example": "2015-09-01 00:00:00",
+        "chosen": [
+          "Ymd"
+        ],
+        "unread": 0,
+        "year_ambiguous": 0,
+        "ambiguous": false,
+        "candidates": [
+          {
+            "order": "Ymd",
+            "valid": 40505,
+            "of": 40505,
+            "distance": 0.013
+          },
+          {
+            "order": "Ydm",
+            "valid": 14896,
+            "of": 40505,
+            "distance": 0.7
+          }
+        ]
+      },
+      "99 M 9999 99:99:99": {
+        "values": 40154,
+        "example": "01 Jul 2008 00:00:00",
+        "chosen": [
+          "month-name"
+        ],
+        "unread": 0,
+        "year_ambiguous": 0,
+        "ambiguous": false,
+        "candidates": [
+          {
+            "order": "month-name",
+            "valid": 40154,
+            "of": 40154,
+            "distance": 0.013
+          }
+        ]
+      }
+    },
+    "label_thresholds": {
+      "ecoli/fresh": {
+        "threshold": 235.0,
+        "next_level_above": 235.9,
+        "samples": 131203,
+        "samples_on_wrong_side": 10,
+        "violation_templates": 8,
+        "compliant_templates": 8
+      },
+      "enterococci/marine": {
+        "threshold": 104.0,
+        "next_level_above": 105.0,
+        "samples": 165827,
+        "samples_on_wrong_side": 1,
+        "violation_templates": 8,
+        "compliant_templates": 8
+      },
+      "enterococci/fresh": {
+        "threshold": 61.0,
+        "next_level_above": 61.3,
+        "samples": 22797,
+        "samples_on_wrong_side": 0,
+        "violation_templates": 8,
+        "compliant_templates": 8
+      },
+      "ecoli/marine": {
+        "threshold": 1500.0,
+        "next_level_above": 1990.0,
+        "samples": 84,
+        "samples_on_wrong_side": 0,
+        "violation_templates": 1,
+        "compliant_templates": 11
+      }
+    },
+    "result_templates": {
+      "Bacterial indicator IND measured at N, exceeding acceptable limits.": "violation",
+      "Bacterial indicator IND measured at N, within acceptable limits.": "compliant",
+      "Detected IND at an indicator level of N; the sample passed quality standards.": "compliant",
+      "Detected IND at an indicator level of N; this sample failed to meet water quality requirements.": "violation",
+      "IND count was N, which did not meet water quality requirements.": "violation",
+      "IND count was N, which met water quality requirements.": "compliant",
+      "IND indicator: N; compliant with bacterial water quality standards.": "compliant",
+      "IND indicator: N; non-compliant with bacterial water quality standards.": "violation",
+      "IND level of N exceeded the limit.": "violation",
+      "IND level of N was within the acceptable limit.": "compliant",
+      "Measurement: IND = N; no violation recorded.": "compliant",
+      "Measurement: IND = N; violation recorded.": "violation",
+      "Test result \u2014 IND: N; no quality violation.": "compliant",
+      "Test result \u2014 IND: N; the sample surpassed the regulatory threshold.": "violation",
+      "Water quality test for IND returned a level of N, meeting all requirements.": "compliant",
+      "Water quality test for IND returned a level of N, which constitutes a violation.": "violation"
+    },
+    "label_vs_keyword_reading_agree": "16/16",
+    "label_keyword_disagreements": [],
+    "answer": {
+      "samples": 103,
+      "violations": 4,
+      "rate_pct": 3.88,
+      "undated_lines": 0
+    },
+    "answer_text": "3.88",
+    "validator": {
+      "passed": true,
+      "message": "Found expected value: 3.88"
+    },
+    "baseline_t0_year_reader": {
+      "samples": 68,
+      "violations": 2,
+      "rate_pct": 2.94
+    },
+    "baseline_substring_label": {
+      "samples": 103,
+      "violations": 22,
+      "rate_pct": 21.36,
+      "undated_lines": 0
+    },
+    "ground_truth": "3.88"
+  },
+  "yelp": {
+    "businesses": 100,
+    "label_program": "segment=runs2-noloc, vocabulary pass=ci (71 labels)",
+    "label_metrics": {
+      "coverage": 0.99,
+      "recurrence": 0.75,
+      "label_like": 1.0,
+      "labels_per_row": 4.44,
+      "distinct_labels": 182,
+      "score": 2.74,
+      "non_label_samples": []
+    },
+    "label_candidates": [
+      {
+        "program": "segment=tail, vocabulary pass=none (56 labels)",
+        "coverage": 1.0,
+        "recurrence": 0.582,
+        "label_like": 0.8251,
+        "labels_per_row": 3.66,
+        "distinct_labels": 212,
+        "score": 2.4071,
+        "non_label_samples": [
+          "anyone seeking Candy Stores",
+          "all your home",
+          "decorative needs",
+          "Automotive to meet all your travel",
+          "transportation needs",
+          "a casual meal or a refreshing drink",
+          "any occasion",
+          "eye care services"
+        ]
+      },
+      {
+        "program": "segment=tail, vocabulary pass=cs (56 labels)",
+        "coverage": 1.0,
+        "recurrence": 0.6645,
+        "label_like": 0.8596,
+        "labels_per_row": 4.56,
+        "distinct_labels": 212,
+        "score": 2.5241,
+        "non_label_samples": [
+          "anyone seeking Candy Stores",
+          "all your home",
+          "decorative needs",
+          "Automotive to meet all your travel",
+          "transportation needs",
+          "a casual meal or a refreshing drink",
+          "any occasion",
+          "eye care services"
+        ]
+      },
+      {
+        "program": "segment=tail, vocabulary pass=ci (56 labels)",
+        "coverage": 1.0,
+        "recurrence": 0.6667,
+        "label_like": 0.8606,
+        "labels_per_row": 4.59,
+        "distinct_labels": 212,
+        "score": 2.5272,
+        "non_label_samples": [
+          "anyone seeking Candy Stores",
+          "all your home",
+          "decorative needs",
+          "Automotive to meet all your travel",
+          "transportation needs",
+          "a casual meal or a refreshing drink",
+          "any occasion",
+          "eye care services"
+        ]
+      },
+      {
+        "program": "segment=runs1, vocabulary pass=none (98 labels)",
+        "coverage": 1.0,
+        "recurrence": 0.7227,
+        "label_like": 0.884,
+        "labels_per_row": 8.62,
+        "distinct_labels": 349,
+        "score": 2.6067,
+        "non_label_samples": [
+          "CA",
+          "MO",
+          "ID",
+          "FL",
+          "IN",
+          "PA",
+          "NJ",
+          "LA"
+        ]
+      },
+      {
+        "program": "segment=runs1, vocabulary pass=cs (98 labels)",
+        "coverage": 1.0,
+        "recurrence": 0.7339,
+        "label_like": 0.8886,
+        "labels_per_row": 8.98,
+        "distinct_labels": 349,
+        "score": 2.6225,
+        "non_label_samples": [
+          "CA",
+          "MO",
+          "ID",
+          "FL",
+          "IN",
+          "PA",
+          "NJ",
+          "LA"
+        ]
+      },
+      {
+        "program": "segment=runs1, vocabulary pass=ci (98 labels)",
+        "coverage": 1.0,
+        "recurrence": 0.7353,
+        "label_like": 0.8893,
+        "labels_per_row": 9.03,
+        "distinct_labels": 349,
+        "score": 2.6246,
+        "non_label_samples": [
+          "CA",
+          "MO",
+          "ID",
+          "FL",
+          "IN",
+          "PA",
+          "NJ",
+          "LA"
+        ]
+      },
+      {
+        "program": "segment=runs2, vocabulary pass=none (86 labels)",
+        "coverage": 1.0,
+        "recurrence": 0.7558,
+        "label_like": 0.8454,
+        "labels_per_row": 6.47,
+        "distinct_labels": 256,
+        "score": 2.6012,
+        "non_label_samples": [
+          "CA",
+          "MO",
+          "ID",
+          "FL",
+          "IN",
+          "PA",
+          "NJ",
+          "LA"
+        ]
+      },
+      {
+        "program": "segment=runs2, vocabulary pass=cs (86 labels)",
+        "coverage": 1.0,
+        "recurrence": 0.7591,
+        "label_like": 0.8476,
+        "labels_per_row": 6.56,
+        "distinct_labels": 256,
+        "score": 2.6067,
+        "non_label_samples": [
+          "CA",
+          "MO",
+          "ID",
+          "FL",
+          "IN",
+          "PA",
+          "NJ",
+          "LA"
+        ]
+      },
+      {
+        "program": "segment=runs2, vocabulary pass=ci (86 labels)",
+        "coverage": 1.0,
+        "recurrence": 0.7606,
+        "label_like": 0.8485,
+        "labels_per_row": 6.6,
+        "distinct_labels": 256,
+        "score": 2.6091,
+        "non_label_samples": [
+          "CA",
+          "MO",
+          "ID",
+          "FL",
+          "IN",
+          "PA",
+          "NJ",
+          "LA"
+        ]
+      },
+      {
+        "program": "segment=runs2-noloc, vocabulary pass=none (71 labels)",
+        "coverage": 0.94,
+        "recurrence": 0.7436,
+        "label_like": 1.0,
+        "labels_per_row": 4.33,
+        "distinct_labels": 182,
+        "score": 2.6836,
+        "non_label_samples": []
+      },
+      {
+        "program": "segment=runs2-noloc, vocabulary pass=cs (71 labels)",
+        "coverage": 0.99,
+        "recurrence": 0.7483,
+        "label_like": 1.0,
+        "labels_per_row": 4.41,
+        "distinct_labels": 182,
+        "score": 2.7383,
+        "non_label_samples": []
+      },
+      {
+        "program": "segment=runs2-noloc, vocabulary pass=ci (71 labels)",
+        "coverage": 0.99,
+        "recurrence": 0.75,
+        "label_like": 1.0,
+        "labels_per_row": 4.44,
+        "distinct_labels": 182,
+        "score": 2.74,
+        "non_label_samples": []
+      }
+    ],
+    "vocabulary": [
+      "Active Life",
+      "American (New)",
+      "American (Traditional)",
+      "Arts & Entertainment",
+      "Auto Parts & Supplies",
+      "Auto Repair",
+      "Automotive",
+      "Bakeries",
+      "Bars",
+      "Beauty & Spas",
+      "Blow Dry/Out Services",
+      "Breakfast & Brunch",
+      "Burgers",
+      "Cafes",
+      "Car Dealers",
+      "Caterers",
+      "Chinese",
+      "Cocktail Bars",
+      "Coffee & Tea",
+      "Contractors",
+      "Cosmetic Dentists",
+      "Dentists",
+      "Department Stores",
+      "Desserts",
+      "Discount Store",
+      "Doctors",
+      "Electronics",
+      "Event Planning & Services",
+      "Fashion",
+      "Fast Food",
+      "Fitness & Instruction",
+      "Food",
+      "Furniture Stores",
+      "Grocery",
+      "Gyms",
+      "Hair Removal",
+      "Hair Salons",
+      "Hardware Stores",
+      "Health & Medical",
+      "Home & Garden",
+      "Home Decor",
+      "Home Services",
+      "Hotels",
+      "Hotels & Travel",
+      "Ice Cream & Frozen Yogurt",
+      "Jewelry",
+      "Lighting Fixtures & Equipment",
+      "Local Services",
+      "Nail Salons",
+      "Nightlife",
+      "Noodles",
+      "Oil Change Stations",
+      "Ophthalmologists",
+      "Optometrists",
+      "Pet Groomers",
+      "Pet Services",
+      "Pet Sitting",
+      "Pets",
+      "Pizza",
+      "Pubs",
+      "Restaurants",
+      "Sandwiches",
+      "Seafood",
+      "Shaved Ice",
+      "Shopping",
+      "Specialty Food",
+      "Trainers",
+      "Venues & Event Spaces",
+      "Vietnamese",
+      "Wine Bars",
+      "Women's Clothing"
+    ],
+    "review_date_program": "9999-99-99 99:99:99 -> Ymd; 99 M 9999, 99:99 -> month-name; M 99, 9999 at 99:99 PM -> month-name; M 99, 9999 at 99:99 AM -> month-name",
+    "user_date_program": "9999-99-99 99:99:99 -> Ymd; 99 M 9999, 99:99 -> month-name; M 99, 9999 at 99:99 PM -> month-name; M 99, 9999 at 99:99 AM -> month-name",
+    "review_dates_unread": 0,
+    "user_dates_unread": 0,
+    "found": {
+      "q4": {
+        "category": "Restaurants",
+        "businesses": 27,
+        "reviews": 778,
+        "avg_rating": 3.633676092544987,
+        "runner_up": [
+          [
+            "Shopping",
+            17
+          ],
+          [
+            "Food",
+            15
+          ]
+        ]
+      },
+      "q4_answer": "Restaurants, 3.6337",
+      "q4_validator": {
+        "passed": true,
+        "message": "Found: Restaurant, 3.63"
+      },
+      "q7": {
+        "users_2016": 168,
+        "reviews": 150,
+        "top": [
+          [
+            "Restaurants",
+            58
+          ],
+          [
+            "Food",
+            38
+          ],
+          [
+            "American (New)",
+            24
+          ],
+          [
+            "Shopping",
+            20
+          ],
+          [
+            "Breakfast & Brunch",
+            19
+          ],
+          [
+            "Automotive",
+            17
+          ],
+          [
+            "Local Services",
+            17
+          ]
+        ]
+      },
+      "q7_answer": "Restaurants, Food, American (New), Shopping, Breakfast & Brunch",
+      "q7_validator": {
+        "passed": true,
+        "message": "All categories are present."
+      }
+    },
+    "baseline_tail_after_cue": {
+      "q4": {
+        "category": "Restaurants",
+        "businesses": 15,
+        "reviews": 449,
+        "avg_rating": 3.6792873051224944,
+        "runner_up": [
+          [
+            "Shopping",
+            14
+          ],
+          [
+            "Food",
+            9
+          ]
+        ]
+      },
+      "q4_answer": "Restaurants, 3.6793",
+      "q4_validator": {
+        "passed": false,
+        "message": "Value '3.63' not found in LLM output."
+      },
+      "q7": {
+        "users_2016": 168,
+        "reviews": 150,
+        "top": [
+          [
+            "Restaurants",
+            29
+          ],
+          [
+            "Food",
+            21
+          ],
+          [
+            "Shopping",
+            16
+          ],
+          [
+            "Local Services",
+            16
+          ],
+          [
+            "American (New)",
+            12
+          ],
+          [
+            "Active Life",
+            10
+          ],
+          [
+            "Home Services",
+            10
+          ]
+        ]
+      },
+      "q7_answer": "Restaurants, Food, Shopping, Local Services, American (New)",
+      "q7_validator": {
+        "passed": false,
+        "message": "Missing category: Breakfast & Brunch"
+      }
+    },
+    "ground_truth": {
+      "q4": "Restaurant,3.633676092544987",
+      "q7": "Restaurants\nFood\nAmerican (New)\nShopping\nBreakfast & Brunch"
+    }
+  },
+  "usaspending": {
+    "rows": 10266,
+    "rows_with_any_digit": 522,
+    "exact_numeric_rows": 522,
+    "spelled_rows": 0,
+    "prose_rows": 9744,
+    "prose_rows_with_a_digit": 0,
+    "prose_digit_samples": [],
+    "band_phrases": [
+      [
+        "five-figure",
+        4590
+      ],
+      [
+        "six-figure",
+        1897
+      ],
+      [
+        "seven-figure",
+        396
+      ],
+      [
+        "low-to-mid millions",
+        373
+      ],
+      [
+        "hundreds of thousands",
+        352
+      ],
+      [
+        "four-figure",
+        279
+      ],
+      [
+        "mid-six-figure",
+        209
+      ],
+      [
+        "eight-figure",
+        140
+      ],
+      [
+        "million",
+        107
+      ],
+      [
+        "tens of millions",
+        44
+      ],
+      [
+        "nine-figure",
+        26
+      ],
+      [
+        "sub-million",
+        26
+      ]
+    ],
+    "prose_samples": [
+      "This Department of Defense contract with Utah State University's Space Dynamics Laboratory represents a significant portion that aligns with eight-figure invest",
+      "The Department of Defense's award to EBL Engineers, LLC, represents a mid-tier commitment typical for minor engineering consultancies, hovering in the six-figur",
+      "For the Department of Veterans Affairs, VALHALLA ENGINEERING GROUP, LLC's contract represents a strategic outlay characteristic of targeted six-figure commitmen"
+    ]
+  },
+  "seconds": 62.4
+}

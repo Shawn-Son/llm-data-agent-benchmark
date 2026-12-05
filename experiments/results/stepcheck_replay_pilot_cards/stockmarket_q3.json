@@ -1,0 +1,62 @@
+{
+  "population": {
+    "text": "Companies in stockinfo_database.stockinfo whose Nasdaq Traded value marks them as NASDAQ-listed, whose Financial Status is deficient, delinquent, or both, and whose ticker has trading volume records in stocktrade_database in 2008.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "Traded on the NASDAQ market (Nasdaq Traded indicates NASDAQ-listed)",
+    "Financially troubled: Financial Status is D, E, H, K, G, or J (deficient, delinquent, or both; bankruptcy-only Q is not troubled unless combined with deficient or delinquent, so Q alone is excluded)",
+    "Has trading volume data in 2008 in its stocktrade_database table (Volume recorded for dates in 2008)",
+    "Average is taken only over non-null Volume values in 2008"
+  ],
+  "date_field": {
+    "field": "stocktrade_database Date column (per ticker table, e.g. <Symbol>.Date)",
+    "alternatives": [],
+    "reason": "The question says 'trading volume in 2008' and 'average daily trading volume in 2008', which refers to the trading date of the daily price records.",
+    "columns": [
+      "stocktrade_database Date column (per ticker table, e.g. <Symbol>.Date)",
+      "stocktrade_database.<Symbol>.Date"
+    ]
+  },
+  "window": {
+    "start": "2008-01-01",
+    "end": "2008-12-31",
+    "basis": "stated"
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "mean",
+    "of": "daily Volume (non-null) per company in 2008",
+    "per": [
+      "Company Description (company name)"
+    ]
+  },
+  "denominator": "Number of trading days in 2008 with non-null Volume for that company",
+  "rank": {
+    "by": null,
+    "direction": null,
+    "limit": null
+  },
+  "output": "For each qualifying company: its company name and its average daily trading volume in 2008 over non-null volume days.",
+  "forks": [
+    {
+      "field": "filters",
+      "options": [
+        "Financial Status D, E, H, K, G, J only (Q alone excluded)",
+        "Any Financial Status other than N, including Q-only bankrupt companies"
+      ],
+      "chosen": "Financial Status D, E, H, K, G, J only (Q alone excluded)",
+      "reason": "The hint defines financially troubled as deficient, delinquent, or both; bankrupt-only status is not included."
+    },
+    {
+      "field": "filters",
+      "options": [
+        "NASDAQ-listed means Nasdaq Traded = Y",
+        "NASDAQ-listed means Market Category in Q, G, S"
+      ],
+      "chosen": "NASDAQ-listed means Nasdaq Traded = Y",
+      "reason": "The question says 'NASDAQ-listed Market', and the Nasdaq Traded field states whether the stock is traded on NASDAQ."
+    }
+  ],
+  "question": "List all company names on the NASDAQ-listed Market that were financially troubled (delinquent, deficient, or both) and have trading volume in 2008, for each, report its exisiting non-null average daily trading volume in 2008."
+}

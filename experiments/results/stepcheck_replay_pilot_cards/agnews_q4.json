@@ -1,0 +1,59 @@
+{
+  "population": {
+    "text": "News articles classified as World category (by title and description) that were published in 2015, grouped by region and counted through article_metadata joined to articles on article_id.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "Article belongs to the World category, determined from its title and description in articles_database.articles",
+    "publication_date falls in 2015"
+  ],
+  "date_field": {
+    "field": "article_metadata.publication_date",
+    "alternatives": [],
+    "reason": "The question says 'In 2015' and publication_date is the only date column in the used tables describing when an article was published.",
+    "columns": [
+      "article_metadata.publication_date"
+    ]
+  },
+  "window": {
+    "start": "2015-01-01",
+    "end": "2015-12-31",
+    "basis": "stated"
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "count",
+    "of": "articles in the World category published in 2015",
+    "per": [
+      "article_metadata.region"
+    ]
+  },
+  "denominator": null,
+  "rank": {
+    "by": "count of World-category articles per region",
+    "direction": "desc",
+    "limit": 1
+  },
+  "output": "The region name with the largest count of 2015 World-category articles, together with that count.",
+  "forks": [
+    {
+      "field": "filters",
+      "options": [
+        "Category is assigned by reading title and description to decide World vs. other categories",
+        "Category is taken from a field that does not exist in the schema"
+      ],
+      "chosen": "Category is assigned by reading title and description to decide World vs. other categories",
+      "reason": "The hints state that category must be determined from the meaning of title and description; no category field exists."
+    },
+    {
+      "field": "window",
+      "options": [
+        "Calendar year 2015 only",
+        "Articles near 2015 in any window"
+      ],
+      "chosen": "Calendar year 2015 only",
+      "reason": "The question says 'In 2015', a stated calendar period."
+    }
+  ],
+  "question": "In 2015, which region published the largest number of articles in the World category?"
+}

@@ -1,0 +1,70 @@
+{
+  "population": {
+    "text": "NPM packages in packageinfo that are marked as release and whose linked project (via project_packageversion on System, Name, Version, then ProjectName to project_info) has project license 'MIT', ranked by the project's GitHub fork count.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "System = 'NPM' in packageinfo",
+    "packageinfo is marked as release (VersionInfo indicates IsRelease true)",
+    "project_info.Licenses includes 'MIT'",
+    "Package must link to a project record via project_packageversion and project_info"
+  ],
+  "date_field": {
+    "field": null,
+    "alternatives": [],
+    "reason": "",
+    "columns": [
+      "packageinfo.UpstreamPublishedAt"
+    ]
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "basis": null
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "none",
+    "of": "GitHub fork count parsed from project_info.Project_Information",
+    "per": [
+      "project (ProjectName)"
+    ]
+  },
+  "denominator": null,
+  "rank": {
+    "by": "GitHub fork count of the project",
+    "direction": "desc",
+    "limit": 5
+  },
+  "output": "The top 5 projects (ProjectName, with their fork count), each linked to a qualifying NPM release package.",
+  "forks": [
+    {
+      "field": "filters",
+      "options": [
+        "'MIT' is matched against project_info.Licenses (project license)",
+        "'MIT' is matched against packageinfo.Licenses (package license)"
+      ],
+      "chosen": "project_info.Licenses",
+      "reason": "The question says 'project license 'MIT''."
+    },
+    {
+      "field": "rank",
+      "options": [
+        "Rank package-version rows by fork count",
+        "Rank distinct projects by fork count"
+      ],
+      "chosen": "Rank distinct projects by fork count",
+      "reason": "The question asks 'which 5 projects', so the unit is the project."
+    },
+    {
+      "field": "filters",
+      "options": [
+        "'marked as release' uses VersionInfo.IsRelease",
+        "'marked as release' is read as no condition beyond the package record"
+      ],
+      "chosen": "VersionInfo.IsRelease is true",
+      "reason": "The question says 'marked as release', which matches the VersionInfo release metadata."
+    }
+  ],
+  "question": "Among all NPM packages with project license 'MIT' and marked as release, which 5 projects have the highest GitHub fork count?"
+}

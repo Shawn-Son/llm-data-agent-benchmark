@@ -1,0 +1,39 @@
+{
+ "dataset": "stockmarket",
+ "columns": 31,
+ "key_like": [
+  "AAAU.Volume",
+  "AADR.Volume",
+  "AAME.Volume"
+ ],
+ "joins": [
+  {
+   "a": "AAAU.Volume",
+   "b": "AADR.Volume",
+   "a_keys": 350,
+   "b_keys": 466,
+   "raw_matches": 174,
+   "form_a": "as written",
+   "form_b": "as written",
+   "matches": 174,
+   "unmatched_a": 176,
+   "unmatched_written_differently": 0.0
+  },
+  {
+   "a": "AAAU.Volume",
+   "b": "AAME.Volume",
+   "a_keys": 350,
+   "b_keys": 610,
+   "raw_matches": 209,
+   "form_a": "as written",
+   "form_b": "as written",
+   "matches": 209,
+   "unmatched_a": 141,
+   "unmatched_written_differently": 0.0
+  }
+ ],
+ "mined": [],
+ "held_out": true,
+ "review_join_failures": [],
+ "seconds": 84.0
+}

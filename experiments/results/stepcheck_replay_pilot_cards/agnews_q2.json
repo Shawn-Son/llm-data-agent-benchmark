@@ -1,0 +1,57 @@
+{
+  "population": {
+    "text": "All news articles authored by Amy Jones, as linked through article_metadata to the authors table, across both databases.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "Author name is Amy Jones (authors.name)",
+    "Article category is Science/Technology, determined from the article's title and description (articles_database.articles), for the numerator only"
+  ],
+  "date_field": {
+    "field": null,
+    "alternatives": [],
+    "reason": "",
+    "columns": [
+      "article_metadata.publication_date"
+    ]
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "basis": null
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "ratio",
+    "of": "count of Amy Jones's articles in the Science/Technology category divided by count of all Amy Jones's articles",
+    "per": []
+  },
+  "denominator": "All articles authored by Amy Jones (any category), counted via article_metadata joined to authors on author_id.",
+  "rank": {
+    "by": null,
+    "direction": null,
+    "limit": null
+  },
+  "output": "A single fraction (numerator count, denominator count, and the ratio) of Amy Jones's articles classified as Science/Technology.",
+  "forks": [
+    {
+      "field": "population",
+      "options": [
+        "Only articles with a matching article_metadata row by article_id and author_id linking to Amy Jones",
+        "Also count articles present in articles_database but with no metadata row, which cannot be attributed to any author"
+      ],
+      "chosen": "Only articles with a matching article_metadata row by article_id and author_id linking to Amy Jones",
+      "reason": "Authorship is only recorded in the metadata database, so an article without an author link cannot be counted as Amy Jones's."
+    },
+    {
+      "field": "filters",
+      "options": [
+        "Several authors could share the name Amy Jones, so count by name match",
+        "Treat Amy Jones as a single author_id"
+      ],
+      "chosen": "Count by name match on authors.name = 'Amy Jones', collecting all matching author_id values",
+      "reason": "The question names the author by name only, and no unique identifier is given."
+    }
+  ],
+  "question": "What fraction of all articles authored by Amy Jones belong to the Science/Technology category?"
+}
