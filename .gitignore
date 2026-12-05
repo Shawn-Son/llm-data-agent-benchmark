@@ -4,4 +4,5 @@ __pycache__/
 .dabcheck_cache/
 experiments/results/*.sqlite
 .env
+.venv/
 .claude/settings.local.json

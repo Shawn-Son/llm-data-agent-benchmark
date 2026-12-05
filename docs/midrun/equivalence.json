@@ -1,0 +1,203 @@
+{
+ "reference": "bare",
+ "variants": {
+  "sp": {
+   "pass": false,
+   "questions": [
+    {
+     "reference": "/scratch/cse584f26_class_root/cse584f26_class/minhyeok/dab-artifacts/haiku-claude-midrun-equivalence/bare/runs/GITHUB_REPOS/query1",
+     "folder": "/scratch/cse584f26_class_root/cse584f26_class/minhyeok/dab-artifacts/haiku-claude-midrun-equivalence/sp/runs/GITHUB_REPOS/query1",
+     "main_requests": [
+      13,
+      7
+     ],
+     "system_equal": false,
+     "tools_equal": false,
+     "model_equal": true,
+     "added": {
+      "reference": {
+       "transitions": 12,
+       "extras": [
+        {
+         "request": 1,
+         "kind": "history_changed",
+         "detail": "",
+         "info": "2 -> 4 messages"
+        }
+       ]
+      },
+      "variant": {
+       "transitions": 0,
+       "extras": []
+      }
+     },
+     "added_ok": true,
+     "init_diff": [
+      "skills",
+      "slash_commands",
+      "terminal_slash_commands"
+     ],
+     "init_equal": true,
+     "client_only_reference": [],
+     "client_only_variant": [],
+     "client_equal": true,
+     "plugin_stores_variant": [
+      "plugins/store/cc-plugin-agents-md_builtin-<HEX>.json"
+     ],
+     "api_errors": [
+      0,
+      0
+     ],
+     "api_errors_ok": true,
+     "hook_events": [
+      "PostToolUse:Bash"
+     ],
+     "hook_missed": [
+      "toolu_012kZmhoJP4pepDRJSTZEMej"
+     ],
+     "hook_fired_every_call": false,
+     "pass": false
+    },
+    {
+     "reference": "/scratch/cse584f26_class_root/cse584f26_class/minhyeok/dab-artifacts/haiku-claude-midrun-equivalence/bare/runs/imdb/query1",
+     "folder": "/scratch/cse584f26_class_root/cse584f26_class/minhyeok/dab-artifacts/haiku-claude-midrun-equivalence/sp/runs/imdb/query1",
+     "main_requests": [
+      17,
+      15
+     ],
+     "system_equal": false,
+     "tools_equal": false,
+     "model_equal": true,
+     "added": {
+      "reference": {
+       "transitions": 16,
+       "extras": [
+        {
+         "request": 1,
+         "kind": "history_changed",
+         "detail": "",
+         "info": "2 -> 4 messages"
+        }
+       ]
+      },
+      "variant": {
+       "transitions": 0,
+       "extras": []
+      }
+     },
+     "added_ok": true,
+     "init_diff": [
+      "skills",
+      "slash_commands",
+      "terminal_slash_commands"
+     ],
+     "init_equal": true,
+     "client_only_reference": [],
+     "client_only_variant": [],
+     "client_equal": true,
+     "plugin_stores_variant": [
+      "plugins/store/cc-plugin-agents-md_builtin-<HEX>.json"
+     ],
+     "api_errors": [
+      0,
+      0
+     ],
+     "api_errors_ok": true,
+     "hook_events": [
+      "PostToolUse:Bash"
+     ],
+     "hook_missed": [
+      "toolu_01YauhERMi7PQ8sDYKt1M4Dw",
+      "toolu_0175EX4Ka4s7smSVKuoD8gwd"
+     ],
+     "hook_fired_every_call": false,
+     "pass": false
+    },
+    {
+     "reference": "/scratch/cse584f26_class_root/cse584f26_class/minhyeok/dab-artifacts/haiku-claude-midrun-equivalence/bare/runs/yelp/query1",
+     "folder": "/scratch/cse584f26_class_root/cse584f26_class/minhyeok/dab-artifacts/haiku-claude-midrun-equivalence/sp/runs/yelp/query1",
+     "main_requests": [
+      21,
+      12
+     ],
+     "system_equal": false,
+     "tools_equal": false,
+     "model_equal": true,
+     "added": {
+      "reference": {
+       "transitions": 20,
+       "extras": [
+        {
+         "request": 1,
+         "kind": "history_changed",
+         "detail": "",
+         "info": "2 -> 4 messages"
+        }
+       ]
+      },
+      "variant": {
+       "transitions": 0,
+       "extras": []
+      }
+     },
+     "added_ok": true,
+     "init_diff": [
+      "skills",
+      "slash_commands",
+      "terminal_slash_commands"
+     ],
+     "init_equal": true,
+     "client_only_reference": [],
+     "client_only_variant": [],
+     "client_equal": true,
+     "plugin_stores_variant": [
+      "plugins/store/cc-plugin-agents-md_builtin-<HEX>.json"
+     ],
+     "api_errors": [
+      0,
+      0
+     ],
+     "api_errors_ok": true,
+     "hook_events": [
+      "PostToolUse:Bash"
+     ],
+     "hook_missed": [
+      "toolu_01Vc8YQRV4MRBZau1zLMtTfa",
+      "toolu_01XFA5LqtdjPkyxg5RnTedqR"
+     ],
+     "hook_fired_every_call": false,
+     "pass": false
+    }
+   ]
+  }
+ },
+ "variant": "sp",
+ "verdict": "no A1 variant passed: decide A2 (variant \"a2\") with the diff recorded",
+ "questions": [
+  "GITHUB_REPOS:1",
+  "imdb:1",
+  "yelp:1"
+ ],
+ "cli_version": "2.1.317 (Claude Code)",
+ "binary_sha256": "eb224419e344575faa4a1f39b290b649425a10cd5ee2ef1d003480cd9ae57eb0",
+ "date": "2026-12-01T23:00:17.456129+00:00",
+ "host": "gl3009.arc-ts.umich.edu",
+ "slurm_job_id": "54004",
+ "measured_variant": null,
+ "decision": {
+  "rule": "spec Sec. 4 / Sec. 10: no A1 variant is identical to --bare with hooks on, so the A2 fallback applies; the closest hooked variant is used and the diff recorded; claims rest on same-day B; November rows go under \"different harness\".",
+  "runs_compared": {
+   "run1 (job 46370)": "all sessions failed: site HTTP proxy rejected the local logging proxy (fixed in harness, not a finding)",
+   "run2 (job 48807)": "simple: system prompt and tools identical to --bare, but CLAUDE_CODE_SIMPLE=1 disables hooks (0 hook rows); plain: hooks fire, but full 6.5k-char system prompt and 7 tools vs 462 chars and 3 tools",
+   "run3 (job 54004)": "sp (plain + --system-prompt pinned to the minimal-mode text + --tools Bash,Read,Edit): same model, same tool names and input schemas, no extra context blocks after tool results, client home equal; differences below"
+  },
+  "sp_differences_vs_bare": [
+   "tool descriptions: minimal mode uses one-line descriptions (Bash 22 chars, Edit 29, Read 35); sp sends the standard ones (1568 / 360 / 790); input schemas identical",
+   "a DeferredToolPlaceholder tool entry is present in sp",
+   "system prompt: sp has the same identity line but no \"CWD: <dir> / Date: <date>\" block",
+   "init event client-side registries (skills, slash commands) differ; never sent to the model"
+  ],
+  "hook_coverage": "the hook fired on every successful tool call; the 5 calls without a hook row were failed tool calls (PostToolUse runs on success only)",
+  "decided": "2026-12-01, by the controller under the pre-registered fallback; reported to the team"
+ }
+}
