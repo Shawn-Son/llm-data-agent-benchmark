@@ -1,0 +1,205 @@
+{
+ "facts": {
+  "archeology:10": [
+   "In worldcities, the `city` column holds non-ASCII spellings such as `\u00e7ay` and `yong\u2019ancun` (curly apostrophe), while the `city_ascii` column holds the plain-ASCII form. Joining or deduplicating on `city` alone can split or mismatch the same place.",
+   "In worldcities, the `population` column is inconsistently formatted: some rows hold integer text such as `31465`, while others hold float-style values such as `30129.0`. Some rows also have blank population values (307 of them), so a numeric parse has to handle both formats and the blanks.",
+   "In worldcities, the key is a numeric `id` combined with `city`, and the same key can appear with different row coverage across copies of the table. Some keys exist in one copy but not in others, so a join on id+city can silently drop rows."
+  ],
+  "archeology:12": [
+   "In archeology_lake.conflict_brecke, the Conflict column joins actors in several ways: a hyphen between bracketed lists (\"[Byzantium Genoa]-Bulgaria (Thrace Macedonia Epirus)\"), the word \"and\" (\"Denmark and Norway (revolt)\"), or a single name with a parenthetical qualifier (\"England (Conquest by Normans)\"). Capitalisation also varies (\"England (Conquest by Normans)\" versus the lowercase key \"england (conquest by normans)\"), so splitting on a hyphen does not reliably identify two actors.",
+   "In archeology_lake.conflict_brecke, country-valued fields hold semicolon-separated lists that differ between sources for the same conflict (e.g. \"Bulgaria;Italy;Turkey\" against \"Italy;Turkey\" for the same Conflict and StartYear 1261). Some are blank, and some contain modern country names where others hold historical ones (\"England\" versus \"United Kingdom\", \"Normans\" mapped to \"France\"). Country lists are therefore not a stable attribute of a conflict.",
+   "A Conflict name is not unique by itself in archeology_lake.conflict_brecke: \"germany and austria\" recurs with StartYear 1018, 1048, 1241 and 1285. Each row must be identified by Conflict together with StartYear, and StartYear and EndYear must be used to test the duration, since the names alone do not carry it."
+  ],
+  "astronomy:5": [],
+  "astronomy:6": [],
+  "astronomy:7": [
+   "In the density_predicted column of the joined table, some cells are blank rather than numeric. For example, the row at 2016-10-26 00:00:00 has density_predicted empty while density_observed is 6.817397006506644e-13, so a row can be present in one source and absent or null in another.",
+   "The same timestamp appears in two density files as a boundary record. The wu334 density file's last row and the wu335 density file's first row both hold 2016-10-26 00:00:00 with value 6.817397e-13, so a join across files can double-count or drop that key.",
+   "The GOES file duplicates flux fields. xrsa_flux and xrsa_flux_observed hold identical values (for example both 1e-09 at 2016-10-26 00:00:00), and the same holds for xrsb_flux and xrsb_flux_observed, so picking different flux columns can yield different rows or values."
+  ],
+  "astronomy:10": [
+   "In the omni2 table (astronomy_lake.omni2_wu590_20181001_to_20181130), missing data is stored as sentinel values rather than blanks: Proton_flux_>1_Mev=999999.99, Proton_flux_>2_Mev=99999.99, and Orbit Mean Density (kg/m^3)=9.99e+32. These must be converted to missing before any statistic is computed.",
+   "Some cells in the omni2 table are empty for certain hours, for example SW_Plasma_Temperature_K is blank for one copy of 2018-10-02 01:00:00 through 05:00:00 while other copies hold 138928.0 and similar values. The same hour can therefore have different non-null values across copies, so filter by which copy and which non-null columns you use.",
+   "Numeric fields in the omni2 table can carry stray formatting or conflicting values for the same timestamp. num_points_IMF_averages appears as \"60;\" with a trailing semicolon in some records, and for 2018-10-10 01:00:00 it reads 56 in the raw record but 5 in another extract. Check the parsed value against the source before relying on it."
+  ],
+  "astronomy:11": [],
+  "astronomy:12": [],
+  "biomedical:5": [
+   "In the meta table (UCEC_CPTAC3_meta_table), Case_excluded is a separate flag that can be 'Yes' on a row whose other fields are fully populated. For example, S043 (Proteomics_Participant_ID C3L-01247) has Histologic_type=Serous, a Log2_variant_per_Mbp of 0.580489024 and a complete EPIC/CIBERSORT profile, yet Case_excluded=Yes. Whether to drop such rows depends on the question, not on missing data.",
+   "The variant rate is stored on two scales in the same table. Log2_variant_per_Mbp holds a log2 value, while variant_per_Mbp holds the raw rate (for example, Log2_variant_per_Mbp=0.580489024 with variant_per_Mbp=1.4953560370046768, which equals 2^0.580489). Using the wrong column, or back-transforming a raw value again, gives different results."
+  ],
+  "biomedical:7": [
+   "In the mmc3 workbook sheet 'D-SE-acetyl', the sheet has no header row, so the first gene symbol (BRD8 in cell A1) is a data value. Importers that treat row 1 as column names, such as the SQLite copy, silently drop that record and return one fewer gene.",
+   "In the mmc6 acetyl-site table, the ID column holds site-level keys in the form GENE-Kxxx (e.g., 'BRD8-K174'), while the Gene column holds only the bare symbol (e.g., 'BRD8'). A gene can therefore appear on several rows, one per acetylated site, so counting rows is not the same as counting genes."
+  ],
+  "biomedical:8": [],
+  "biomedical:9": [],
+  "environment:3": [],
+  "environment:4": [
+   "In environment_lake.constitution_beach_datasheet, the Bacterial Water Quality column holds sample values written with a '<' prefix as separate cells (e.g. Unnamed: 4='<', Unnamed: 6='<', Unnamed: 8='<'), with the numeric reading in the adjacent column, so the detection-limit marker sits in its own column and must be handled when parsing values.",
+   "In the Wollaston/Constitution datasheet layout, the date appears as a text label in the header cell ('August 1, 2019', 'June 7, 2023') and the readings are spread across unnamed, positionally-labelled columns (Unnamed: 1 through Unnamed: 9), so the same sample can be attached to different columns depending on which blank cells are skipped.",
+   "Sample-level keys are not unique: the same date and enterococcus reading recur for different sites (e.g. 'august 1, 2019 | 8' and other site rows share date and value), so joining on date plus value alone gives ambiguous matches; and the same date-value key can carry different violation flags (all_stations_le_104 recorded as 0 in one source and 1 in another for the same key, e.g. 'august 11, 2020 | 10')."
+  ],
+  "environment:6": [
+   "The Violation column uses mixed encodings: 'yes', 'no', and a placeholder 'n/a' (e.g., follins pond on 2003-06-12), and the same sample can carry 'no' in one copy and 'yes' in another. A derived 0/1 violation_yes flag inherits these disagreements, so counts depend on which copy and encoding is read.",
+   "Beach Name is not a clean key. The same beach appears with suffixes and variant spellings such as 'plymouth beach - 1', 'plymouth beach - 3 @ location 1', 'singing @ location 1', 'residents beach (duxbury beach)' and 'salisbury beach, main (dcr)'. Matching on Sample Date plus Beach Name is therefore only about 98% unique and can drop or duplicate rows.",
+   "Organism and beach type are recorded inconsistently across the yearly tables. The same sample key shows 'E. Coli' in one source and 'Enterococci' in others (follins pond, 2003-06-12). Beach Type Description (e.g., 'Marine', 'Fresh') exists only in some tables, and the yearly table water_body_testing_2003 holds only 20 of the 40 sampled Sample Date keys, so the year files are partial and must be combined carefully."
+  ],
+  "environment:11": [
+   "In the datasheet 'environment_lake.carson_beach_datasheet', column 'Carson Beach, South Boston: Bacterial Water Quality' holds the date key and the other columns are unnamed ('Unnamed: 1' to 'Unnamed: 7'), so values must be mapped by position. Some counts sit in shifted columns, e.g. 'Unnamed: 5=2' and 'Unnamed: 5=5' for the Enterococcus count.",
+   "Enterococcus counts can carry a censoring qualifier in a separate cell, as in 'Unnamed: 6=<' beside 'Unnamed: 5=2' for August 8, 2019. The qualifier must be separated from the number before the count is compared with a threshold.",
+   "One sheet mixes several beaches' sampling columns (Pleasure Bay @ Broadway, Pleasure Bay @ Flagpole, Castle Island Playground, Carson Beach). The same date can have readings for a beach that another source does not assign to the same site, so check the beach name and column label before including a row."
+  ],
+  "environment:15": [
+   "The Violation column in environment_lake.water_body_testing_2016 is written as 'no' in lowercase, and other years use other spellings of the same flag (for example 'Yes', 'YES', 'NO', 'No'). Filtering on one spelling silently drops exceedance rows.",
+   "Beach names are written in more than one way. The Beach Name column holds title-case values such as 'American Legion Park' and 'Ames Pond', while the matching keys appear as lowercase 'american legion park' and 'ames pond'. Joins or matches on beach name need case-insensitive normalisation.",
+   "Rate fields are stored at different precisions across the sources. The same value appears as 0.020833 in one copy and as 0.0208333333333333 in another, and 0.0 versus 0.222222222222222 for the same yearly rate. Comparing or ranking these rates needs a consistent rounding rule."
+  ],
+  "environment:20": [
+   "In environment_lake.water_body_testing_2015, Sample Date is not unique to a beach. Many beaches are sampled on the same day, so a date alone does not identify a record. For example, '2015-06-16 00:00:00' appears with 'Acapesket Improvement Association' (Falmouth) and with 'schoolhouse pond' (Chatham). Match records on Sample Date together with Beach Name.",
+   "In the water-body testing data, Organism mixes 'Enterococci' (paired with Beach Type Description 'Marine') and 'E. Coli' (paired with 'Fresh'). Indicator Level values from these two organisms are on different scales, so results must be filtered or compared by organism and beach type.",
+   "In the water-body testing data, Indicator Level is written with inconsistent numeric formats, such as '132.0' and '2.0' alongside '2' in the same column. Parse it as a number before comparing or ranking values."
+  ],
+  "legal:19": [
+   "In 2024_CSN_Fraud_Reports_by_Amount_Lost, the key column 'Fraud Reports by Amount Lost' mixes amount-bracket labels (e.g., $1-$100 bins) with summary rows such as 'Reports with $ Loss' and 'Number of Fraud Reports'. Total rows sit among the bins, so they must be excluded when summing brackets.",
+   "Counts in 2024_CSN_Fraud_Reports_by_Amount_Lost are stored as comma-formatted text (e.g., '987,520' and '2,600,678') in the unnamed count column, while the same figures appear as plain integers (987520) in other copies. Parse the text to numbers before comparing or summing.",
+   "The unnamed column next to the counts in 2024_CSN_Fraud_Reports_by_Amount_Lost holds percentage text (e.g., '38% of the total') on some rows and plain counts on others. Check the value format per row before treating the column as numeric."
+  ],
+  "legal:22": [
+   "The same report category is stored in more than one table under different source names. For example, 'identity theft' appears in 2024_CSN_Report_Type and in 2024_CSN_Number_of_Reports_by_Type, so a join on the category label can pick up different sets of rows depending on which table is used.",
+   "Counts in legal_lake.2024_CSN_Report_Type are stored as text with thousands separators (e.g. '1,135,291', '2,759,963') and shares as text with a percent sign and wording (e.g. '17.5% of total reports'). These must be parsed to numbers before use.",
+   "Category labels differ in case between the key values and the raw Report Type column ('Identity Theft', 'Other', 'Fraud' versus lowercase keys). The yearly total ('2024', 'Value 6,471,708') sits in 2024_CSN_Report_Count under a year label, not a report-type label, so it does not match on the category key."
+  ],
+  "wildfire:3": [],
+  "wildfire:5": [
+   "In the NOAA monthly stats table, noaa_fires for 2000 (92250) and 2001 (84079) exactly equals nifc_fires with diff_noaa_minus_nifc=0, so early NOAA values may be copied from NIFC or be placeholders rather than independent counts. Check for this before treating those years as separate observations.",
+   "The incident-level noaa_wildfires data and the Fire_Weather_Data_2002_2014_2016 table cover only some years (2002\u20132014 and 2016 by name and content). Years such as 2000, 2001, 2015, 2017, 2022 and 2024 are absent there, so any annual total built from those sources silently drops them.",
+   "NOAA annual totals must be built by summing the monthly 'Number of Fires' values per year, and the latest year is incomplete (partial months). Annual aggregates from the monthly file are not comparable to NIFC's single yearly 'Fires' value without filtering partial years."
+  ],
+  "wildfire:10": [
+   "Wildfire_Acres_by_State-style state lists are not uniform: the District of Columbia is a key in one source (state 'district of columbia', usa_state_code 'DC') but is absent from the 50-state sources, so joins on the state name keep or drop it inconsistently.",
+   "State name keys differ in case across sources: one table stores 'district of columbia' in lowercase, while the raw record stores 'District of Columbia' in title case, so exact-match joins on the name can fail without normalization.",
+   "The fires column for District of Columbia is '0' even though its DEM and REP values are large (258561 and 14449); this zero may be a placeholder for missing data rather than a true count, so it should not be treated as a real zero."
+  ],
+  "wildfire:14": [
+   "In wildfire_lake.Wildfire_Acres_by_State, the Total Acres Burned column is blank rather than zero for some states, e.g. the Puerto Rico and District of Columbia records have no acreage value (Alaska has 667075.0), so an inner join on acreage drops those states while a left join keeps them.",
+   "State keys are written in two forms: lowercase in the joined tables (e.g. 'puerto rico', 'district of columbia') and title case in the source table (State=Puerto Rico, State=District of Columbia), so matching on the state name needs normalising the case first.",
+   "The Unhealthy+ Share value is stored at different precision across sources: rounded to 6 decimals in one (alaska 0.006856, california 0.018958) and full-precision floats in another (0.0068560235063663075, 0.018957847913577634), so the same share can differ between tables."
+  ],
+  "wildfire:17": [
+   "In the RAWS station elevation data, the same station can carry conflicting elevation values across sources and number formats. Station 51506 appears as elevation_ft=8108.0 in one source (a decimal float) and as 7834 (an integer) in another, so elevations must be reconciled per station before use.",
+   "In Fire_Weather_Data_2002_2014_2016, the column station_verified_in_psa does not hold a yes/no verification flag. It holds station ID values, for example station_verified_in_psa=54702 and 55305, so it works as a station key and must not be filtered as a boolean."
+  ],
+  "wildfire:18": [
+   "In wildfire_lake.Fire_Weather_Data_2002_2014_2016, incident_number is written with inconsistent case in its suffix letter (e.g., '02-42311040X' in the raw table versus '02-42311040x' in other tables or extracts), so joins on incident_number can silently miss or mismatch rows unless keys are normalised.",
+   "In the same table, the dom_strat_ind_25, dom_strat_ind_50 and dom_strat_ind_75 indicator columns do not follow the text columns dominant_strategy_25_s, _50_s and _75_s. For example, 'Full Suppression' rows such as 02-42311040X and 02-949 have dom_strat_ind_75=0, and the indicators are 1 for the text 'Other' in 904 of 1,025 fires. Use the text columns, or check the indicator coding before using it.",
+   "Derived or transformed versions of numeric fields exist alongside raw ones: duration is stored as a plain day count (e.g., 5, 4), while other tables carry log-transformed or re-coded versions of the same values (e.g., 1.6094 = log(5), 1.3863 = log(4)), and strategy fields hold counts or codes in place of the original text. Confirm which column and scale a field uses before comparing across tables."
+  ]
+ },
+ "questions_with_notes": [
+  "archeology:1",
+  "archeology:10",
+  "archeology:11",
+  "archeology:12",
+  "archeology:2",
+  "archeology:3",
+  "archeology:4",
+  "archeology:5",
+  "archeology:6",
+  "archeology:7",
+  "archeology:8",
+  "archeology:9",
+  "astronomy:1",
+  "astronomy:10",
+  "astronomy:11",
+  "astronomy:12",
+  "astronomy:2",
+  "astronomy:3",
+  "astronomy:4",
+  "astronomy:5",
+  "astronomy:6",
+  "astronomy:7",
+  "astronomy:8",
+  "astronomy:9",
+  "biomedical:1",
+  "biomedical:2",
+  "biomedical:3",
+  "biomedical:4",
+  "biomedical:5",
+  "biomedical:6",
+  "biomedical:7",
+  "biomedical:8",
+  "biomedical:9",
+  "environment:1",
+  "environment:10",
+  "environment:11",
+  "environment:12",
+  "environment:13",
+  "environment:14",
+  "environment:15",
+  "environment:16",
+  "environment:17",
+  "environment:18",
+  "environment:19",
+  "environment:2",
+  "environment:20",
+  "environment:3",
+  "environment:4",
+  "environment:5",
+  "environment:6",
+  "environment:7",
+  "environment:8",
+  "environment:9",
+  "legal:1",
+  "legal:10",
+  "legal:11",
+  "legal:12",
+  "legal:13",
+  "legal:14",
+  "legal:15",
+  "legal:16",
+  "legal:17",
+  "legal:18",
+  "legal:19",
+  "legal:2",
+  "legal:20",
+  "legal:21",
+  "legal:22",
+  "legal:23",
+  "legal:24",
+  "legal:25",
+  "legal:26",
+  "legal:27",
+  "legal:28",
+  "legal:29",
+  "legal:3",
+  "legal:30",
+  "legal:4",
+  "legal:5",
+  "legal:6",
+  "legal:7",
+  "legal:8",
+  "legal:9",
+  "wildfire:1",
+  "wildfire:10",
+  "wildfire:11",
+  "wildfire:12",
+  "wildfire:13",
+  "wildfire:14",
+  "wildfire:15",
+  "wildfire:16",
+  "wildfire:17",
+  "wildfire:18",
+  "wildfire:19",
+  "wildfire:2",
+  "wildfire:20",
+  "wildfire:21",
+  "wildfire:3",
+  "wildfire:4",
+  "wildfire:5",
+  "wildfire:6",
+  "wildfire:7",
+  "wildfire:8",
+  "wildfire:9"
+ ]
+}

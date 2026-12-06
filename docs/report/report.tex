@@ -59,6 +59,7 @@
 \definecolor{cRetry}{HTML}{F2A600}    % answer again, no adjudication
 \definecolor{cSonnet}{HTML}{6A4CE2}   % Sonnet, one attempt
 \definecolor{cTables}{HTML}{EE7FAC}   % derived tables only
+\definecolor{cDiff}{HTML}{B0569A}     % adjudication with the differential report
 \definecolor{cBad}{HTML}{EC4647}
 \definecolor{cGood}{HTML}{008A17}
 \color{ink}
@@ -67,6 +68,7 @@
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.55em}
 \linespread{1.06}
+\widowpenalty=10000 \clubpenalty=10000
 \makeatletter
 \renewcommand\section{\@startsection{section}{1}{\z@}{-1.6em}{0.5em}{\sffamily\bfseries\Large\color{ink}}}
 \renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-1.0em}{0.3em}{\sffamily\bfseries\normalsize\color{ink}}}
@@ -75,12 +77,15 @@
 \pagestyle{fancy}\fancyhf{}
 \renewcommand{\headrulewidth}{0pt}
 \fancyhead[L]{\sffamily\footnotesize\color{faint}CSE 584 \textperiodcentered{} Catching silent failures in data agents}
-\fancyhead[R]{\sffamily\footnotesize\color{faint}Progress notes, 5 Dec 2026}
+\fancyhead[R]{\sffamily\footnotesize\color{faint}Full notes for the team, 5 Dec 2026}
 \fancyfoot[R]{\sffamily\footnotesize\color{faint}\thepage}
 \setlist[itemize]{leftmargin=1.2em,itemsep=0.15em,topsep=0.2em,label={\color{accent}\raisebox{0.15ex}{\tiny\faCircle}}}
 \setlist[enumerate]{leftmargin=1.5em,itemsep=0.15em,topsep=0.2em}
 \newcommand{\pts}{\,pts}
 \newcommand{\code}[1]{{\small\texttt{#1}}}
+% a grey box for text quoted from a prompt, a report or a note
+\newcommand{\quotebox}[1]{\par\smallskip\noindent{\setlength{\fboxsep}{8pt}\setlength{\fboxrule}{0.5pt}%
+  \fcolorbox{rule}{neutralpale!45}{\begin{minipage}{\dimexpr\linewidth-17pt\relax}\small\sffamily\raggedright #1\end{minipage}}}\par\smallskip}
 
 % ---------- figure styles ----------
 \tikzset{
@@ -99,12 +104,16 @@
 \newcommand{\dotrow}[5]{%
   \draw[whisk, draw=#5!45] (#3,#1) -- (#4,#1);
   \node[dot, fill=#5] at (#2,#1) {};}
+% a horizontal bar from zero: #1 y, #2 value, #3 colour, #4 label at its end
+\newcommand{\sbar}[4]{%
+  \fill[#3, rounded corners=1.2pt] (0,#1-0.3) rectangle (#2,#1+0.3);
+  \node[lab, anchor=west] at (#2,#1) {\hspace{3pt}#4};}
 
 \begin{document}
 
 % =====================================================================
 {\sffamily
-{\footnotesize\color{accent}\bfseries PROGRESS NOTES FOR THE TEAM}\\[0.5em]
+{\footnotesize\color{accent}\bfseries FULL NOTES FOR THE TEAM}\\[0.5em]
 {\fontsize{21}{25}\selectfont\bfseries When three attempts disagree,\\ go back to the data}\\[0.7em]
 {\small\color{sub}Fu-Shiang Yang \textperiodcentered{} for Minhyeok and Kevin \textperiodcentered{} 5 December 2026}
 }
@@ -190,7 +199,248 @@ question (2.7 in the cheaper form). The $p$ values are sign tests over the quest
 \label{fig:hero}
 \end{figure}
 
+\subsection*{Five things to remember}
+
+\begin{enumerate}
+  \item \textbf{Disagreement is a good alarm.} When three attempts give the same answer, the agent is right about
+        8 times out of 10. When they differ, about half the time. This holds for Haiku and Sonnet, and on two benchmarks.
+  \item \textbf{One more session on the alarmed questions gives +5.0 points on DAB} (66.3\% to 71.3\%, $p=0.019$).
+        The same gain comes back on attempts that were not used to build the method (+5.6 points, $p=0.021$).
+  \item \textbf{A vote is not enough.} On DAB a majority vote over the same three attempts gives +0.5 points.
+        The gain comes from going back to the data, not from more attempts.
+  \item \textbf{On a second benchmark the pipeline is positive but small} (+1.9 points on KramaBench). On the two
+        benchmarks together it gives +3.4 points ($p=0.007$).
+  \item \textbf{I added five more technical parts to the last step. None of them beats the simple version on both
+        benchmarks.} They tell us \emph{why}: the errors are about meaning (which rows, which join), not about format.
+\end{enumerate}
+
+\subsection*{What is in this document}
+
+{\small
+\begin{tabularx}{\linewidth}{@{}p{2.8cm}X@{}}
+\toprule
+Section~\ref{sec:setup} & The two benchmarks, the agent, and how every number is computed \\
+Section~\ref{sec:before} & What we tried before (the intent card and the data checks) and why it did not work \\
+Section~\ref{sec:idea} & The idea: disagreement as an alarm, and what the adjudicator does \\
+Sections~\ref{sec:dab} to \ref{sec:cost} & The result on DAB, which part does the work, and the cost \\
+Sections~\ref{sec:fresh}, \ref{sec:krama} & Two checks: attempts never seen before, and a second benchmark \\
+Section~\ref{sec:tech} & Five technical additions to the last step, each with its reason and its result \\
+Sections~\ref{sec:nohelp} to \ref{sec:claims} & What did not help, the limits, what we can claim, and related work \\
+Section~\ref{sec:outline} & A possible outline for our final report, with the figures to use \\
+Appendix & Every experiment in one table, and a list of the words I use \\
+\bottomrule
+\end{tabularx}}
+
+\section{Setup: what we measure and how}
+\label{sec:setup}
+
+\subsection*{Two benchmarks}
+
+{\small
+\begin{tabularx}{\linewidth}{@{}p{2.3cm}XX@{}}
+\toprule
+ & \textbf{DataAgentBench (DAB)} & \textbf{KramaBench} \\
+\midrule
+Size & 101 questions in 16 datasets & 104 tasks in 6 domains \\
+Data & Databases (SQLite, DuckDB, PostgreSQL, MongoDB). The data is messy on purpose: keys written in two
+       ways, dates in several formats, numbers inside text. & Raw files from real sources (CSV, Excel, text).
+       The agent has to find the right files first. \\
+The agent gets & The question, a description of the databases, and hints & The task and the files of its domain \\
+Grading & The benchmark's own \code{validate.py} for each question, not changed & A small model pulls the final
+       value out of the free-text answer (it does not see the truth). Then the official rule compares it. \\
+One attempt & 66.3\% & 69.6\% \\
+Role here & The method was developed here & A test with code that was not changed \\
+\bottomrule
+\end{tabularx}}
+
+\smallskip
+DAB has 104 questions in 17 datasets. We score 101 of them. The three PATENTS questions are left out.
+
+\subsection*{The agent}
+
+\begin{itemize}
+  \item \textbf{Model.} Claude Haiku 5.5 for every attempt and for every extra session. Sonnet 5.5 appears only
+        as a reference that we recorded earlier.
+  \item \textbf{Harness.} One attempt is one Claude Code session (\code{claude -p}). The tools are Bash, Read,
+        Edit, Write, Glob and Grep. There are no web tools.
+  \item \textbf{Isolation.} Each session runs in a jail (bubblewrap). It sees the databases of its question
+        and Python. The ground truth, the graders, the other sessions and their grades are hidden.
+  \item \textbf{No memory.} A session starts fresh. Two attempts at the same question share nothing.
+  \item \textbf{Data format.} PostgreSQL and MongoDB data are given to the agent as SQLite files, because the
+        cluster has no database server.
+\end{itemize}
+
+\subsection*{How a number is computed}
+
+\begin{itemize}
+  \item \textbf{Pass@1 of a question} is the share of its attempts that the grader accepts. With three attempts
+        it is 0, 1/3, 2/3 or 1. The score of a benchmark is the mean over its questions.
+  \item \textbf{For the pipeline:} a question where the attempts agree keeps the mean of its three attempts.
+        A question where they disagree gets the mean of \emph{three runs of the adjudicator}. So the last step
+        is measured three times too, and one lucky run cannot make the result.
+  \item \textbf{95\% interval:} a bootstrap over questions.
+  \item \textbf{Up / down:} the number of questions whose score went up or down. \textbf{$p$} is a two-sided sign
+        test on these questions.
+  \item \textbf{Cost} is counted in attempts. One Haiku attempt costs \$0.016 on DAB and \$0.007 on KramaBench.
+\end{itemize}
+
+\subsection*{How stable is the baseline?}
+
+Not very stable. Figure~\ref{fig:noise} shows five runs of the same baseline on DAB. They go from 58.4\% to 68.3\%.
+So a method that gives two points more in one run has shown nothing. I use two rules in this document:
+(1) a method is compared with the attempts it was built from, question by question, and
+(2) the main result is tested again on attempts that were never used before (Section~\ref{sec:fresh}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.0cm,y=1cm]
+  % x: pass@1 in percent, drawn as (value - 56)
+  \foreach \v in {56,58,60,62,64,66,68,70}{
+    \draw[gridline] (\v-56,0.95) -- (\v-56,-0.62);
+    \node[sublab, anchor=north] at (\v-56,-0.66) {\v\%};
+  }
+  \draw[draw=sub, line width=0.7pt, dash pattern=on 2pt off 2pt] (10.3,1.2) -- (10.3,-0.62);
+  \node[sublab, anchor=south] at (10.3,1.2) {mean of runs 1 to 3: 66.3\%, the baseline in this document};
+  \foreach \x/\val/\run in {2.4/58.4/{run 4}, 8.4/64.4/{run 5}, 12.3/68.3/{run 3}}{
+    \node[dot, fill=cOne] at (\x,0) {};
+    \node[lab, anchor=south] at (\x,0.16) {\val\%};
+    \node[sublab, anchor=north] at (\x,-0.14) {\run};
+  }
+  \node[dot, fill=cOne] at (9.3,0) {};  \node[dot, fill=cOne] at (9.3,0.3) {};
+  \node[lab, anchor=south] at (9.3,0.46) {65.3\%};
+  \node[sublab, anchor=north] at (9.3,-0.14) {runs 1, 2};
+\end{tikzpicture}
+\caption{Five runs of the same Haiku baseline on DAB (101 questions each). Nothing differs between the runs.
+The spread is 10 points, and the mean of all five is 64.4\%.}
+\label{fig:noise}
+\end{figure}
+
+\section{What we tried before, and why it did not work}
+\label{sec:before}
+
+This section is a summary. The details are in \code{docs/PROGRESS\_NOTES.md}.
+
+\subsection*{The intent card (our midpoint method)}
+
+\begin{enumerate}
+  \item \textbf{Card.} Before the agent starts, a model writes a card from the question: the population, the
+        date field, the window, the aggregate, the rank. Where the question allows two readings, the card
+        records a ``fork''.
+  \item \textbf{Check.} After each SQL or Python step, a rule compares the step with the card.
+  \item \textbf{Warn.} On a conflict, the agent gets a warning during the run.
+\end{enumerate}
+
+It did not work. Figure~\ref{fig:warn} shows the reason. A good alarm must come much more often on wrong runs
+than on right runs. The card warnings came on 24\% of the wrong runs and on 19\% of the right runs. With an LLM
+judge on top: 38\% and 31\%. This is almost no signal. The last pair of bars is the alarm of this document, for
+comparison.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.115cm,y=0.5cm]
+  \foreach \v in {0,20,40,60,80}{
+    \draw[gridline] (\v,0.75) -- (\v,-7.75);
+    \node[sublab, anchor=north] at (\v,-7.8) {\v\%};
+  }
+  \node[sublab, anchor=north] at (40,-8.6) {share of the runs that get the warning};
+  \foreach \y/\name/\note in {0/{Card rules}/{162 recorded runs}, -3/{Card rules + LLM judge}/{the same runs},
+                              -6/{\textbf{The three answers differ}}/{303 attempts on DAB}}{
+    \node[lab, anchor=east] at (-2,\y-0.3) {\name};
+    \node[sublab, anchor=east] at (-2,\y-1.0) {\note};
+  }
+  \sbar{0}{23.6}{cBad}{24\% of the wrong runs \textcolor{sub}{\scriptsize (13 of 55)}}
+  \sbar{-1}{18.7}{neutral}{19\% of the right runs \textcolor{sub}{\scriptsize (20 of 107)}}
+  \sbar{-3}{38.2}{cBad}{38\% \textcolor{sub}{\scriptsize (21 of 55)}}
+  \sbar{-4}{30.8}{neutral}{31\% \textcolor{sub}{\scriptsize (33 of 107)}}
+  \sbar{-6}{61.8}{cBad}{\textbf{62\%} of the wrong attempts \textcolor{sub}{\scriptsize (63 of 102)}}
+  \sbar{-7}{28.4}{neutral}{28\% of the right attempts \textcolor{sub}{\scriptsize (57 of 201)}}
+\end{tikzpicture}
+\caption{How often an alarm comes on wrong runs (red) and on right runs (grey). For the card the two bars are
+almost equal. For disagreement the gap is 34 points.}
+\label{fig:warn}
+\end{figure}
+
+Why the card fails:
+
+\begin{itemize}
+  \item \textbf{The card adds no information.} It is another model's reading of the same question. Where the
+        card and the agent differ, the question is usually unclear, and the ground truth can be on either side.
+  \item \textbf{It checks the plan, not the data.} Most failures come from what the data look like, and the
+        question does not show this. The rules saw 0 of 9 text-extraction errors and 0 of 4 wrong joins.
+  \item \textbf{A warning without evidence is easy to dismiss.} The agents wrote their reading again and kept it.
+        On our own midpoint example (crmarenapro question 12) the warning was sent in every session and the score stayed at 0 of 3.
+\end{itemize}
+
+\subsection*{Checks that go to the data}
+
+After the card, I moved the checks from the question to the data.
+
+{\small
+\begin{tabularx}{\linewidth}{@{}p{2.5cm}XX@{}}
+\toprule
+Check & What it does & What happened \\
+\midrule
+Probes & Runs the agent's own statement again with one change (keys made canonical, near spellings of a filter
+         value, dates parsed, the LIMIT removed). It reports only if the result changes.
+       & It fixes the question it targets: music\_brainz question 1 went from 0/10 to 10/10. Over all questions: 18/24 against 16/24, then 14/16 against 11/16. \\
+\addlinespace
+Derived tables & One more database with values that a program read out of the data and checked (fork counts
+         from text, decoded keys). & DEPS question 2 went from 1/5 to 10/10. Tables written for one dataset: +2.7 questions of 10.
+         Generic tables: +1.6 questions of 69. \\
+\addlinespace
+Data profile & Before the question, the agent sees what each column looks like (placeholders, mixed spellings). & The agents did not act on it: 0/21 against 2/21 on the questions it was made for. \\
+\addlinespace
+Fork notice at the answer & The notice is held back. It is sent only if the final answer depends on the reading. & 11/30 against 11/30 with ten trials. No effect. \\
+\bottomrule
+\end{tabularx}}
+
+\smallskip
+Each check fixes the questions it was built for, and the total does not move. The large effects come from
+code written for one dataset, and we cannot write such code for a new dataset.
+
+\subsection*{Where the failures are}
+
+To see the ceiling, I ran Sonnet on all questions and sorted the 101 questions (Figure~\ref{fig:taxonomy}).
+Haiku fails 34 questions (it is right at most once in three attempts). Only about 15 of them can be fixed at
+all. The others are problems of the benchmark, or questions that Sonnet also cannot do.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.11cm,y=0.5cm]
+  \foreach \v in {0,20,40,60}{
+    \draw[gridline] (\v,0.7) -- (\v,-4.7);
+    \node[sublab, anchor=north] at (\v,-4.75) {\v};
+  }
+  \node[sublab, anchor=north] at (30,-5.5) {number of questions (101 in total)};
+  \foreach \y/\name/\note in {0/{Haiku passes}/{}, -1/{Benchmark or grader problem}/{}, -2/{Sonnet fails in the same way}/{},
+                              -3/{Sonnet passes}/{}, -4/{Neither model can do it}/{}}{
+    \node[lab, anchor=east] at (-2,\y) {\name};
+  }
+  \sbar{0}{67}{neutral}{67}
+  \sbar{-1}{10}{cOne}{10 \textcolor{sub}{\scriptsize amounts hidden in text, a grader that reads too little, no labels in the data}}
+  \sbar{-2}{9}{cOne}{9 \textcolor{sub}{\scriptsize often the ground truth takes one of two fair readings}}
+  \sbar{-3}{8}{cOne}{8 \textcolor{sub}{\scriptsize a stronger model fixes these}}
+  \sbar{-4}{7}{cOne}{7 \textcolor{sub}{\scriptsize six are cve: keys in about 25 encodings}}
+\end{tikzpicture}
+\caption{The 101 DAB questions by what happens to them (Haiku baseline, with Sonnet as a reference). Orange:
+the 34 questions that Haiku fails.}
+\label{fig:taxonomy}
+\end{figure}
+
+Two more facts from this analysis:
+
+\begin{itemize}
+  \item \textbf{Most failures are silent.} Of the failed Haiku sessions, 83 gave an answer and 19 said that
+        they could not answer.
+  \item \textbf{A checker inside one run has a hard job.} The error is a choice that looks reasonable (this
+        join, this reading of the question). The checker has the same information as the agent, so it has
+        no reason to choose better.
+\end{itemize}
+
+This is why I looked for a signal that comes from \emph{outside} one run.
+
 \section{The idea}
+\label{sec:idea}
 
 A silent failure is a wrong answer that looks fine. The agent does not know it is wrong.
 But the agent is not stable: ask the same question again and it often takes another path.
@@ -199,14 +449,16 @@ It needs no ground truth and no rules about the data. The pipeline in Figure~\re
 
 
 \subsection*{Is disagreement a good alarm?}
+\enlargethispage{1.5\baselineskip}
 
 Yes. Figure~\ref{fig:alarm} shows it. When the three answers are the same, the agent is right about 8 times
 out of 10. When they differ, it is right about half the time. The gap is about 30 points in every setting
 I tried, also with Sonnet and also on a second benchmark.
 
+
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[x=0.17cm,y=1.05cm]
+\begin{tikzpicture}[x=0.17cm,y=0.93cm]
   \foreach \v in {40,50,60,70,80,90}{
     \draw[gridline] (\v,0.45) -- (\v,-2.5);
     \node[sublab, anchor=north] at (\v,-2.55) {\v\%};
@@ -233,7 +485,163 @@ small model that sees only the answers, never the grades.}
 \label{fig:alarm}
 \end{figure}
 
+\subsection*{How good is the alarm, as one number?}
+
+I also measured each signal as a ranking of attempts. The number is the AUROC: 0.5 is a coin and 1.0 is
+perfect. It answers this: take one right attempt and one wrong attempt, how often does the signal put the
+right one first? Figure~\ref{fig:auroc} compares four signals. None of them uses the ground truth.
+
+\begin{itemize}
+  \item \textbf{Rule warnings} (our old checkers): 0.56 and 0.54. Close to a coin.
+  \item \textbf{Agreement among three attempts} (the alarm we use): 0.70 on DAB and 0.63 on KramaBench.
+        Two attempts are already useful (0.64). Five attempts add little (0.71).
+  \item \textbf{Self-check:} the same model reads the question and one answer, and says how sure it is that
+        the answer is right. 0.67 on DAB and 0.75 on KramaBench.
+  \item \textbf{Agreement, with ties broken by the self-check:} 0.75 on both. The two signals see different things.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=17cm,y=0.5cm]
+  % x: AUROC, drawn as (value - 0.4)
+  \foreach \v in {0.4,0.5,0.6,0.7,0.8,0.9}{
+    \draw[gridline] (\v-0.4,0.7) -- (\v-0.4,-11.7);
+    \node[sublab, anchor=north] at (\v-0.4,-11.75) {\v};
+  }
+  \draw[zeroline] (0.1,0.7) -- (0.1,-11.7);
+  \node[sublab, anchor=south] at (0.1,0.7) {a coin};
+  \node[sublab, anchor=north] at (0.25,-12.6) {AUROC of the signal over attempts (line: 95\% interval)};
+  \node[lab, anchor=east, font=\sffamily\footnotesize\bfseries] at (-0.275,-0.3) {DAB};
+  \node[sublab, anchor=east] at (-0.275,-1.0) {303 attempts};
+  \node[lab, anchor=east, font=\sffamily\footnotesize\bfseries] at (-0.275,-7.3) {KramaBench};
+  \node[sublab, anchor=east] at (-0.275,-8.0) {312 attempts};
+  \foreach \y/\name/\v/\lo/\hi/\col/\txt in {
+      0/{rule warnings}/0.564/0.487/0.642/cOne/{0.56},
+     -1/{agreement, 2 attempts}/0.636/0.550/0.722/neutral/{0.64},
+     -2/{\textbf{agreement, 3 attempts}}/0.695/0.602/0.783/cAdj/{\textbf{0.70}},
+     -3/{agreement, 5 attempts}/0.708/0.614/0.795/neutral/{0.71},
+     -4/{self-check}/0.674/0.575/0.763/neutral/{0.67},
+     -5/{agreement + self-check}/0.747/0.647/0.837/cEarly/{0.75},
+     -7/{rule warnings}/0.542/0.454/0.623/cOne/{0.54},
+     -8/{agreement, 2 attempts}/0.638/0.563/0.722/neutral/{0.64},
+     -9/{\textbf{agreement, 3 attempts}}/0.633/0.558/0.722/cAdj/{\textbf{0.63}},
+    -10/{self-check}/0.746/0.664/0.821/neutral/{0.75},
+    -11/{agreement + self-check}/0.751/0.670/0.834/cEarly/{0.75}}{
+    \node[lab, anchor=east] at (-0.03,\y) {\name};
+    \dotrow{\y}{\v-0.4}{\lo-0.4}{\hi-0.4}{\col}
+    \node[lab, anchor=west] at (0.47,\y) {\txt};
+  }
+\end{tikzpicture}
+\caption{How well each signal tells right attempts from wrong ones. Orange: the old rule warnings. Blue: the
+alarm of the pipeline. Dark blue: the alarm together with the self-check.}
+\label{fig:auroc}
+\end{figure}
+
+The self-check looks strong, so I tried to use it as a second alarm. That did not help (Section~\ref{sec:tech}).
+
+\subsection*{How agreement is judged}
+
+One Haiku call for each question decides if the three attempts agree. This \textbf{agreement judge} sees the question and the three final answers. It does not see the steps or any grade.
+It groups the attempts that give the same final answer, for example [A, B] [C]. One group means ``agree''. Its rules:
+
+\quotebox{%
+-- Compare only what answers the question: the values, names or list it asks for. Ignore wording, explanations and extra detail.\\[2pt]
+-- Numbers are the same when they agree at the precision the question asks for, or to three significant figures when it names none.\\[2pt]
+-- An attempt that gives no final answer is a group of its own.}
+
+\subsection*{What the adjudicator does, on one real question}
+
+The adjudicator is one more Haiku session. It gets the question, the data, and the steps and answers of the
+three attempts. It does not get grades, and it is told not to vote. Figure~\ref{fig:example} follows it on
+a real case, question 2 of the DEPS dataset: \emph{``Among all NPM packages with project license MIT and
+marked as release, which 5 projects have the highest GitHub fork count?''}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+    stepno/.style={circle, fill=cAdj, text=white, font=\sffamily\bfseries\footnotesize, inner sep=0pt, minimum size=15pt},
+    ttl/.style={lab, anchor=west, font=\sffamily\bfseries\footnotesize},
+    note/.style={sublab, anchor=north west, align=left, text width=3.3cm},
+    card/.style={box, draw=cOne!75, fill=cOne!9, anchor=north west, align=left, text width=3.2cm, font=\sffamily\scriptsize}]
+  \def\ya{0}\def\yb{-2.4}\def\yc{-3.95}\def\yd{-6.97}
+  \draw[draw=cAdj!35, line width=1.2pt] (0,\ya) -- (0,\yd);
+  % ---- 1
+  \node[stepno] at (0,\ya) {1};
+  \node[ttl] at (0.42,\ya) {Read the three attempts};
+  \node[note] at (0.42,\ya-0.22) {Their steps and their answers. Each one gave a different top 5 (bold: where they differ).};
+  \foreach \i/\n/\body in {
+    0/A/{\textcolor{sub}{1.\ \ material-ui}\\2.\ \ \textbf{moment}\\\textcolor{sub}{3.\ \ react-native-elements}\\\textcolor{sub}{4.\ \ svelte}\\5.\ \ \textbf{tailwindcss}},
+    1/B/{\textcolor{sub}{1.\ \ material-ui}\\2.\ \ \textbf{semantic-ui}\\\textcolor{sub}{3.\ \ react-native-elements}\\\textcolor{sub}{4.\ \ svelte}\\5.\ \ \textbf{tailwindcss}},
+    2/C/{\textcolor{sub}{1.\ \ material-ui}\\2.\ \ \textbf{moment}\\3.\ \ \textbf{semantic-ui}\\\textcolor{sub}{4.\ \ react-native-elements}\\\textcolor{sub}{5.\ \ svelte}}}{
+    \node[card] at (4.3+3.8*\i,\ya+0.3) {{\footnotesize{\color{cOne}\faRobot}\hspace{0.45em}\textbf{Attempt \n}}\\[3pt]\body};
+  }
+  % ---- 2
+  \node[stepno] at (0,\yb) {2};
+  \node[ttl] at (0.42,\yb) {Find where they split};
+  \node[note] at (0.42,\yb-0.22) {In the steps, not in the wording of the answers.};
+  \node[lab, anchor=north west, align=left, text width=11.1cm] at (4.3,\yb+0.3)
+    {\textbf{A} links projects to packages through one link type only. \textbf{semantic-ui} is linked
+     in another way, so A never sees it.\\[3pt]
+     \textbf{B} left out every project where it found no fork count in the text. \textbf{moment} is
+     not in its list.};
+  % ---- 3
+  \node[stepno] at (0,\yc) {3};
+  \node[ttl] at (0.42,\yc) {Check that point on the data};
+  \node[note] at (0.42,\yc-0.22) {With its own queries. This is the output it got.};
+  \node[anchor=north west, align=left, text width=7.0cm, fill=neutralpale, rounded corners=2.5pt, inner sep=6pt,
+        font=\ttfamily\scriptsize, text=ink] (term) at (4.3,\yc+0.3)
+    {moment/moment\ \ MIT\ \ "...a forks count of 7201"\\[4pt]
+     {\color{sub}\# MIT, release NPM package: 487 projects}\\
+     30522\ \ mui-org/material-ui\\
+     \ 7201\ \ moment/moment\\
+     \ 4955\ \ semantic-org/semantic-ui\\
+     \ 4623\ \ react-native-elements/react-native-elements\\
+     \ 4091\ \ sveltejs/svelte\\
+     \ 3848\ \ tailwindcss/tailwindcss};
+  \node[lab, anchor=north west, align=left, text width=3.5cm, font=\sffamily\scriptsize] at (11.95,\yc+0.3)
+    {{\color{cAdj}\faSearch}\hspace{0.4em}moment has a fork count in the raw text. B missed it.\\[5pt]
+     {\color{cAdj}\faSearch}\hspace{0.4em}With every link type, \mbox{semantic-ui} is third. The question does not
+     name a link type, so it stays.\\[5pt]
+     {\color{cAdj}\faSearch}\hspace{0.4em}tailwindcss is sixth.};
+  % ---- 4
+  \node[stepno] at (0,\yd) {4};
+  \node[ttl] at (0.42,\yd) {Give one answer};
+  \node[note] at (0.42,\yd-0.22) {Its own answer. It may differ from all three.};
+  \node[box, draw=cGood!70, fill=cGood!7, anchor=north west, align=left, text width=10.75cm] at (4.3,\yd+0.3)
+    {{\color{cGood}\faCheck}\hspace{0.5em}\textbf{material-ui, moment, semantic-ui, react-native-elements, svelte}\\[2pt]
+     {\scriptsize\color{sub}Graded correct. A vote had nothing to count here: three attempts, three answers.}};
+\end{tikzpicture}
+\caption{The four steps of the adjudicator on DEPS question 2. All names and numbers are from the real
+sessions. Two of the three attempts were wrong. The adjudicator ran three times on this question and was
+right each time.}
+\label{fig:example}
+\end{figure}
+
+This is a case where it works. It does not always work: on the 40 questions where the attempts disagree,
+the adjudicator is right on 60\%, against 47.5\% for one attempt.
+
+\subsection*{What the adjudicator is told}
+
+\textbf{The adjudicator} gets the normal prompt of the question. After it come the steps and answers of the three
+attempts (every command and the start of its output, up to 9,000 characters for one attempt), and this instruction
+(a little shortened):
+
+\quotebox{%
+Nobody has checked the attempts: any of them may be wrong, and so may all three. \textbf{Do not vote} and do not trust an
+attempt because it is longer or more confident.\\[3pt]
+1.\ \ Compare the attempts and find where they diverge: a different filter value, join, parse of a text field, column,
+period, or reading of the question.\\[2pt]
+2.\ \ Check each point of divergence against the data yourself with your own queries. Also check any step all three
+share that looks unsafe.\\[2pt]
+3.\ \ Decide from what the data show. If the attempts differ only in how they read the question and the data cannot
+settle it, take the reading the wording of the question supports best.\\[2pt]
+4.\ \ Give your own final answer to the question.}
+
+Two settings matter. The adjudicator gets more thinking budget (\code{--effort high}), and it is the only
+session that does (Section~\ref{sec:parts}). And it never sees a grade or the ground truth.
+
 \section{Result on DataAgentBench}
+\label{sec:dab}
 
 Figure~\ref{fig:waffle} shows what happens to the 101 questions. On 61 of them the attempts agree and
 nothing changes. On the other 40 the adjudicator answers. Of these, 15 get better and 4 get worse.
@@ -269,9 +677,9 @@ Is this only because we spend more attempts? No. Figure~\ref{fig:gains} compares
 simple ways to spend the same money. A majority vote over three attempts gives almost nothing. A vote
 over five gives almost nothing. The adjudicator gives +5.0 points, and its interval stays above zero.
 
-\begin{figure}[!t]
+\begin{figure}[H]
 \centering
-\begin{tikzpicture}[x=0.62cm,y=0.72cm]
+\begin{tikzpicture}[x=0.62cm,y=0.62cm]
   % x: gain in points, -3 .. 10
   \foreach \v/\t in {-2/{\textminus 2},0/0,2/{+2},4/{+4},6/{+6},8/{+8},10/{+10}}{
     \draw[gridline] (\v,0.5) -- (\v,-5.5);
@@ -297,19 +705,114 @@ over five gives almost nothing. The adjudicator gives +5.0 points, and its inter
 \label{fig:gains}
 \end{figure}
 
-\section{Which part does the work?}
+\subsection*{Where the gain comes from: datasets}
 
-I looked only at the 40 questions where the attempts disagree (Figure~\ref{fig:ablation}).
+Figure~\ref{fig:datasets} shows the 16 datasets. Seven go up, seven stay, two go down. The gain is not from one
+dataset. The two that go down are small (4 and 5 questions), and in each of them one question was adjudicated.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[x=0.088cm,y=0.37cm]
+  \foreach \v in {0,20,40,60,80,100}{
+    \draw[gridline] (\v,0.7) -- (\v,-15.7);
+    \node[sublab, anchor=north] at (\v,-15.75) {\v\%};
+  }
+  \node[sublab, anchor=south east] at (-2,0.75) {dataset};
+  \node[sublab, anchor=south west] at (106,0.75) {change};
+  \node[sublab, anchor=south west] at (122,0.75) {questions (split)};
+  % datasets that move: y / name / one attempt / pipeline / change / n / split / colour
+  \foreach \y/\name/\a/\b/\txt/\n/\k/\col in {
+      0/agnews/41.7/75.0/{+33.3}/4/3/cAdj,
+     -1/bookreview/77.8/100.0/{+22.2}/3/1/cAdj,
+     -2/DEPS/33.3/50.0/{+16.7}/2/2/cAdj,
+     -3/imdb/86.7/100.0/{+13.3}/10/3/cAdj,
+     -4/cve/30.0/40.0/{+10.0}/10/6/cAdj,
+     -5/krama/90.0/96.7/{+6.7}/10/3/cAdj,
+     -6/civic/36.7/43.3/{+6.7}/10/5/cAdj,
+    -14/googlelocal/75.0/66.7/{\textminus 8.3}/4/1/cBad,
+    -15/stockmarket/93.3/80.0/{\textminus 13.3}/5/1/cBad}{
+    \node[lab, anchor=east] at (-2,\y) {\name};
+    \draw[line width=2.2pt, draw=\col!35] (\a,\y) -- (\b,\y);
+    \node[dot, fill=cOne] at (\a,\y) {};
+    \node[dot, fill=\col] at (\b,\y) {};
+    \node[lab, anchor=west] at (106,\y) {\txt};
+    \node[sublab, anchor=west] at (122,\y) {\n\ (\k)};
+  }
+  % datasets that stay
+  \foreach \y/\name/\a/\n/\k in {-7/crmarenapro/76.9/13/4, -8/GITHUB\_REPOS/75.0/4/2, -9/PANCANCER/66.7/3/0,
+                                 -10/music\_brainz/66.7/3/1, -11/usaspending/33.3/10/4, -12/stockindex/100.0/3/1, -13/yelp/100.0/7/3}{
+    \node[lab, anchor=east] at (-2,\y) {\name};
+    \node[dot, fill=neutral] at (\a,\y) {};
+    \node[sublab, anchor=west] at (106,\y) {0};
+    \node[sublab, anchor=west] at (122,\y) {\n\ (\k)};
+  }
+  \node[dot, fill=cOne] at (2,1.9) {};    \node[lab, anchor=west] at (4,1.9) {one attempt};
+  \node[dot, fill=cAdj] at (30,1.9) {};   \node[lab, anchor=west] at (32,1.9) {pipeline, better};
+  \node[dot, fill=cBad] at (65,1.9) {};   \node[lab, anchor=west] at (67,1.9) {pipeline, worse};
+  \node[dot, fill=neutral] at (98,1.9) {}; \node[lab, anchor=west] at (100,1.9) {no change};
+\end{tikzpicture}
+\caption{Pass@1 by DAB dataset: one attempt and the pipeline. ``Split'' is the number of questions where the three
+attempts disagree, so only these can change.}
+\label{fig:datasets}
+\end{figure}
+
+\subsection*{Where the gain comes from: kinds of split}
+
+A split can be ``two against one'' or ``three different answers''. Figure~\ref{fig:splits} shows both, next to
+the questions where the attempts agree.
 
 \begin{itemize}
-  \item More thinking alone helps a little: 47.5\% to 52.5\%. This is a fourth attempt that does not see the others.
-  \item Reading the three attempts and checking the data helps more: 55.0\%.
-  \item Both together give the best result: 60.0\%.
-  \item Our old probe warnings add nothing on top. The adjudicator already goes back to the data.
+  \item \textbf{Two against one} (29 DAB questions). A vote keeps the two. This is right on 63.8\%, about the same as
+        one attempt (62.1\%). So the majority is often wrong on DAB. The adjudicator reaches 70.1\%.
+  \item \textbf{Three different answers} (11 DAB questions). These are the hard ones: one attempt is right on 9.1\%.
+        A vote has nothing to count. The adjudicator reaches 33.3\%. This is more than ``some attempt is right''
+        (18.2\%), because it can write an answer that no attempt gave.
+  \item \textbf{On KramaBench the picture is different.} With two against one, the vote (61.4\%) is better than the
+        adjudicator (56.1\%). There a wrong attempt is usually a slip of one session, and the other two are right.
 \end{itemize}
 
-One more thing. More thinking for a normal single attempt does \emph{not} help (65.8\% against 66.3\%).
-Thinking harder only pays off at the step where the agent has something concrete to compare.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.082cm,y=0.37cm]
+  \foreach \v in {0,20,40,60,80,100}{
+    \draw[gridline] (\v,0.8) -- (\v,-19.8);
+    \node[sublab, anchor=north] at (\v,-19.85) {\v\%};
+  }
+  \node[sublab, anchor=south west] at (116,0.85) {some attempt is right};
+  % group labels
+  \foreach \y/\grp/\note in {0/{DAB: attempts agree}/{61 questions}, -3/{DAB: two against one}/{29 questions},
+                             -7/{DAB: three different answers}/{11 questions}, -11/{KramaBench: attempts agree}/{78 tasks},
+                             -14/{KramaBench: two against one}/{22 tasks}, -18/{KramaBench: three different}/{4 tasks}}{
+    \node[lab, anchor=east] at (-2,\y+0.0) {\grp};
+    \node[sublab, anchor=east] at (-2,\y-0.95) {\note};
+  }
+  \sbar{0}{78.7}{neutral}{78.7\% \textcolor{sub}{\scriptsize answer kept}}
+  \node[sublab, anchor=west] at (116,0) {82.0\%};
+  \sbar{-3}{62.1}{cOne}{62.1\%}  \sbar{-4}{63.8}{cVote}{63.8\%}  \sbar{-5}{70.1}{cAdj}{\textbf{70.1\%}}
+  \node[sublab, anchor=west] at (116,-4) {82.8\%};
+  \sbar{-7}{9.1}{cOne}{9.1\%}    \sbar{-8}{9.1}{cVote}{9.1\%}    \sbar{-9}{33.3}{cAdj}{\textbf{33.3\%}}
+  \node[sublab, anchor=west] at (116,-8) {18.2\%};
+  \sbar{-11}{76.5}{neutral}{76.5\% \textcolor{sub}{\scriptsize answer kept}}
+  \node[sublab, anchor=west] at (116,-11) {76.9\%};
+  \sbar{-14}{47.0}{cOne}{47.0\%} \sbar{-15}{61.4}{cVote}{\textbf{61.4\%}} \sbar{-16}{56.1}{cAdj}{56.1\%}
+  \node[sublab, anchor=west] at (116,-15) {77.3\%};
+  \sbar{-18}{58.3}{cOne}{58.3\%}
+  \node[sublab, anchor=west] at (116,-18) {75.0\%};
+  \fill[cOne, rounded corners=1.2pt] (0,1.75) rectangle (4,2.35);   \node[lab, anchor=west] at (5,2.05) {one attempt};
+  \fill[cVote, rounded corners=1.2pt] (32,1.75) rectangle (36,2.35); \node[lab, anchor=west] at (37,2.05) {vote};
+  \fill[cAdj, rounded corners=1.2pt] (50,1.75) rectangle (54,2.35);  \node[lab, anchor=west] at (55,2.05) {adjudicator};
+\end{tikzpicture}
+\caption{Accuracy by kind of split. The right column is the share of questions where at least one of the three
+attempts is right: the limit of every method that only chooses among them. With three different answers on
+KramaBench (4 tasks) the vote and the adjudicator are not shown: the group is too small to read.}
+\label{fig:splits}
+\end{figure}
+
+
+\section{Which part does the work?}
+\label{sec:parts}
+
+I looked only at the 40 questions where the attempts disagree (Figure~\ref{fig:ablation}).
 
 \begin{figure}[H]
 \centering
@@ -337,7 +840,19 @@ among the three attempts can pass the dashed line. The adjudicator can, because 
 \label{fig:ablation}
 \end{figure}
 
+\begin{itemize}
+  \item More thinking alone helps a little: 47.5\% to 52.5\%. This is a fourth attempt that does not see the others.
+  \item Reading the three attempts and checking the data helps more: 55.0\%.
+  \item Both together give the best result: 60.0\%.
+  \item Our old probe warnings add nothing on top. The adjudicator already goes back to the data.
+\end{itemize}
+
+One more thing. More thinking for a normal single attempt does \emph{not} help (65.8\% against 66.3\%).
+Thinking harder only pays off at the step where the agent has something concrete to compare.
+
+
 \section{What it costs}
+\label{sec:cost}
 
 The pipeline costs about 3.4 attempts per question. Three for the attempts, and the adjudicator runs on 40\%
 of the questions. If we stop early (two attempts, a third only when they disagree), the cost falls to 2.7
@@ -345,6 +860,9 @@ attempts and the score is 70.0\%.
 
 Figure~\ref{fig:cost} puts this next to Sonnet. One Sonnet attempt scores 73.0\% and costs about 17 Haiku
 attempts. Our pipeline gets most of the way there for one fifth of that price.
+On the 40 questions where the Haiku attempts disagree, the Haiku adjudicator is right on 60.0\% and a fresh
+Sonnet attempt on 60.8\%. On the whole benchmark the difference between the pipeline and Sonnet is 1.7 points,
+and its 95\% interval ($-$7.3 to $+$3.6) includes zero.
 
 \begin{figure}[H]
 \centering
@@ -370,7 +888,31 @@ attempts. Our pipeline gets most of the way there for one fifth of that price.
 \label{fig:cost}
 \end{figure}
 
+The same in a table, with the cost in dollars. The last but one row is a mixed policy that I computed from the
+recorded Sonnet runs: three Haiku attempts, and one Sonnet attempt when they disagree.
+
+{\small
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\toprule
+Policy on DAB & Pass@1 & Cost in Haiku attempts & Cost of one question \\
+\midrule
+One Haiku attempt & 66.3\% & 1.00 & \$0.016 \\
+Vote over three attempts & 66.8\% & 3.00 & \$0.047 \\
+Stop early, then adjudicate (two attempts, a third only on a split) & 70.0\% & 2.71 & \$0.042 \\
+\textbf{The pipeline} (three attempts, adjudicate on a split) & \textbf{71.3\%} & 3.43 & \$0.054 \\
+The pipeline with the differential report (Section~\ref{sec:tech}) & 70.3\% & 3.85 & \$0.060 \\
+Three Haiku attempts, then Sonnet on a split & 71.6\% & 9.58 & \$0.150 \\
+One Sonnet attempt & 73.0\% & 16.6 & \$0.260 \\
+\bottomrule
+\end{tabularx}}
+
+\smallskip
+Sending the split questions to Sonnet costs almost three times more than the Haiku adjudicator and gives the
+same score (71.6\% against 71.3\%). So on the hard questions, a small model that sees three attempts does as
+well as a large model that starts from nothing.
+
 \section{Does it hold on attempts it has never seen?}
+\label{sec:fresh}
 
 This matters. I wrote the adjudicator's prompt while looking at trials 1 to 3. So the 71.3\% could be
 too good. I ran the baseline again (trials 4 and 5), and ran the pipeline on these new attempts without
@@ -413,12 +955,12 @@ SQL first, one told to work in pandas first. Two of these three are new sessions
 the same gain again: 65.7\% to 70.6\% (+5.0 points, 17 better, 4 worse, $p=0.007$).
 
 \section{Does it hold on another benchmark?}
+\label{sec:krama}
 
 I ran the same code, with no changes, on KramaBench (104 tasks over raw files in six domains). The
 agent gets the files of the domain and has to find the right ones. Figure~\ref{fig:krama} shows the result.
-\pagebreak
 
-\begin{figure}[!t]
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[x=0.62cm,y=0.6cm]
   \foreach \v/\t in {-2/{\textminus 2},0/0,2/{+2},4/{+4},6/{+6},8/{+8},10/{+10}}{
@@ -461,7 +1003,532 @@ agent gets the files of the domain and has to find the right ones. Figure~\ref{f
 We should not write ``adjudication is always the best rule''. We can write that it is the safer one: it helps on
 both benchmarks, and the vote helps on only one.
 
+{\small
+\begin{tabularx}{\linewidth}{@{}Xrrrrr@{}}
+\toprule
+KramaBench domain & Tasks & Split & One attempt & Vote & Adjudicate \\
+\midrule
+archeology & 12 & 2 & 44.4\% & 45.8\% & \textbf{50.0\%} \\
+astronomy & 12 & 6 & 66.7\% & \textbf{75.0\%} & 69.4\% \\
+biomedical & 9 & 4 & 74.1\% & \textbf{77.8\%} & 70.4\% \\
+environment & 20 & 6 & 71.7\% & \textbf{75.0\%} & 73.3\% \\
+legal & 30 & 2 & \textbf{76.7\%} & \textbf{76.7\%} & 75.6\% \\
+wildfire & 21 & 6 & 71.4\% & \textbf{79.4\%} & 77.8\% \\
+\midrule
+All & 104 & 26 & 69.6\% & \textbf{73.2\%} & 71.5\% \\
+\bottomrule
+\end{tabularx}}
+
+\smallskip
+The attempts disagree on 26 of 104 tasks (25\%). On DAB it is 40 of 101 (40\%). So there is less to repair on
+KramaBench, and this also makes the gain smaller.
+
+\section{Can more technique at the last step do better?}
+\label{sec:tech}
+
+The pipeline is simple: three attempts, and one more session when they disagree. I added five technical parts
+to see if the last step can do more. This section gives, for each part, the reason, how it works, and the result.
+The short answer is in the table. The details follow.
+
+{\small
+\begin{tabularx}{\linewidth}{@{}p{3.5cm}Xp{4.3cm}@{}}
+\toprule
+Part & Why I added it & Result \\
+\midrule
+1. Differential report & The adjudicator has to find the split by reading. A program can find it exactly. &
+   No gain overall. A small gain when two attempts agree and one does not. \\
+\addlinespace
+2. Row-level vote & An answer vote throws away everything but the last line. & Best rule on KramaBench, weakest on DAB. \\
+\addlinespace
+3. Second alarm (verify) & Some answers agree and are wrong. The first alarm cannot see them. & Finds where they are. Cannot fix them. \\
+\addlinespace
+4. Metamorphic test & It needs no second attempt and no model. & The attempts pass it. The errors are not about format. \\
+\addlinespace
+5. Notes from the splits & What explains a split is a fact about the data. It should help other questions. & No gain. \\
+\bottomrule
+\end{tabularx}}
+
+% ------------------------------------------------------------------
+\subsection*{Part 1. A program that finds the rows behind the split}
+
+\textbf{Why.} When three attempts give different answers, they used different rows, or different values for the
+same rows, or a different last step. The adjudicator has to find this by reading three transcripts. A program
+can find it exactly, and it cannot invent anything.
+
+\textbf{How} (Figure~\ref{fig:diffpipe}).
+
+\begin{enumerate}
+  \item \textbf{Evidence sessions.} For each attempt, a short Haiku session runs the last computation of the attempt
+        again and changes nothing. It saves the rows that the answer is computed from, before the last step
+        (for ``the top 5'' it saves every candidate, not only the five). One such session costs about \$0.006.
+  \item \textbf{Match columns.} The three tables can have different column names. The program pairs the columns
+        by the values they share.
+  \item \textbf{Choose the key.} It picks the column that names a row: unique in each table and shared between them.
+  \item \textbf{Who holds which rows.} It sorts every key by the attempts that hold it: all three, A and C only, only B.
+        Rows that not all attempts hold are the \emph{separating rows}.
+  \item \textbf{Compare values.} For rows that several attempts hold, it compares the values they give.
+  \item \textbf{Raw records.} It looks the separating rows up in the databases and prints the full records.
+\end{enumerate}
+
+Steps 2 to 6 are a program (\code{dabcheck/diffwit.py}). There is no model in them and no ground truth.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[box, draw=cOne!75, fill=cOne!9, minimum width=2.0cm, minimum height=2.5cm] (att) at (0,0)
+    {{\color{cOne}\faRobot}\\[3pt]Attempts\\A, B, C\\[3pt]{\scriptsize\color{sub}steps and}\\{\scriptsize\color{sub}answers}};
+  \node[box, minimum width=2.95cm, minimum height=2.5cm, align=left] (ev) at (3.15,0)
+    {\textbf{Evidence session}\\{\scriptsize\color{sub}Haiku, one for each attempt}\\[4pt]
+     {\scriptsize run the last computation}\\{\scriptsize again, change nothing,}\\{\scriptsize save the rows behind}\\{\scriptsize the answer}};
+  \node[box, draw=cDiff, line width=0.9pt, fill=cDiff!8, minimum width=4.1cm, minimum height=2.5cm, align=left] (pg) at (7.25,0)
+    {{\bfseries{\color{cDiff}\faCogs}\hspace{0.5em}Program}\hspace{0.6em}{\scriptsize\color{sub}no model}\\[4pt]
+     {\scriptsize 1.\hspace{0.5em}match columns by shared values}\\
+     {\scriptsize 2.\hspace{0.5em}choose the row key}\\
+     {\scriptsize 3.\hspace{0.5em}who holds which rows}\\
+     {\scriptsize 4.\hspace{0.5em}compare the values}\\
+     {\scriptsize 5.\hspace{0.5em}look up the raw records}};
+  \node[box, minimum width=1.75cm, minimum height=2.5cm] (rp) at (10.65,0)
+    {{\color{cDiff}\faClipboardList}\\[3pt]Report\\[3pt]{\scriptsize\color{sub}plain text}};
+  \node[box, draw=cAdj, line width=0.9pt, fill=cAdj!10, minimum width=2.1cm, minimum height=2.5cm] (adj) at (13.0,0)
+    {{\color{cAdj}\faBalanceScale}\\[3pt]Adjudicator\\[3pt]{\scriptsize\color{sub}starts from}\\{\scriptsize\color{sub}these rows}};
+  \draw[flow] (att.east) -- (ev.west);
+  \draw[flow] (ev.east) -- (pg.west);
+  \draw[flow] (pg.east) -- (rp.west);
+  \draw[flow] (rp.east) -- (adj.west);
+  \node[sublab] at (4.9,-1.55) {three tables};
+\end{tikzpicture}
+\caption{The differential report. Only the first box after the attempts calls a model. The program in the middle
+is the new technical part.}
+\label{fig:diffpipe}
+\end{figure}
+
+\textbf{A real report.} Figure~\ref{fig:report} is the report for DEPS question 2, the question of
+Figure~\ref{fig:example}. It shows in a few lines what the adjudicator had to find by reading. Attempt B has 161
+rows less than A and C, and \emph{moment} is one of them. Attempt A lacks 13 rows that B and C hold, and
+\emph{semantic-ui} is one of them. The raw records show the cause for A: the two projects are linked by
+different link types.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[anchor=north west, align=left, text width=10.1cm, fill=neutralpale, rounded corners=2.5pt, inner sep=7pt,
+        font=\ttfamily\scriptsize, text=ink] (t) at (0,0)
+    {Rows are matched on A.ProjectName = B.ProjectName = C.ProjectName\\
+     \ \ (unique in 100\% of rows, 98\% of values shared).\\
+     499 distinct keys over all attempts. Who has which rows:\\
+     \ \ all of A, B, C:\ \ 307 rows\\
+     \ \ A and C, not B:\ \ 161 rows\\
+     \ \ B and C, not A:\ \ \ 13 rows\\
+     \ \ only A:\ \ \ \ \ \ \ \ \ \ \ 17 rows\\
+     \ \ only C:\ \ \ \ \ \ \ \ \ \ \ \ 1 rows\\[4pt]
+     SEPARATING ROWS (192 in total; the first 6 of each group)\\
+     \ \ held by A, C; missing from B:\\
+     \ \ \ \ moment/moment\ \ [fork\_count=7201; in\_answer=1]\\
+     \ \ \ \ sortablejs/vue.draggable\ \ [fork\_count=2890; in\_answer=0]\\
+     \ \ held by B, C; missing from A:\\
+     \ \ \ \ semantic-org/semantic-ui\ \ [fork\_count=4955; in\_answer=1]\\
+     \ \ \ \ mobxjs/mobx\ \ [fork\_count=1783; in\_answer=0]\\[4pt]
+     RAW RECORDS of the rows above, from project\_packageversion\\
+     \ \ moment/moment: ...; RelationType=SOURCE\_REPO\_TYPE\\
+     \ \ semantic-org/semantic-ui: ...; RelationType=ISSUE\_TRACKER\_TYPE};
+  \node[lab, anchor=north west, align=left, text width=4.3cm, font=\sffamily\scriptsize] at (10.75,-0.05)
+    {{\color{cDiff}\faSearch}\hspace{0.4em}\textbf{The key.} The three tables name the project in the same way, so the rows can be lined up.\\[7pt]
+     {\color{cDiff}\faSearch}\hspace{0.4em}\textbf{Who holds what.} B lost 161 rows that A and C keep. A lost 13 that B and C keep.\\[7pt]
+     {\color{cDiff}\faSearch}\hspace{0.4em}\textbf{Rows of the answer.} \emph{moment} is in the top 5 of A and C. \emph{semantic-ui} is in the top 5 of B and C.\\[7pt]
+     {\color{cDiff}\faSearch}\hspace{0.4em}\textbf{The cause.} The raw records give the link type. A used one link type only.};
+\end{tikzpicture}
+\caption{The report of the program for DEPS question 2, shortened (some lines and columns are left out). All
+names and numbers are from the real file. The notes on the right are mine.}
+\label{fig:report}
+\end{figure}
+
+\textbf{What the program can do.} Figure~\ref{fig:funnel} counts it. On DAB it lines up the rows of 38 of the 40 split
+questions, finds a difference in 32, and finds raw records for 31. The re-run gave the answer of its attempt
+again in 102 of 120 cases on DAB and in 76 of 78 on KramaBench.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.04cm,y=0.5cm]
+  \foreach \y/\name in {0/{Attempts disagree}, -1/{Rows lined up}, -2/{A difference found},
+                        -3/{Raw records found}, -4/{All three line up (row vote possible)}}{
+    \node[lab, anchor=east] at (-3,\y) {\name};
+  }
+  \node[lab, anchor=south west, font=\sffamily\footnotesize\bfseries] at (0,0.6) {DAB};
+  \sbar{0}{100}{cDiff!45}{40}  \sbar{-1}{95}{cDiff}{38}  \sbar{-2}{80}{cDiff}{32}  \sbar{-3}{77.5}{cDiff}{31}  \sbar{-4}{72.5}{cDiff}{29}
+  \begin{scope}[xshift=5.4cm]
+    \node[lab, anchor=south west, font=\sffamily\footnotesize\bfseries] at (0,0.6) {KramaBench};
+    \sbar{0}{100}{cDiff!45}{26}  \sbar{-1}{92.3}{cDiff}{24}  \sbar{-2}{69.2}{cDiff}{18}  \sbar{-3}{69.2}{cDiff}{18}  \sbar{-4}{61.5}{cDiff}{16}
+  \end{scope}
+\end{tikzpicture}
+\caption{How far the program gets, in number of questions. The length of a bar is the share of the first bar.}
+\label{fig:funnel}
+\end{figure}
+
+\textbf{A first use: what the splits are made of.} The program sorts every split by where it starts
+(Figure~\ref{fig:causes}). On DAB, 28 of the 40 splits (70\%) are about \emph{which rows} are used: a different filter
+or a different join. On KramaBench it is 16 of 26 (62\%). Only a small part is about the last step. This is a
+result by itself. It needs no model, and anybody can run it again.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.108cm,y=0.72cm]
+  % one stacked bar for each benchmark, in percent of its split questions; 2 px white gaps between segments
+  \node[lab, anchor=east] at (-2,0.12) {\textbf{DAB}};        \node[sublab, anchor=east] at (-2,-0.28) {40 split questions};
+  \node[lab, anchor=east] at (-2,-1.38) {\textbf{KramaBench}}; \node[sublab, anchor=east] at (-2,-1.78) {26 split tasks};
+  \foreach \y/\a/\b/\c/\d/\na/\nb/\nc/\nd in {0/70/10/15/5/28/4/6/2, -1.5/61.5/7.7/23.1/7.7/16/2/6/2}{
+    \fill[cEarly, rounded corners=1.2pt] (0,\y-0.3) rectangle (\a-0.3,\y+0.3);
+    \fill[cAdj, rounded corners=1.2pt] (\a+0.3,\y-0.3) rectangle (\a+\b-0.3,\y+0.3);
+    \fill[cAdjLight, rounded corners=1.2pt] (\a+\b+0.3,\y-0.3) rectangle (\a+\b+\c-0.3,\y+0.3);
+    \fill[neutral, rounded corners=1.2pt] (\a+\b+\c+0.3,\y-0.3) rectangle (100,\y+0.3);
+    \node[text=white, font=\sffamily\footnotesize\bfseries] at (\a/2,\y) {\na};
+    \node[text=white, font=\sffamily\footnotesize\bfseries] at (\a+\b/2,\y) {\nb};
+    \node[text=ink, font=\sffamily\footnotesize\bfseries] at (\a+\b+\c/2,\y) {\nc};
+    \node[text=ink, font=\sffamily\footnotesize\bfseries] at (\a+\b+\c+\d/2,\y) {\nd};
+  }
+  \fill[cEarly, rounded corners=1.2pt] (0,1.62) rectangle (3,1.98);     \node[lab, anchor=west] at (4,1.8) {different rows};
+  \fill[cAdj, rounded corners=1.2pt] (34,1.62) rectangle (37,1.98);     \node[lab, anchor=west] at (38,1.8) {same rows, different values};
+  \fill[cAdjLight, rounded corners=1.2pt] (0,0.97) rectangle (3,1.33);  \node[lab, anchor=west] at (4,1.15) {same rows and values (the split is in the last step)};
+  \fill[neutral, rounded corners=1.2pt] (72,0.97) rectangle (75,1.33);  \node[lab, anchor=west] at (76,1.15) {could not line up};
+\end{tikzpicture}
+\caption{Where the split between the three attempts starts, as found by the program. The numbers are questions.}
+\label{fig:causes}
+\end{figure}
+
+\textbf{The result on the adjudicator.} I gave the report to the adjudicator, with one line that tells it to start
+from these rows. Figure~\ref{fig:effect} compares it with the plain adjudicator on the same questions.
+
+\begin{itemize}
+  \item \textbf{Overall there is no gain.} DAB: 60.0\% without the report, 57.5\% with it (4 questions better, 6 worse).
+        KramaBench: 56.4\% and 59.0\% (3 better, 1 worse). Over both: 7 better and 7 worse.
+  \item \textbf{It helps when two attempts agree and one does not.} DAB: 70.1\% to 72.4\%. KramaBench: 56.1\% to 59.1\%.
+        Over both, 7 questions better and 3 worse.
+  \item \textbf{It hurts when all three answers differ} (DAB: 33.3\% to 18.2\%, 0 better and 4 worse), and when the
+        program has nothing to show (DAB: 58.3\% to 41.7\%).
+  \item \textbf{A rule that I set after seeing this:} send the report only when it shows a difference. This gives
+        71.6\% on DAB and 71.8\% on KramaBench, a little above the plain pipeline. Because I chose the rule after
+        the results, it is not a test. It needs new attempts.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.118cm,y=0.56cm]
+  % x: accuracy in percent, drawn as (value - 10)
+  \foreach \v in {10,20,30,40,50,60,70,80}{
+    \draw[gridline] (\v-10,0.7) -- (\v-10,-8.7);
+    \node[sublab, anchor=north] at (\v-10,-8.75) {\v\%};
+  }
+  \node[lab, anchor=east, font=\sffamily\footnotesize\bfseries] at (-30,0) {DAB};
+  \node[lab, anchor=east, font=\sffamily\footnotesize\bfseries] at (-30,-5) {KramaBench};
+  \foreach \y/\name/\n/\a/\b/\txt/\col in {
+      0/{two against one}/{29}/70.1/72.4/{+2.3}/cDiff,
+     -1/{three different answers}/{11}/33.3/18.2/{\textminus 15.2}/cBad,
+     -2/{the report shows a difference}/{32}/60.4/61.5/{+1.0}/cDiff,
+     -3/{the report shows nothing}/{8}/58.3/41.7/{\textminus 16.7}/cBad,
+     -5/{two against one}/{22}/56.1/59.1/{+3.0}/cDiff,
+     -6/{three different answers}/{4}/58.3/58.3/{0}/cDiff,
+     -7/{the report shows a difference}/{18}/66.7/68.5/{+1.9}/cDiff,
+     -8/{the report shows nothing}/{8}/33.3/37.5/{+4.2}/cDiff}{
+    \node[lab, anchor=east] at (-6.5,\y) {\name};
+    \node[sublab, anchor=east] at (-1,\y) {\n};
+    \draw[line width=2.2pt, draw=\col!35] (\a-10,\y) -- (\b-10,\y);
+    \node[dot, fill=cAdj] at (\a-10,\y) {};
+    \node[diam, fill=\col] at (\b-10,\y) {};
+    \node[lab, anchor=west] at (72,\y) {\txt};
+  }
+  \node[sublab, anchor=south east] at (-1,0.6) {questions};
+  \node[sublab, anchor=south west] at (72,0.6) {change};
+  \node[dot, fill=cAdj] at (0,1.9) {};    \node[lab, anchor=west] at (1.4,1.9) {adjudicator};
+  \node[diam, fill=cDiff] at (20,1.9) {}; \node[lab, anchor=west] at (21.6,1.9) {with the report};
+  \node[diam, fill=cBad] at (44,1.9) {};  \node[lab, anchor=west] at (45.6,1.9) {with the report, clearly worse};
+\end{tikzpicture}
+\caption{Accuracy of the adjudicator without and with the differential report, on groups of the split questions.
+Each number is a mean over three runs.}
+\label{fig:effect}
+\end{figure}
+
+\textbf{Other things I checked.} The report does not make the adjudicator cheaper or shorter: 7.2 steps against 7.6
+on DAB, and the same cost. It costs more in total, because of the three evidence sessions (about one attempt
+more for a split question). The three runs of the adjudicator agree a little more often with the report
+(85.0\% of the questions against 82.5\% on DAB, 88.5\% against 80.8\% on KramaBench), but this is one or two questions.
+
+\textbf{Why it does not help more} (my reading). The adjudicator already goes back to the data and finds the split.
+The report saves it this step. It does not give it something new. And the report says \emph{where} the attempts
+differ. It cannot say \emph{who is right}. That still needs the meaning of the question, and this is where the
+model fails.
+
+% ------------------------------------------------------------------
+\subsection*{Part 2. A vote on rows, not on answers}
+
+\textbf{Why.} An answer vote looks only at the last line of each attempt. When all three final answers differ, it
+has nothing to count. But the attempts may still agree on most of the rows. With the rows lined up, we can vote
+row by row.
+
+\textbf{How} (Figure~\ref{fig:rowvote}). Keep each row that at least two attempts hold. For its value, take what
+most of them give (the median for numbers). Then a short session gets this table and does only the last step of the
+question (the top 5, the count, the sum). It is told not to build the rows again. This session is cheap: about
+0.3 attempts on DAB.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.78cm,y=0.5cm]
+  \foreach \i in {1,...,7}{\node[sublab] at (\i,1.05) {row \i};}
+  \foreach \y/\n/\cells in {0/A/{1,2,3,4,5}, -1/B/{1,2,3,4,6}, -2/C/{1,2,3,5,7}}{
+    \node[lab, anchor=east] at (0.35,\y) {Attempt \n};
+    \foreach \i in {1,...,7}{\fill[neutralpale, rounded corners=1.2pt] (\i-0.42,\y-0.36) rectangle (\i+0.42,\y+0.36);}
+    \foreach \i in \cells {\fill[cOne, rounded corners=1.2pt] (\i-0.42,\y-0.36) rectangle (\i+0.42,\y+0.36);}
+  }
+  \node[sublab, anchor=east] at (0.35,-3.2) {held by};
+  \foreach \i/\c in {1/3,2/3,3/3,4/2,5/2,6/1,7/1}{\node[lab] at (\i,-3.2) {\c};}
+  \node[lab, anchor=east] at (0.35,-4.45) {\textbf{Kept}};
+  \foreach \i in {1,...,5}{\fill[cVote, rounded corners=1.2pt] (\i-0.42,-4.81) rectangle (\i+0.42,-4.09);}
+  \foreach \i in {6,7}{\draw[draw=neutral, line width=0.5pt, rounded corners=1.2pt] (\i-0.42,-4.81) rectangle (\i+0.42,-4.09);}
+  \node[sublab] at (6.5,-5.55) {dropped};
+  \node[sublab] at (3,-5.55) {at least two attempts hold the row};
+  \node[box, anchor=west, align=left, minimum height=1.5cm] (f) at (9.3,-4.45)
+    {\textbf{Short session}\\[2pt]{\scriptsize gets the kept rows and does only}\\{\scriptsize the last step of the question}};
+  \draw[flow] (7.75,-4.45) -- (f.west);
+\end{tikzpicture}
+\caption{The row-level vote, as a sketch. An orange cell means that the attempt holds the row.}
+\label{fig:rowvote}
+\end{figure}
+
+\textbf{Result.} The vote is possible when all three tables line up: 29 DAB questions and 16 KramaBench tasks.
+Elsewhere the plain adjudicator answers.
+
+\begin{itemize}
+  \item \textbf{KramaBench: the best rule of all.} 73.1\% (+3.5 points over one attempt, 12 tasks better and 3 worse,
+        $p=0.035$). On the 16 tasks: 68.8\% against 58.3\% for the adjudicator.
+  \item \textbf{DAB: the weakest rule.} 67.7\% (+1.3 points). On the 29 questions: 49.4\% against 62.1\% for the adjudicator.
+  \item \textbf{Why the two differ.} It is the same story as the answer vote. On DAB two attempts often share
+        the mistake, so they share the wrong rows too, and the vote keeps them. On KramaBench the wrong attempt
+        is usually alone.
+\end{itemize}
+
+% ------------------------------------------------------------------
+\subsection*{Part 3. A second alarm for answers that agree}
+
+\textbf{Why.} On DAB, 14 questions have three equal answers that are wrong. On KramaBench there are 18. The first
+alarm cannot see them. The self-check of Figure~\ref{fig:auroc} can: the third of the agreeing questions with
+the lowest self-check holds 7 of the 14 on DAB and 12 of the 18 on KramaBench.
+
+\textbf{How.} I sent this third (20 DAB questions, 26 KramaBench tasks) to a \emph{verify} session. It gets the three
+attempts and is told: they agree, but they may share a mistake; list what all three assume and never tested;
+test it on the data; keep the answer unless the data show a mistake.
+
+\textbf{Result} (Figure~\ref{fig:verify}). The self-check finds the right place: the doubted questions are much less
+accurate than the others. But the verify session cannot repair them. On DAB the accuracy of the doubted
+questions falls from 68.3\% to 61.7\% (1 better, 3 worse). On KramaBench it stays at 52.6\%. A second look by the
+same model, at an answer that three attempts share, changes right answers as often as wrong ones.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.083cm,y=0.5cm]
+  \foreach \v in {0,20,40,60,80,100}{
+    \draw[gridline] (\v,0.7) -- (\v,-6.7);
+    \node[sublab, anchor=north] at (\v,-6.75) {\v\%};
+  }
+  \node[lab, anchor=east, font=\sffamily\footnotesize\bfseries] at (-44,-1) {DAB};
+  \node[lab, anchor=east, font=\sffamily\footnotesize\bfseries] at (-44,-5) {KramaBench};
+  \foreach \y/\name in {0/{not doubted (41 questions)}, -1/{doubted (20), answer kept}, -2/{doubted (20), after verify},
+                        -4/{not doubted (52 tasks)}, -5/{doubted (26), answer kept}, -6/{doubted (26), after verify}}{
+    \node[lab, anchor=east] at (-2,\y) {\name};
+  }
+  \sbar{0}{83.7}{neutral}{83.7\%}  \sbar{-1}{68.3}{cOne}{68.3\%}  \sbar{-2}{61.7}{cRetry}{61.7\%}
+  \sbar{-4}{88.5}{neutral}{88.5\%} \sbar{-5}{52.6}{cOne}{52.6\%}  \sbar{-6}{52.6}{cRetry}{52.6\%}
+\end{tikzpicture}
+\caption{Questions where the three attempts agree. ``Doubted'' is the third with the lowest self-check.
+The self-check separates the groups well. The verify session does not raise the doubted group.}
+\label{fig:verify}
+\end{figure}
+
+% ------------------------------------------------------------------
+\subsection*{Part 4. A metamorphic test on the data}
+
+\textbf{Why.} All parts above need three attempts. A metamorphic test needs one. The idea comes from software
+testing: change the input in a way that must not change the output, and look if the output changes.
+
+\textbf{How} (Figure~\ref{fig:metamorph}). Many DAB columns hold one value in several written forms: a date in three
+formats, a name with and without spaces at the end, ``DOD'' and ``DoD''. I rewrite each value into \emph{another form
+that the same column already uses}. The meaning of the data stays the same. A program that handles the column as
+it is must handle the rewritten column too. Then I run the commands of the attempt again, without any change, on
+the original data and on the rewritten data, and compare the values of the answer. No model is called.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[box, minimum width=3.1cm, minimum height=1.0cm] (d1) at (0,0.85) {{\color{sub}\faDatabase}\hspace{0.5em}Data as it is};
+  \node[box, draw=cDiff, fill=cDiff!8, minimum width=3.1cm, minimum height=1.0cm] (d2) at (0,-0.85) {{\color{cDiff}\faDatabase}\hspace{0.5em}Data, rewritten};
+  \draw[flow] (d1.south) -- (d2.north);
+  \node[sublab, anchor=west, align=left] at (0.15,0) {same meaning,\\other writing};
+  \node[box, draw=cOne!75, fill=cOne!9, minimum width=3.6cm, minimum height=1.0cm] (c1) at (4.7,0.85) {{\color{cOne}\faTerminal}\hspace{0.5em}Commands of the attempt};
+  \node[box, draw=cOne!75, fill=cOne!9, minimum width=3.6cm, minimum height=1.0cm] (c2) at (4.7,-0.85) {{\color{cOne}\faTerminal}\hspace{0.5em}The same commands};
+  \node[box, minimum width=2.3cm, minimum height=1.0cm] (o1) at (9.0,0.85) {Answer values};
+  \node[box, minimum width=2.3cm, minimum height=1.0cm] (o2) at (9.0,-0.85) {Answer values};
+  \node[box, minimum width=2.5cm, minimum height=2.7cm, align=center] (cmp) at (12.6,0)
+    {\textbf{Compare}\\[5pt]{\color{cGood}\faCheck}\hspace{0.4em}{\scriptsize same: pass}\\[3pt]{\color{cBad}\faTimes}\hspace{0.4em}{\scriptsize changed: flag}};
+  \draw[flow] (d1.east) -- (c1.west);  \draw[flow] (d2.east) -- (c2.west);
+  \draw[flow] (c1.east) -- (o1.west);  \draw[flow] (c2.east) -- (o2.west);
+  \draw[flow] (o1.east) -- ++(0.55,0) |- ([yshift=0.5cm]cmp.west);
+  \draw[flow] (o2.east) -- ++(0.55,0) |- ([yshift=-0.5cm]cmp.west);
+\end{tikzpicture}
+\caption{The metamorphic test. The commands are the ones the session ran (Bash, Write, Edit), in the same
+order, in the same jail. Nothing is sent to a model.}
+\label{fig:metamorph}
+\end{figure}
+
+A scan of the DAB databases found 29 columns that can be rewritten, in 10 datasets:
+
+{\small
+\begin{tabularx}{\linewidth}{@{}p{2.3cm}rXrr@{}}
+\toprule
+Dataset & Columns & Example of a rewrite (both forms are in the column) & Attempts & Flagged \\
+\midrule
+crmarenapro & 13 & {\scriptsize\ttfamily 'Not Started'} $\leftrightarrow$ {\scriptsize\ttfamily 'Not Started\textvisiblespace\textvisiblespace'} (spaces at the end) & 32 & 0 \\
+imdb & 5 & {\scriptsize\ttfamily 'kW00001'} $\leftrightarrow$ {\scriptsize\ttfamily 'kw00001'} & 30 & 0 \\
+yelp & 3 & {\scriptsize\ttfamily 'August 01, 2016 at 03:44 AM'} $\leftrightarrow$ {\scriptsize\ttfamily '2016-08-01 03:44:00'} & 21 & 1 \\
+usaspending & 2 & {\scriptsize\ttfamily 'DOD'} $\leftrightarrow$ {\scriptsize\ttfamily 'DoD'} & 30 & 1 \\
+cve & 1 & {\scriptsize\ttfamily 'd-link'} $\leftrightarrow$ {\scriptsize\ttfamily 'D-Link'} & 30 & 1 \\
+krama & 1 & {\scriptsize\ttfamily '2002/10/20'} $\leftrightarrow$ {\scriptsize\ttfamily '2002-10-20'} & 30 & 0 \\
+googlelocal & 1 & {\scriptsize\ttfamily 'September 03, 2020 at 04:15 PM'} $\leftrightarrow$ {\scriptsize\ttfamily '2020-09-03 16:15:00'} & 12 & 0 \\
+stockindex & 1 & {\scriptsize\ttfamily '31 Dec 1986, 00:00'} $\leftrightarrow$ {\scriptsize\ttfamily 'December 31, 1986 at 12:00 AM'} & 9 & 0 \\
+music\_brainz & 1 & {\scriptsize\ttfamily 'English'} $\leftrightarrow$ {\scriptsize\ttfamily 'ENGLISH'} & 9 & 0 \\
+PANCANCER & 1 & {\scriptsize\ttfamily 'ann arbor'} $\leftrightarrow$ {\scriptsize\ttfamily 'Ann Arbor'} & 9 & 0 \\
+\midrule
+All & 29 & & 212 & 3 \\
+\bottomrule
+\end{tabularx}}
+
+\smallskip
+\textbf{Result} (Figure~\ref{fig:mmresult}). I ran 219 attempts again on both versions of the data. For 212 of them I
+could find the step that prints the answer. In \textbf{209 of the 212 the answer stays the same}. The three flagged
+attempts are not real: in each of them a common word of the answer (``found'', ``only'', the number 22) was
+printed by chance in one run and not in the other. In 39 attempts the output of the answer step did change (other
+date strings, another row order), and the values of the answer still stayed.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.064cm,y=0.6cm]
+  \fill[cGood!55, rounded corners=1.2pt] (0,-0.35) rectangle (208.6,0.35);
+  \fill[cBad, rounded corners=0.6pt] (209.4,-0.35) rectangle (211.6,0.35);
+  \fill[neutral, rounded corners=1.2pt] (212.4,-0.35) rectangle (219,0.35);
+  \node[lab] at (104,0) {\textbf{209} attempts: the answer does not change};
+  \draw[draw=sub, line width=0.4pt] (210.5,0.4) -- (210.5,0.85) -- (196,0.85);
+  \node[lab, anchor=east] at (195.5,0.85) {3 flagged \textcolor{sub}{\scriptsize (word matches, not real changes)}};
+  \draw[draw=sub, line width=0.4pt] (215.7,-0.4) -- (215.7,-0.85) -- (196,-0.85);
+  \node[lab, anchor=east] at (195.5,-0.85) {7 without an answer step to compare};
+\end{tikzpicture}
+\caption{The metamorphic test on 219 Haiku attempts of the 10 datasets.}
+\label{fig:mmresult}
+\end{figure}
+
+\textbf{What this means.} It is a negative result, and a useful one. The programs of the agent do not depend on
+how a value is written. Haiku parses the three date formats and folds the case. So the silent failures on DAB are
+not format errors. They are errors of \emph{meaning}: which rows belong to the result, which join is right, how to
+read the question. A fixed rule cannot see such errors, because the wrong program is as well-formed as the right one. This
+explains why our rule checkers found nothing (Section~\ref{sec:before}), and it agrees with
+Figure~\ref{fig:causes}: most splits are about which rows are used.
+
+One caution: I tested two kinds of rewrite (date formats, and case or spacing). Other kinds, for example a
+number written in words, are not covered.
+
+% ------------------------------------------------------------------
+\subsection*{Part 5. Notes from the splits}
+
+\textbf{Why.} What explains a split is often a fact about the data: this join drops rows, this column has three
+date formats. Such a fact holds for the other questions on the same data too. If the first attempt knows it, it
+may not make the mistake.
+
+\textbf{How.} A small model reads each differential report and writes up to three facts about the data. Each fact
+has to quote values from the report. A first attempt on \emph{another} question of the same dataset gets these facts
+in its prompt (the facts from its own question are left out). It is told that nobody has verified them. Two
+real notes for yelp:
+
+\quotebox{%
+-- The review table's date column is written in several formats, for example ``March 03, 2016 at 03:45 AM'',
+``09 Jun 2016, 12:46'' and ``2016-03-13 00:55:00''. Dates must be parsed into one format before filtering by date range,
+or records will be silently dropped or misdated.\\[3pt]
+-- Many review rows reference a business\_ref that has no matching row in the business table. Any join from reviews
+to businesses on business\_ref silently drops those reviews (346 versus 778 here).}
+
+The 40 DAB reports gave 87 facts, and the 26 KramaBench reports gave 51.
+
+\textbf{Result.} No gain. I stopped the runs at their cost limit, so they cover the first datasets only.
+
+{\small
+\begin{tabularx}{\linewidth}{@{}Xrrrrr@{}}
+\toprule
+One attempt, with and without the notes & Questions & Without & With & Better / worse & $p$ \\
+\midrule
+DAB & 39 & 56.4\% & 53.0\% & 3 / 6 & 0.51 \\
+KramaBench & 47 & 63.8\% & 61.0\% & 4 / 7 & 0.55 \\
+\bottomrule
+\end{tabularx}}
+
+\smallskip
+The notes are true and they read well. The agent still does not do better with them. This is the same as with
+the data profile in Section~\ref{sec:before}: general knowledge about the data, given before the work, does
+not change what the agent does. An earlier form of notes (written from whole sessions, one run) gave +2.0
+points, which is inside the noise.
+
+% ------------------------------------------------------------------
+\subsection*{All parts side by side}
+
+Figure~\ref{fig:extensions} puts the last step with each new part on one scale.
+
+\begin{itemize}
+  \item \textbf{No new part beats the plain adjudicator on both benchmarks.} On the two together: adjudicate 71.4\%,
+        with the report 71.2\%, row-level vote 70.4\%, second alarm 70.7\%.
+  \item \textbf{Two results are worth a new test:} the report on two-against-one splits (better on both benchmarks),
+        and the row-level vote on KramaBench.
+  \item \textbf{Two results explain the method:} most splits are about which rows are used
+        (Figure~\ref{fig:causes}), and the attempts pass the metamorphic test (Figure~\ref{fig:mmresult}). So the
+        errors are about meaning, and that is the kind of error that a second look at the data can repair and a
+        fixed rule cannot.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.62cm,y=0.5cm]
+  \foreach \v/\t in {-2/{\textminus 2},0/0,2/{+2},4/{+4},6/{+6},8/{+8},10/{+10}}{
+    \draw[gridline] (\v,0.6) -- (\v,-13.6);
+    \node[sublab, anchor=north] at (\v,-13.65) {\t};
+  }
+  \draw[zeroline] (0,0.6) -- (0,-13.6);
+  \node[sublab, anchor=north] at (4,-14.4) {gain over one attempt, in points of pass@1 (line: 95\% interval)};
+  \foreach \y/\grp/\base in {0/{DAB}/{101 questions}, -5/{KramaBench}/{104 tasks}, -10/{Both}/{205 questions}}{
+    \node[lab, anchor=east, font=\sffamily\footnotesize\bfseries] at (-8.3,\y-0.3) {\grp};
+    \node[sublab, anchor=east] at (-8.3,\y-1.0) {\base};
+  }
+  \foreach \y/\name/\v/\lo/\hi/\col/\txt in {
+      0/{adjudicate}/5.0/1.0/8.9/cAdj/{\textbf{+5.0}},
+     -1/{+ differential report}/4.0/0.0/7.9/cDiff/{+4.0},
+     -2/{row-level vote}/1.3/-2.6/5.3/cVote/{+1.3},
+     -3/{+ second alarm}/3.6/-1.3/8.6/cRetry/{+3.6},
+     -5/{adjudicate}/1.9/-0.6/4.5/cAdj/{+1.9},
+     -6/{+ differential report}/2.6/-0.3/5.4/cDiff/{+2.6},
+     -7/{row-level vote}/3.5/1.0/6.4/cVote/{\textbf{+3.5}},
+     -8/{+ second alarm}/1.9/-0.6/4.8/cRetry/{+1.9},
+    -10/{adjudicate}/3.4/1.1/5.7/cAdj/{\textbf{+3.4}},
+    -11/{+ differential report}/3.3/0.8/5.7/cDiff/{+3.3},
+    -12/{row-level vote}/2.4/0.0/4.7/cVote/{+2.4},
+    -13/{+ second alarm}/2.8/0.0/5.5/cRetry/{+2.8}}{
+    \node[lab, anchor=east] at (-2.6,\y) {\name};
+    \dotrow{\y}{\v}{\lo}{\hi}{\col}
+    \node[lab, anchor=west] at (10.5,\y) {\txt};
+  }
+\end{tikzpicture}
+\caption{The last step with the new parts. ``Row-level vote'' uses the vote where the rows line up for all three
+attempts (29 DAB questions, 16 KramaBench tasks) and the adjudicator elsewhere.}
+\label{fig:extensions}
+\end{figure}
+
+
+My reading: the gain comes from the alarm and from going back to the data. More machinery at the last step
+tells us \emph{why} the method works and where it fails. It does not add points yet. For the final report this is
+still useful. We can say that the simple method held against five stronger-looking versions of itself.
+
 \section{What did not help}
+\label{sec:nohelp}
 
 \begin{figure}[H]
 \centering
@@ -473,8 +1540,8 @@ both benchmarks, and the vote helps on only one.
   \draw[zeroline] (0,0.5) -- (0,-5.5);
   \node[sublab, anchor=north] at (1,-6.15) {change against one normal attempt, in points of pass@1};
   \foreach \y/\name/\note/\v/\col/\t/\side/\off in {
-     0/{Checklist of rules for messy data}/{in the prompt}/-2.4/cOne/{\textminus 2.4}/east/-0.12,
-    -1/{``Do it in SQL first''}/{in the prompt}/-1.9/cOne/{\textminus 1.9}/east/-0.12,
+     0/{Checklist of rules for messy data}/{in the prompt}/-2.5/cOne/{\textminus 2.5}/east/-0.12,
+    -1/{``Do it in SQL first''}/{in the prompt}/-2.0/cOne/{\textminus 2.0}/east/-0.12,
     -2/{More thinking}/{one attempt, high effort}/-0.5/cOne/{\textminus 0.5}/east/-0.12,
     -3/{``Do it in pandas first''}/{in the prompt}/1.0/cOne/{+1.0}/west/0.12,
     -4/{Notes from sessions on other questions}/{one run only}/2.0/cOne/{+2.0}/west/0.12,
@@ -528,6 +1595,7 @@ thinking budget). With 39 questions, none of the differences between the bars is
 \end{figure}
 
 \section{Limits you should know}
+\label{sec:limits}
 
 \begin{itemize}
   \item \textbf{One agent model.} The pipeline was run with Haiku only. For Sonnet I only checked the alarm
@@ -542,15 +1610,35 @@ thinking budget). With 39 questions, none of the differences between the bars is
         76.7\% for the pipeline. The gain is the same (+5.4 points, $p=0.019$).
   \item \textbf{The baseline moves between runs.} Five runs give 65.3, 65.3, 68.3, 58.4 and 64.4\%. The mean
         of the five is 64.4\%. I always compare the pipeline with the attempts it was built from.
+  \item \textbf{The numbers are small.} Five points on DAB are five questions. The intervals are wide, and the
+        result on KramaBench alone is not significant.
+  \item \textbf{14 DAB questions stay invisible.} Their three attempts agree and are wrong. The second alarm finds
+        half of them and cannot repair them (Section~\ref{sec:tech}).
+  \item \textbf{The new parts were tested once.} The rule ``report only when it shows a difference'' and the
+        row-level vote on KramaBench were not tested on new attempts.
+  \item \textbf{The evidence tables come from a model.} The session that saves the rows of an attempt gave the
+        answer of the attempt again in 102 of 120 cases on DAB. In the other cases its rows may be incomplete.
+        The report says so.
 \end{itemize}
 
+\subsection*{A fair objection}
+
+The method does not make one run better. It needs several runs, and inside one run nothing changes.
+I think this is the honest state of the project, and the document gives the reason. Checks inside one run did
+not work (Section~\ref{sec:before}), and the metamorphic test shows why: the errors are choices that look fine,
+not mistakes of form (Section~\ref{sec:tech}). One run has no way to see such a choice as wrong. A second and a
+third run can, because they often choose in another way. So the method does not repair the agent. It tells us
+\emph{when to doubt it}, and this is the problem of silent failures.
+
 \section{What I think we can claim}
+\label{sec:claims}
 
 \begin{enumerate}
   \item Disagreement between repeated attempts is a cheap alarm for silent failures. It works for two models
         and two benchmarks, with no rules about the data.
-  \item Spending one more session on the alarmed questions, to check the split on the data, beats spending the
-        same money on more votes (DAB) and is positive on both benchmarks.
+  \item Spending one more session on the alarmed questions, to check the split on the data, is positive on both
+        benchmarks. On DAB it is better than a vote ($+$4.5 points, $p=0.09$). On KramaBench the vote is a little
+        better. So we should say ``better than one attempt'', not ``better than a vote''.
   \item A small model with this pipeline comes close to a model that costs 17 times more per attempt.
 \end{enumerate}
 
@@ -559,16 +1647,91 @@ Self-Consistency (an LLM picks among answers, without going back to the data), C
 (selection among many patches on SWE-bench), DS-STAR (a verifier inside one run), and ``Fail Loudly'' (silent
 errors in data agents). We should cite them.
 
+For the five technical parts I ran a search on arXiv on 5 December. The table lists what came closest.
+\textbf{I have not read all of these papers closely. Please open each one before we cite it}, above all the ones
+marked with a star, which are from 2026 and which I could not check.
+
+{\small
+\begin{tabularx}{\linewidth}{@{}p{3.0cm}XX@{}}
+\toprule
+Our part & Closest work found & What is different here \\
+\midrule
+Agreement as an alarm, adjudication & Universal Self-Consistency; Atomic Self-Consistency (arXiv 2405.13131);
+  Fine-Grained Self-Consistency (2407.02056) & They choose or merge among the answers. They do not go back to the data. \\
+\addlinespace
+Row-level vote & SIRIUS-SQL (2606.01246)*; Query and Conquer (2503.24364)* & Agreement on cells is used there to pick one
+  candidate. I found no vote that builds one table from keyed rows. \\
+\addlinespace
+Differential report & RATest (1904.04467); APEL (2205.12422); BigSift (SoCC 2017); DPC (2604.15163)* &
+  They explain the difference between two queries with small example data. Ours compares the rows of three agent runs. \\
+\addlinespace
+Metamorphic test & MT-Teql (2012.11163); Dr.Spider; SQLHD (2512.22250)* & They rewrite the question or the schema.
+  I found none that rewrites stored values and runs the same program again. \\
+\addlinespace
+Notes from the splits & Tk-Boost (2602.13521)*; MIRA (2608.06950)*; AgentSM (2601.15709)*; a study of memory in
+  Text-to-SQL (2608.07213)* & A crowded area. Our source of notes (rows that separate attempts) is new, and the result is negative. \\
+\bottomrule
+\end{tabularx}}
+
+\section{A possible outline for our final report}
+\label{sec:outline}
+
+This follows the flow that Minhyeok proposed. First, three sentences that I would not write, because the
+data do not support them:
+
+\begin{itemize}
+  \item ``Running the agent several times reduces randomness, and this raises the score.'' A vote over the same
+        attempts gives +0.5 points on DAB. The gain needs the step that goes back to the data.
+  \item ``Adjudication is better than a vote.'' It is on DAB ($+$4.5 points, $p=0.09$). On KramaBench the vote
+        is a little better.
+  \item ``The new technical parts improve the method.'' None of them does on both benchmarks.
+\end{itemize}
+
+The table gives, for each part, the message in one sentence and where the material is in this document.
+
+{\small
+\begin{tabularx}{\linewidth}{@{}p{3.1cm}Xp{4.4cm}@{}}
+\toprule
+Part of the report & Message & Material \\
+\midrule
+1. Problem and baseline & Data agents fail silently. Haiku gets 66.3\% on DAB, and the same baseline moves by
+   10 points between runs. & Section~\ref{sec:setup}; Figures~\ref{fig:noise}, \ref{fig:taxonomy} \\
+\addlinespace
+2. What we tried first & The intent card warns on right runs as often as on wrong ones. Checks on the data fix the
+   questions they target, and the total does not move. & Section~\ref{sec:before}; Figure~\ref{fig:warn} \\
+\addlinespace
+3. The method & Disagreement between attempts is an alarm. On an alarm, one session goes back to the data. &
+   Section~\ref{sec:idea}; Figures~\ref{fig:pipeline}, \ref{fig:alarm}, \ref{fig:auroc}, \ref{fig:example} \\
+\addlinespace
+4. Main results & +5.0 points on DAB. A vote gives nothing there. The gain holds on new attempts and is positive
+   on a second benchmark. & Sections~\ref{sec:dab} to \ref{sec:krama}; Figures~\ref{fig:hero}, \ref{fig:gains},
+   \ref{fig:splits}, \ref{fig:ablation}, \ref{fig:cost}, \ref{fig:replication}, \ref{fig:krama} \\
+\addlinespace
+5. Analysis & Five technical additions do not beat the simple method. Most splits are about which rows are
+   used, and the errors are about meaning. & Section~\ref{sec:tech}; Figures~\ref{fig:causes}, \ref{fig:effect},
+   \ref{fig:mmresult}, \ref{fig:extensions} \\
+\addlinespace
+6. Limits and related work & One model, several runs for one question, small numbers. &
+   Sections~\ref{sec:limits}, \ref{sec:claims} \\
+\bottomrule
+\end{tabularx}}
+
+
 \subsection*{Where things are}
 
 {\small
-\begin{tabularx}{\linewidth}{@{}lX@{}}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
 \toprule
 Branch & \code{adjudicate} \\
 Run a condition & \code{experiments/live\_probe.py} with \code{--conditions adjudicate}, \code{DAB\_EFFORT=high} \\
 Agreement judge & \code{experiments/answer\_agreement.py} \\
 Tables in this note & \code{experiments/exp\_final.py}, \code{exp\_pool.py}, \code{exp\_replication.py}; outputs in \code{experiments/results/} \\
 KramaBench & \code{experiments/kramabench\_live.py} (setup), \code{experiments/krama\_grade.py} (grader) \\
+New parts & \code{dabcheck/diffwit.py} (rows behind a split, row-level vote), \code{dabcheck/metamorph.py} and
+\code{experiments/exp\_metamorph.py} (metamorphic test), \code{experiments/exp\_alarm.py}, \code{exp\_resolve.py},
+\code{make\_witness\_notes.py} \\
+This document & \code{docs/report/report.tex} (PDF), \code{docs/report/REPORT.md} (the same as text), 
+\code{docs/report/figures/} (each figure as PNG and PDF). How to build them: \code{docs/report/README.md} \\
 Plan and status & \code{docs/EXPERIMENT\_PLAN.md} \\
 \bottomrule
 \end{tabularx}}
@@ -639,6 +1802,19 @@ the sign test on them. The mark in front is my reading of the row:
 \mkPos  & Both: majority vote over 3 attempts & 205 q & 68.0 & 70.1 & $+$2.1 & 22 / 10 & 0.050 \\
 \mkGood & \textbf{Both: the pipeline} & 205 q & 68.0 & \textbf{71.4} & $\mathbf{+3.4}$ & 24 / 8 & 0.007 \\
 \mkGood & Both: stop early, then adjudicate & 205 q & 68.0 & 71.2 & $+$3.3 & 27 / 10 & 0.008 \\
+\grp{H. New technical parts at the last step (5 December)}
+\mkGood & DAB: adjudicate with the differential report & 101 q & 66.3 & 70.3 & $+$4.0 & 13 / 4 & 0.049 \\
+\mkPos  & KramaBench: adjudicate with the differential report & 104 q & 69.6 & 72.1 & $+$2.6 & 12 / 4 & 0.077 \\
+\mkGood & Both: adjudicate with the differential report & 205 q & 68.0 & 71.2 & $+$3.3 & 25 / 8 & 0.005 \\
+\mkPos  & DAB: row-level vote, adjudicate where rows do not line up & 101 q & 66.3 & 67.7 & $+$1.3 & 10 / 6 & 0.45 \\
+\mkGood & KramaBench: row-level vote, adjudicate elsewhere & 104 q & 69.6 & 73.1 & $+$3.5 & 12 / 3 & 0.035 \\
+\mkGood & Both: row-level vote, adjudicate elsewhere & 205 q & 68.0 & 70.4 & $+$2.4 & 22 / 9 & 0.029 \\
+\mkPos  & DAB: pipeline plus the second alarm (verify) & 101 q & 66.3 & 70.0 & $+$3.6 & 16 / 7 & 0.093 \\
+\mkBad  & \quad verify alone, on the 20 doubted questions & 20 q & 68.3 & 61.7 & $-$6.7 & 1 / 3 & 0.63 \\
+\mkFlat & \quad verify alone, KramaBench, 26 doubted tasks & 26 q & 52.6 & 52.6 & 0.0 & 1 / 1 & 1.00 \\
+\mkFlat & DAB: adjudicate with generic derived tables (24 split questions) & 24 q & 70.8 & 68.1 & $-$2.8 & 0 / 2 & 0.50 \\
+\mkBad  & DAB: one attempt with notes from the splits (stopped early) & 39 q & 56.4 & 53.0 & $-$3.4 & 3 / 6 & 0.51 \\
+\mkBad  & KramaBench: one attempt with notes from the splits (stopped early) & 47 q & 63.8 & 61.0 & $-$2.8 & 4 / 7 & 0.55 \\
 \end{longtable}}
 
 \vspace{-4pt}
@@ -657,6 +1833,9 @@ Disagreement as an alarm, Haiku on KramaBench & 78 agree: 76.5\% right. 26 disag
 Answer-time fork on recorded answers & Fires on 8 of 617 answers, all from one question. Too rare to matter. \\
 Step warnings on reference solutions & KramaBench: 0 tasks. BIRD Mini-Dev: 8 of 500 questions (1.7\%). Few false alarms. \\
 Reference: Sonnet, one attempt, DAB & 73.0\%, at about 17 times the cost of one Haiku attempt. Not rerun. \\
+Alarm as a ranking of attempts (AUROC), DAB / KramaBench & Agreement 0.70 / 0.63. Self-check 0.67 / 0.75. Both 0.75 / 0.75. Rule warnings 0.56 / 0.54. \\
+Differential report: what the program can do & Rows lined up on 38 of 40 (DAB) and 24 of 26 (KramaBench). A difference found on 32 and 18. \\
+Metamorphic test, 219 attempts on rewritten data & The answer stays for 209 of 212. The 3 others are word matches. \\
 \bottomrule
 \end{tabularx}}
 
@@ -664,6 +1843,36 @@ Reference: Sonnet, one attempt, DAB & 73.0\%, at about 17 times the cost of one 
 {\footnotesize\sffamily\color{sub}
 Notes. Rows in A are small and came first. They pointed us to the idea, and they are not evidence by themselves.
 ``Runs'' means the size is counted in sessions, not in questions. The vote over 5 is compared with the mean of
-five attempts (64.4\%). In E every question is adjudicated, so the rows there do not use the alarm.}
+five attempts (64.4\%). In E every question is adjudicated, so the rows there do not use the alarm.
+In H, ``before'' for the row with 24 questions is the plain adjudicator on the same questions; the two rows with
+notes were stopped at the cost limit, so they cover the first datasets only.}
+
+\section*{Appendix: the words I use}
+
+{\footnotesize\sffamily
+\begin{tabularx}{\linewidth}{@{}p{3.2cm}X@{}}
+\toprule
+Word & Meaning in this document \\
+\midrule
+Attempt & One full session of the agent on one question, from the prompt to the final answer \\
+Session & One run of Claude Code. An attempt is a session. The adjudicator is a session too. \\
+Pass@1 & The share of attempts that the grader accepts. For a question: 0, 1/3, 2/3 or 1 with three attempts. \\
+Agree / split & The three attempts give the same final answer, or not. Judged by a small model from the answers alone. \\
+Two against one & A split where two attempts give the same answer and the third another one \\
+Adjudicator & The extra session on a split. It reads the three attempts, checks the split on the data, and answers. \\
+Vote & Take the answer that most attempts give. With three different answers, the first attempt is taken. \\
+Stop early & Run two attempts. Run the third, and then the adjudicator, only when the two disagree. \\
+Up / down & The number of questions whose score is higher or lower than with one attempt \\
+Sign test & A test on up and down only. It asks: could this many more ups than downs be chance? \\
+95\% interval & From a bootstrap over questions: the range in which the number falls in 95\% of the resamples \\
+AUROC & How well a signal ranks right attempts before wrong ones. 0.5 is a coin, 1.0 is perfect. \\
+Self-check & The same model reads the question and one answer, and says how sure it is that the answer is right \\
+Evidence table & The rows that the answer of an attempt is computed from, saved before its last step \\
+Separating rows & Rows that some attempts hold and others do not \\
+Differential report & The text that the program writes about the separating rows, the different values and the raw records \\
+Row-level vote & Keep the rows that at least two attempts hold, then do the last step of the question on them \\
+Metamorphic test & Rewrite the data into another form with the same meaning, run the same program, and look if the answer changes \\
+\bottomrule
+\end{tabularx}}
 
 \end{document}

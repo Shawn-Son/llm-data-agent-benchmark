@@ -26,6 +26,19 @@ Conditions, everything else identical:
                  the adjudicating session can check the attempts against values already read and checked on the data
   adjprobe       as adjudicate, and the hooks send the probes' defect warnings (a filter that misses near spellings, keys
                  that do not match, a number cut by a pattern, unparsed dates); card rules and fork notices stay muted
+  adjderived     as adjudicate, plus the generic derived tables of dabcheck.derive (nothing written for the dataset)
+  evidence       not an answer to the question: the session gets ONE earlier attempt (trial t of the condition reads
+                 trial t of DAB_ATTEMPTS), re-runs its final computation unchanged and saves the rows the answer is
+                 computed from as work/evidence.csv. Input of experiments/diff_evidence.py; its grade means nothing
+  adjdiff        as adjudicate, plus the differential report of experiments/diff_evidence.py for the question (from
+                 DAB_DIFFS, by default <DAB_LIVE>/diffs/<dataset>/q<N>.md): the rows that separate the attempts' evidence
+                 tables and their raw records in the data
+  consensus      the row-level vote: the session gets the three attempts and consensus.csv, the rows most attempts hold
+                 with the values most of them give (experiments/diff_evidence.py, DAB_CONSENSUS), and only applies
+                 the question's last step (ranking, count, sum, ...) to these rows
+  verify         for questions whose three attempts AGREE but whose answer a self-check doubts (experiments/exp_alarm.py):
+                 the session gets the three attempts, looks for a mistake they share, checks it on the data, and keeps
+                 the answer unless the data show it is wrong
   adjudicate     as probe-silent, with three earlier attempts at the question in the prompt (their steps and answers,
                  from DAB_ATTEMPTS, by default runs-derived/probe-silent trials 1-3; never whether they passed): the
                  session finds where the attempts diverge, checks that point on the data, and gives its own answer
@@ -55,7 +68,7 @@ DERIVED_GENERIC = ROOT / 'derived-generic'   # the same from dabcheck.derive (ex
 
 
 def derived_dir(condition: str, ds: str):
-    d = {'tools': DERIVED, 'adjtools': DERIVED, 'derived': DERIVED_GENERIC, 'full': DERIVED_GENERIC, 'all': DERIVED_GENERIC}.get(condition)
+    d = {'tools': DERIVED, 'adjtools': DERIVED, 'derived': DERIVED_GENERIC, 'full': DERIVED_GENERIC, 'all': DERIVED_GENERIC, 'adjderived': DERIVED_GENERIC}.get(condition)
     return d / ds if d is not None and (d / ds / 'derived.sqlite').exists() else None
 CLAUDE = Path(os.environ.get('CLAUDE_BIN', Path.home() / '.local/bin/claude')).resolve()
 PY = Path(sys.executable)
@@ -63,9 +76,12 @@ VENV = PY.parent.parent
 MODEL = os.environ.get('DAB_AGENT_MODEL', 'claude-haiku-5-5')     # the agent's model (claude -p --model)
 CARD_MODEL = 'claude-haiku-5-5'      # cards are written once per question and shared by every agent model
 EMPTY = ROOT / 'empty'                    # an empty file to mask profile scripts with
-CONDITIONS = ('probe', 'probe-answer', 'probe-silent', 'tools', 'propose', 'derived', 'full', 'profile', 'forks', 'all', 'adjudicate', 'adjprobe', 'adjtools', 'notes', 'checklist', 'sqlfirst', 'pyfirst')
+CONDITIONS = ('probe', 'probe-answer', 'probe-silent', 'tools', 'propose', 'derived', 'full', 'profile', 'forks', 'all', 'adjudicate', 'adjprobe', 'adjtools', 'adjderived', 'adjdiff', 'evidence', 'verify', 'consensus', 'notes', 'checklist', 'sqlfirst', 'pyfirst')
+ADJ = ('adjudicate', 'adjprobe', 'adjtools', 'adjderived', 'adjdiff')      # conditions that read the three attempts
 ATTEMPTS = Path(os.environ.get('DAB_ATTEMPTS', ROOT / 'runs-derived' / 'probe-silent'))   # the attempts the adjudicate condition reads
 ATTEMPT_TRIALS = tuple(int(x) for x in os.environ.get('DAB_ATTEMPT_TRIALS', '1,2,3').split(','))   # which trials of ATTEMPTS it reads
+CONSENSUS = Path(os.environ.get('DAB_CONSENSUS', ROOT / 'consensus'))      # <dataset>/q<N>.csv from experiments/diff_evidence.py (condition consensus)
+DIFFS = Path(os.environ.get('DAB_DIFFS', ROOT / 'diffs'))      # <dataset>/q<N>.md from experiments/diff_evidence.py (condition adjdiff)
 PROFILES = ROOT / 'profiles'      # per dataset: <ds>.md from experiments/make_profiles.py (conditions profile and all)
 PROPOSER_MODEL = os.environ.get('DABCHECK_PROPOSER_MODEL', 'claude-opus-5-5')
 FULL_MUTE = 'window,as_of,rank,aggregate'   # experiments/results/replay_derived.md: these card-rule warnings fired on passing sessions
@@ -105,9 +121,12 @@ def prompt(ds: str, q: int, condition: str = '') -> str:
         text += MONGO_NOTE
     if derived_dir(condition, ds): text += '\n\n' + (derived_dir(condition, ds) / 'README.md').read_text()
     if condition in ('profile', 'all') and (PROFILES / f'{ds}.md').exists(): text += '\n\n' + (PROFILES / f'{ds}.md').read_text()
-    if condition in ('adjudicate', 'adjprobe', 'adjtools'): text += '\n\n' + attempts_block(ds, q, trials=ATTEMPT_TRIALS)
+    if condition in ADJ: text += '\n\n' + attempts_block(ds, q, trials=ATTEMPT_TRIALS)
+    if condition == 'verify': text += '\n\n' + attempts_block(ds, q, trials=ATTEMPT_TRIALS, head=VERIFY)
+    if condition == 'consensus': text += '\n\n' + attempts_block(ds, q, trials=ATTEMPT_TRIALS, head=consensus_note(ds, q))
+    if condition == 'adjdiff' and (DIFFS / ds / f'q{q}.md').exists(): text += '\n\n' + DIFF_NOTE + '\n\n' + (DIFFS / ds / f'q{q}.md').read_text().strip()
     if condition in STYLE: text += '\n\n' + STYLE[condition]
-    notes = ROOT / 'notes' / ds / f'q{q}.md'
+    notes = ROOT / os.environ.get('DAB_NOTES', 'notes') / ds / f'q{q}.md'      # DAB_NOTES: another notes folder (make_witness_notes.py)
     if condition == 'notes' and notes.exists() and notes.read_text().strip():
         text += ('\n\nNOTES ON THIS DATA. Agents that worked on other questions over these databases wrote down what they found out about '
                  'the data. Nobody has verified the notes, and some may be wrong or may not matter for this question. Where a note bears on '
@@ -144,9 +163,63 @@ ADJUDICATE = ('EARLIER ATTEMPTS. Three independent attempts at this question are
               'the answer.')
 
 
-def attempts_block(ds: str, q: int, trials=(1, 2, 3), per_step: int = 900, per_attempt: int = 9000) -> str:
+VERIFY = ('EARLIER ATTEMPTS. Three independent attempts at this question are below, each with the steps it ran and its answer. '
+          'They give the same answer. Nobody has checked it, and agreement does not make it right: the three may share a mistake. '
+          'Work like this:\n'
+          '1. List what the three attempts have in common and never tested: their reading of the question, the tables and columns '
+          'they chose, their filter values, join keys, the way they parse text, dates and numbers, and what they left out.\n'
+          '2. Test each of these on the data with your own queries (the distinct values near a filter value, keys that find no '
+          'partner, raw strings behind parsed numbers, rows dropped by each step). Also read the question again word by word '
+          'and check that the answer has the form and the scope it asks for.\n'
+          '3. Keep the attempts\' answer unless the data show a mistake. If you find one, correct it and recompute.\n'
+          '4. Give the final answer to the question, in the form the question asks for. Do not describe the attempts in the answer.')
+def consensus_note(ds: str, q: int) -> str:
+    stats = json.loads((CONSENSUS / ds / f'q{q}.json').read_text()) if (CONSENSUS / ds / f'q{q}.json').exists() else {}
+    kept = sum(v for k, v in stats.items() if k != 'dropped')
+    return ('ROWS BY MAJORITY. Three independent attempts at this question are below, each with the steps it ran and its answer. Their answers '
+            'differ. A program lined up the rows each attempt computed its answer from and voted row by row: the file consensus.csv in the '
+            f'working directory holds the {kept} rows that at least two of the three attempts include, each with the value most of them give '
+            f"(column held_by names the attempts that include the row). {stats.get('dropped', 0)} rows that only one attempt includes were left out. "
+            'Nobody has checked the attempts, and the program does not know which is right.\n'
+            '1. Read consensus.csv and the attempts\' last steps to see what the rows are and which last step the question asks for '
+            '(a ranking, a top-N, a count, a sum, an average, a share, one selected row).\n'
+            '2. Apply that last step to the rows of consensus.csv. Do not rebuild the row set from the databases, and do not add or remove '
+            'rows. If the last step needs a value that the file lacks, look it up in the databases for the rows in the file only.\n'
+            '3. Give the final answer to the question, in the form the question asks for. Do not describe the attempts or the file in the answer.')
+
+
+DIFF_NOTE = ('DIFFERENTIAL REPORT. A program re-ran the final computation of each attempt, saved the rows its answer is computed from, '
+             'lined the three row sets up by their key and compared them. The report below lists the rows that separate the attempts and, '
+             'where the program found them, the raw records of those rows in the data. The program does not know which attempt is right, '
+             'and a row set is incomplete where the re-run did not reproduce its attempt (the report says so). Start your check from '
+             'these rows: for each group of separating rows, decide on the data whether the rows belong in the result. Then go through '
+             'the steps for whatever the report does not cover.')
+EVIDENCE = ('EVIDENCE TABLE FOR AN EARLIER ATTEMPT. One earlier attempt at this question is below: the steps it ran and its answer. '
+            'Nobody has checked it. You are NOT asked to answer the question, and you must not correct or improve the attempt, even '
+            'where you think it is wrong. Your task is to make the rows behind its answer visible:\n'
+            '1. Re-run the attempt\'s final computation the way the attempt did it: the same tables, filters, joins, parsing and reading '
+            'of the question. Reuse its code.\n'
+            '2. Save as evidence.csv in the working directory the rows its answer is computed from:\n'
+            '   - one row per record or entity that passes the attempt\'s filters and joins, taken BEFORE the last aggregation, ranking or '
+            'top-N cut. For "the top 5 by X" write every candidate with its X, not only the five. For a count, sum, average or share '
+            'write the rows that are counted or averaged, with the value used for each. For one looked-up value write the row(s) it is read from.\n'
+            '   - columns: first the identifying columns as they are written in the data (ids, names, dates; do not reformat them), then '
+            'the values the answer uses. If only some of the rows end up in the final answer (a top-N, a maximum), add a column in_answer '
+            'with 1 for those rows and 0 for the others.\n'
+            '   - a header line, comma separated, at most 20000 rows (if there are more: the rows with in_answer = 1 first, then the first rows in order).\n'
+            '3. Check that the re-run gives the attempt\'s answer again.\n'
+            'Finish with one line: EVIDENCE: <number of rows> rows; REPRODUCED or NOT REPRODUCED (and why not).')
+
+
+def evidence_block(ds: str, q: int, trial: int) -> str:
+    """One earlier attempt in full (its code is needed to re-run it), with the task of saving its evidence rows."""
+    body = attempts_block(ds, q, trials=(trial,), per_step=8000, per_attempt=40000, head=EVIDENCE)
+    return body.replace('===== ATTEMPT A =====', '===== THE ATTEMPT =====').replace('ANSWER OF ATTEMPT A:', 'ANSWER OF THE ATTEMPT:')
+
+
+def attempts_block(ds: str, q: int, trials=(1, 2, 3), per_step: int = 900, per_attempt: int = 9000, head: str = '') -> str:
     """The steps and answers of earlier sessions of this question, without any grading."""
-    parts = [ADJUDICATE]
+    parts = [head or ADJUDICATE]
     for name, t in zip('ABC', trials):
         f = ATTEMPTS / ds / f'query{q}' / f'trial{t}'
         if not (f / 'answer.txt').exists(): continue
@@ -157,7 +230,7 @@ def attempts_block(ds: str, q: int, trials=(1, 2, 3), per_step: int = 900, per_a
             except ValueError: continue
             inp = st.get('input') or {}
             code = str(inp.get('command') or inp.get('content') or inp.get('new_string') or '')[:per_step]
-            out = str(st.get('output') or '')[:per_step // 2]
+            out = str(st.get('output') or '')[:min(per_step // 2, 1500)]
             piece = f'[step {i}] {code}\n-> {out}'
             if used + len(piece) > per_attempt: steps.append('[later steps left out]'); break
             steps.append(piece); used += len(piece)
@@ -279,6 +352,7 @@ def session(ds: str, q: int, condition: str, trial: int, key: str, code: Path, b
     if derived_dir(condition, ds):
         (work / 'derived').symlink_to(derived_dir(condition, ds))
         with (work / 'db_config.yaml').open('a') as f: f.write('  derived_db:\n    db_type: sqlite\n    db_path: derived/derived.sqlite\n')
+    if condition == 'consensus' and (CONSENSUS / ds / f'q{q}.csv').exists(): shutil.copyfile(CONSENSUS / ds / f'q{q}.csv', work / 'consensus.csv')
     card = card_for(ds, q, key)
     (state / 'card.json').write_text(json.dumps(card, indent=2))
     keyfile = config / 'key'; keyfile.write_text(key); keyfile.chmod(0o600)
@@ -289,13 +363,14 @@ def session(ds: str, q: int, condition: str, trial: int, key: str, code: Path, b
                 'hooks': {'PostToolUse': [{'matcher': 'Bash|Write|Edit', 'hooks': [{'type': 'command', 'command': hook, 'timeout': 90 if condition != 'propose' else 180}]}],
                           'Stop': [{'hooks': [{'type': 'command', 'command': hook, 'timeout': 90 if condition != 'propose' else 180}]}]}}
     (config / 'settings.json').write_text(json.dumps(settings, indent=2))
-    text = prompt(ds, q, condition); (folder / 'prompt.txt').write_text(text)
+    text = prompt(ds, q, condition) + ('\n\n' + evidence_block(ds, q, trial) if condition == 'evidence' else '')     # evidence: the attempt of the same trial number
+    (folder / 'prompt.txt').write_text(text)
     env = {'HOME': str(folder), 'PATH': f'{VENV}/bin:/usr/local/bin:/usr/bin:/bin', 'LANG': 'C.UTF-8', 'TMPDIR': str(tmp),
            'CLAUDE_CONFIG_DIR': str(config), 'CLAUDE_CODE_TMPDIR': str(tmp), 'DISABLE_AUTOUPDATER': '1', 'DISABLE_TELEMETRY': '1',
            'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC': '1', 'CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS': '1', 'CLAUDE_CODE_DISABLE_BACKGROUND_TASKS': '1',
            'DABCHECK_STATE': str(state), 'DABCHECK_DAB_ROOT': str(DAB), 'DABCHECK_DATASET': ds, 'DABCHECK_PG_BUILD': '0',
            'DABCHECK_PG_CACHE': str(Path(os.environ.get('DABCHECK_PG_CACHE', ROOT / 'pgcache')).resolve()),
-           'DABCHECK_MODE': 'silent' if condition in ('probe-silent', 'tools', 'derived', 'profile', 'adjudicate', 'adjtools', 'notes', 'checklist', 'sqlfirst', 'pyfirst') else 'warn', 'DABCHECK_PG_ENGINE': 'sqlite'}
+           'DABCHECK_MODE': 'silent' if condition in ('probe-silent', 'tools', 'derived', 'profile', 'adjudicate', 'adjtools', 'adjderived', 'adjdiff', 'evidence', 'verify', 'consensus', 'notes', 'checklist', 'sqlfirst', 'pyfirst') else 'warn', 'DABCHECK_PG_ENGINE': 'sqlite'}
     if condition == 'adjprobe':         # evidence-bearing defects only: everything that rests on the card or on a reading is muted
         env['DABCHECK_MUTE'] = FULL_MUTE + ',date_field,population,denominator,keyword_scope,exclusion,answer'
     if condition == 'probe-answer': env['DABCHECK_ANSWER_FORM'] = '1'      # the probes plus the check of how the answer is written

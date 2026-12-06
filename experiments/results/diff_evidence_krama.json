@@ -1,0 +1,938 @@
+{
+ "archeology:10": {
+  "rows": {
+   "A": 20000,
+   "B": 20000,
+   "C": 20000
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "B": [
+    "id",
+    "city"
+   ],
+   "A": [
+    "id",
+    "city"
+   ],
+   "C": [
+    "id",
+    "city"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 834,
+  "value_diffs": 0,
+  "patterns": {
+   "A+B+C": 19583,
+   "A": 417,
+   "B+C": 417
+  },
+  "raw_records": true,
+  "consensus": null,
+  "problem": "the table of B, A, C stops at 20000 rows, so rows listed as missing from it may lie beyond the cut",
+  "chars": 3274
+ },
+ "archeology:12": {
+  "rows": {
+   "A": 449,
+   "B": 449,
+   "C": 240
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "C": [
+    "Conflict",
+    "StartYear"
+   ],
+   "A": [
+    "Conflict",
+    "StartYear"
+   ],
+   "B": [
+    "Conflict",
+    "StartYear"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 209,
+  "value_diffs": 607,
+  "patterns": {
+   "A+B+C": 240,
+   "A+B": 209
+  },
+  "raw_records": true,
+  "consensus": {
+   "3": 240,
+   "2": 209
+  },
+  "problem": "",
+  "chars": 3510
+ },
+ "astronomy:5": {
+  "rows": {
+   "A": 8,
+   "B": 2,
+   "C": 2
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "B": [
+    "epoch_prev"
+   ],
+   "C": [
+    "epoch_start"
+   ]
+  },
+  "level": "rows, in pairs",
+  "witnesses": 0,
+  "value_diffs": 0,
+  "patterns": {
+   "B+C": 2
+  },
+  "raw_records": false,
+  "consensus": null,
+  "problem": "the rows of A could not be lined up with the others (another level of detail)",
+  "chars": 842
+ },
+ "astronomy:6": {
+  "rows": {
+   "A": 19,
+   "B": 19,
+   "C": 19
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "A": [
+    "EPOCH"
+   ],
+   "B": [
+    "EPOCH"
+   ],
+   "C": [
+    "epoch"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 0,
+  "value_diffs": 0,
+  "patterns": {
+   "A+B+C": 19
+  },
+  "raw_records": false,
+  "consensus": {
+   "3": 19
+  },
+  "problem": "",
+  "chars": 880
+ },
+ "astronomy:7": {
+  "rows": {
+   "A": 24,
+   "B": 24,
+   "C": 24
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "B": [
+    "Timestamp"
+   ],
+   "A": [
+    "Timestamp"
+   ],
+   "C": [
+    "Timestamp"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 2,
+  "value_diffs": 24,
+  "patterns": {
+   "A+B+C": 23,
+   "B": 1,
+   "A+C": 1
+  },
+  "raw_records": true,
+  "consensus": {
+   "3": 23,
+   "dropped": 1,
+   "2": 1
+  },
+  "problem": "",
+  "chars": 2682
+ },
+ "astronomy:10": {
+  "rows": {
+   "A": 215,
+   "B": 193,
+   "C": 215
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "C": [
+    "Timestamp"
+   ],
+   "A": [
+    "Timestamp"
+   ],
+   "B": [
+    "Timestamp"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 24,
+  "value_diffs": 110,
+  "patterns": {
+   "A+B+C": 192,
+   "A+C": 23,
+   "B": 1
+  },
+  "raw_records": true,
+  "consensus": {
+   "3": 192,
+   "2": 23,
+   "dropped": 1
+  },
+  "problem": "",
+  "chars": 9018
+ },
+ "astronomy:11": {
+  "rows": {
+   "A": 20000,
+   "B": 0,
+   "C": 20000
+  },
+  "reproduced": {
+   "A": true,
+   "B": false,
+   "C": true
+  },
+  "aligned": false,
+  "key": null,
+  "level": "none",
+  "witnesses": null,
+  "value_diffs": null,
+  "patterns": {},
+  "raw_records": false,
+  "consensus": null,
+  "problem": "no evidence rows for B; the tables share no column that identifies their rows",
+  "chars": 760
+ },
+ "astronomy:12": {
+  "rows": {
+   "A": 123,
+   "B": 20000,
+   "C": 20000
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "B": [
+    "x_km"
+   ],
+   "C": [
+    "x_km"
+   ]
+  },
+  "level": "rows, in pairs",
+  "witnesses": 0,
+  "value_diffs": 0,
+  "patterns": {
+   "B+C": 20000
+  },
+  "raw_records": false,
+  "consensus": null,
+  "problem": "the table of B, C stops at 20000 rows, so rows listed as missing from it may lie beyond the cut; the rows of A could not be lined up with the others (another level of detail)",
+  "chars": 858
+ },
+ "biomedical:5": {
+  "rows": {
+   "A": 12,
+   "B": 13,
+   "C": 12
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "B": [
+    "idx"
+   ],
+   "A": [
+    "idx"
+   ],
+   "C": [
+    "idx"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 1,
+  "value_diffs": 0,
+  "patterns": {
+   "A+B+C": 12,
+   "B": 1
+  },
+  "raw_records": true,
+  "consensus": {
+   "3": 12,
+   "dropped": 1
+  },
+  "problem": "",
+  "chars": 6215
+ },
+ "biomedical:7": {
+  "rows": {
+   "A": 16,
+   "B": 16,
+   "C": 15
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "B": [
+    "gene"
+   ],
+   "A": [
+    "gene"
+   ],
+   "C": [
+    "gene_symbol"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 1,
+  "value_diffs": 0,
+  "patterns": {
+   "A+B+C": 15,
+   "A+B": 1
+  },
+  "raw_records": true,
+  "consensus": {
+   "3": 15,
+   "2": 1
+  },
+  "problem": "",
+  "chars": 1371
+ },
+ "biomedical:8": {
+  "rows": {
+   "A": 153,
+   "B": 46,
+   "C": 4
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": false,
+  "key": null,
+  "level": "none",
+  "witnesses": null,
+  "value_diffs": null,
+  "patterns": {},
+  "raw_records": false,
+  "consensus": null,
+  "problem": "the tables share no column that identifies their rows",
+  "chars": 548
+ },
+ "biomedical:9": {
+  "rows": {
+   "A": 20000,
+   "B": 10360,
+   "C": 20000
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "C": [
+    "ID"
+   ],
+   "A": [
+    "ID"
+   ]
+  },
+  "level": "rows, in pairs",
+  "witnesses": 0,
+  "value_diffs": 0,
+  "patterns": {
+   "A+C": 20000
+  },
+  "raw_records": false,
+  "consensus": null,
+  "problem": "the table of C, A stops at 20000 rows, so rows listed as missing from it may lie beyond the cut; the rows of B could not be lined up with the others (another level of detail)",
+  "chars": 808
+ },
+ "environment:3": {
+  "rows": {
+   "A": 2357,
+   "B": 1124,
+   "C": 2357
+  },
+  "reproduced": {
+   "A": false,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "C": [
+    "Sample Date",
+    "Beach Name"
+   ],
+   "A": [
+    "Sample Date",
+    "Beach Name"
+   ]
+  },
+  "level": "rows, in pairs",
+  "witnesses": 0,
+  "value_diffs": 0,
+  "patterns": {
+   "A+C": 2357
+  },
+  "raw_records": false,
+  "consensus": null,
+  "problem": "the rows of B could not be lined up with the others (another level of detail)",
+  "chars": 1082
+ },
+ "environment:4": {
+  "rows": {
+   "A": 426,
+   "B": 1704,
+   "C": 1701
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "A": [
+    "Date",
+    "Station_Sachem_Street_Enterococcus"
+   ],
+   "C": [
+    "Date",
+    "Enterococcus"
+   ]
+  },
+  "level": "rows, in pairs",
+  "witnesses": 755,
+  "value_diffs": 55,
+  "patterns": {
+   "C": 754,
+   "A+C": 425,
+   "A": 1
+  },
+  "raw_records": true,
+  "consensus": null,
+  "problem": "the rows of B could not be lined up with the others (another level of detail)",
+  "chars": 2768
+ },
+ "environment:6": {
+  "rows": {
+   "A": 20000,
+   "B": 20000,
+   "C": 20000
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "A": [
+    "Sample Date",
+    "Beach Name"
+   ],
+   "B": [
+    "Sample Date",
+    "Beach Name"
+   ],
+   "C": [
+    "Sample Date",
+    "Beach Name"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 15474,
+  "value_diffs": 28,
+  "patterns": {
+   "A+B+C": 11884,
+   "B+C": 7708,
+   "A": 7766
+  },
+  "raw_records": true,
+  "consensus": null,
+  "problem": "the table of A, B, C stops at 20000 rows, so rows listed as missing from it may lie beyond the cut",
+  "chars": 5781
+ },
+ "environment:11": {
+  "rows": {
+   "A": 24,
+   "B": 24,
+   "C": 26
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "C": [
+    "Date"
+   ],
+   "A": [
+    "Date"
+   ],
+   "B": [
+    "date"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 2,
+  "value_diffs": 0,
+  "patterns": {
+   "A+B+C": 24,
+   "C": 2
+  },
+  "raw_records": true,
+  "consensus": {
+   "3": 24,
+   "dropped": 2
+  },
+  "problem": "",
+  "chars": 1951
+ },
+ "environment:15": {
+  "rows": {
+   "A": 1792,
+   "B": 1792,
+   "C": 1792
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "A": [
+    "beach",
+    "year"
+   ],
+   "B": [
+    "beach",
+    "year"
+   ],
+   "C": [
+    "Beach Name",
+    "Year"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 0,
+  "value_diffs": 1576,
+  "patterns": {
+   "A+B+C": 1792
+  },
+  "raw_records": true,
+  "consensus": {
+   "3": 1792
+  },
+  "problem": "",
+  "chars": 3111
+ },
+ "environment:20": {
+  "rows": {
+   "A": 209,
+   "B": 161,
+   "C": 209
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "A": [
+    "Sample Date",
+    "Beach Name"
+   ],
+   "B": [
+    "Sample Date",
+    "Beach Name"
+   ],
+   "C": [
+    "Sample Date",
+    "Beach Name"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 48,
+  "value_diffs": 0,
+  "patterns": {
+   "A+B+C": 161,
+   "A+C": 48
+  },
+  "raw_records": true,
+  "consensus": {
+   "3": 161,
+   "2": 48
+  },
+  "problem": "",
+  "chars": 3921
+ },
+ "legal:19": {
+  "rows": {
+   "A": 6,
+   "B": 6,
+   "C": 6
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "B": [
+    "amount_lost"
+   ],
+   "A": [
+    "amount_lost_bracket"
+   ],
+   "C": [
+    "row_label"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 2,
+  "value_diffs": 0,
+  "patterns": {
+   "A+B+C": 5,
+   "C": 1,
+   "A+B": 1
+  },
+  "raw_records": true,
+  "consensus": {
+   "3": 5,
+   "dropped": 1,
+   "2": 1
+  },
+  "problem": "",
+  "chars": 1496
+ },
+ "legal:22": {
+  "rows": {
+   "A": 4,
+   "B": 2,
+   "C": 2
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "A": [
+    "category"
+   ],
+   "B": [
+    "theft_type"
+   ],
+   "C": [
+    "col1"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 4,
+  "value_diffs": 1,
+  "patterns": {
+   "A": 2,
+   "C": 1,
+   "A+B+C": 1,
+   "A+B": 1
+  },
+  "raw_records": true,
+  "consensus": {
+   "dropped": 3,
+   "3": 1,
+   "2": 1
+  },
+  "problem": "",
+  "chars": 2019
+ },
+ "wildfire:3": {
+  "rows": {
+   "A": 105,
+   "B": 105,
+   "C": 26
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "A": [
+    "state",
+    "gacc_name"
+   ],
+   "B": [
+    "adm1_name",
+    "GACCName"
+   ]
+  },
+  "level": "rows, in pairs",
+  "witnesses": 0,
+  "value_diffs": 0,
+  "patterns": {
+   "A+B": 105
+  },
+  "raw_records": false,
+  "consensus": null,
+  "problem": "the rows of C could not be lined up with the others (another level of detail)",
+  "chars": 862
+ },
+ "wildfire:5": {
+  "rows": {
+   "A": 14,
+   "B": 25,
+   "C": 25
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "B": [
+    "Year"
+   ],
+   "A": [
+    "year"
+   ],
+   "C": [
+    "Year"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 11,
+  "value_diffs": 0,
+  "patterns": {
+   "A+B+C": 14,
+   "B+C": 11
+  },
+  "raw_records": true,
+  "consensus": {
+   "3": 14,
+   "2": 11
+  },
+  "problem": "",
+  "chars": 1406
+ },
+ "wildfire:10": {
+  "rows": {
+   "A": 50,
+   "B": 51,
+   "C": 50
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "A": [
+    "State"
+   ],
+   "B": [
+    "state"
+   ],
+   "C": [
+    "State"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 1,
+  "value_diffs": 0,
+  "patterns": {
+   "A+B+C": 50,
+   "B": 1
+  },
+  "raw_records": true,
+  "consensus": {
+   "3": 50,
+   "dropped": 1
+  },
+  "problem": "",
+  "chars": 1048
+ },
+ "wildfire:14": {
+  "rows": {
+   "A": 52,
+   "B": 50,
+   "C": 50
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "C": [
+    "State"
+   ],
+   "A": [
+    "State_aqi"
+   ],
+   "B": [
+    "State"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 2,
+  "value_diffs": 32,
+  "patterns": {
+   "A+B+C": 50,
+   "A": 2
+  },
+  "raw_records": true,
+  "consensus": {
+   "3": 50,
+   "dropped": 2
+  },
+  "problem": "",
+  "chars": 2147
+ },
+ "wildfire:17": {
+  "rows": {
+   "A": 758,
+   "B": 758,
+   "C": 437
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "A": [
+    "nws_id"
+   ],
+   "B": [
+    "nws_id"
+   ],
+   "C": [
+    "NWS ID"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 321,
+  "value_diffs": 1,
+  "patterns": {
+   "A+B+C": 437,
+   "A+B": 321
+  },
+  "raw_records": true,
+  "consensus": {
+   "3": 437,
+   "2": 321
+  },
+  "problem": "",
+  "chars": 3810
+ },
+ "wildfire:18": {
+  "rows": {
+   "A": 6657,
+   "B": 6657,
+   "C": 6657
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "A": [
+    "incident_number"
+   ],
+   "B": [
+    "incident_number"
+   ],
+   "C": [
+    "incident_number"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 0,
+  "value_diffs": 18785,
+  "patterns": {
+   "A+B+C": 6535
+  },
+  "raw_records": true,
+  "consensus": {
+   "3": 6535
+  },
+  "problem": "",
+  "chars": 3231
+ }
+}
