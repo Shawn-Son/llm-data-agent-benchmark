@@ -31,7 +31,7 @@ HELD_OUT = ['GITHUB_REPOS', 'PANCANCER_ATLAS', 'PATENTS', 'agnews', 'bookreview'
             'googlelocal', 'imdb', 'music_brainz_20k', 'stockindex', 'stockmarket']
 MAX = 200_000
 PARTITIONS = 3
-OUT = HERE / 'results' / 'heldout_keys'
+OUT = Path(os.environ['DAB_KEYS_DIR']) if os.environ.get('DAB_KEYS_DIR') else HERE / 'results' / 'heldout_keys'   # DAB_KEYS_DIR: another benchmark's results, kept apart
 
 
 def columns(ds: DABDataset, ex: Executor):
@@ -220,6 +220,7 @@ def main():
         r['review_join_failures'] = rev.get(name, [])
         r['seconds'] = round(time.time() - t0, 1)
         (OUT / f'{name}.json').write_text(json.dumps(r, indent=1, default=str))       # each dataset kept as it finishes
+    if os.environ.get('DAB_KEYS_DIR'): return      # the merged report covers DAB only
     out = [json.loads((OUT / f'{n}.json').read_text()) for n in HELD_OUT + sorted(DEV) if (OUT / f'{n}.json').exists()]
     (HERE / 'results' / 'heldout_keys.json').write_text(json.dumps(out, indent=1, default=str))
     md = ['# Key search on held-out datasets', '', 'Frozen `dabcheck.keysearch`, a dataset name as the only input (`experiments/exp_heldout_keys.py`).', '',

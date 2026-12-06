@@ -9,6 +9,8 @@ Conditions, everything else identical:
   probe-silent   the same hooks record their findings and send nothing (the control)
   tools          as probe-silent, plus the tables derived by the program search (experiments/derive_tables.py) as one more
                  SQLite database, described in the prompt
+  hybrid         as tools where the dataset has tables written for it (derive_tables.py), else as derived (generic tables);
+                 the baseline prompt where it has neither
   derived        as tools, with the tables of dabcheck.derive (experiments/derive_generic.py): nothing written for the dataset
   full           derived and probe together: the generic derived tables, and the hooks send their warnings (the frozen method)
   profile        as probe-silent, plus a profile of the data in the prompt (dabcheck.profile, experiments/make_profiles.py)
@@ -68,6 +70,10 @@ DERIVED_GENERIC = ROOT / 'derived-generic'   # the same from dabcheck.derive (ex
 
 
 def derived_dir(condition: str, ds: str):
+    if condition == 'hybrid':       # the dataset's own tables where they were written, else the generic ones
+        for d in (DERIVED, DERIVED_GENERIC):
+            if (d / ds / 'derived.sqlite').exists(): return d / ds
+        return None
     d = {'tools': DERIVED, 'adjtools': DERIVED, 'derived': DERIVED_GENERIC, 'full': DERIVED_GENERIC, 'all': DERIVED_GENERIC, 'adjderived': DERIVED_GENERIC}.get(condition)
     return d / ds if d is not None and (d / ds / 'derived.sqlite').exists() else None
 CLAUDE = Path(os.environ.get('CLAUDE_BIN', Path.home() / '.local/bin/claude')).resolve()
@@ -76,7 +82,7 @@ VENV = PY.parent.parent
 MODEL = os.environ.get('DAB_AGENT_MODEL', 'claude-haiku-5-5')     # the agent's model (claude -p --model)
 CARD_MODEL = 'claude-haiku-5-5'      # cards are written once per question and shared by every agent model
 EMPTY = ROOT / 'empty'                    # an empty file to mask profile scripts with
-CONDITIONS = ('probe', 'probe-answer', 'probe-silent', 'tools', 'propose', 'derived', 'full', 'profile', 'forks', 'all', 'adjudicate', 'adjprobe', 'adjtools', 'adjderived', 'adjdiff', 'evidence', 'verify', 'consensus', 'notes', 'checklist', 'sqlfirst', 'pyfirst')
+CONDITIONS = ('probe', 'probe-answer', 'probe-silent', 'tools', 'propose', 'derived', 'full', 'profile', 'forks', 'all', 'adjudicate', 'adjprobe', 'adjtools', 'adjderived', 'adjdiff', 'evidence', 'verify', 'consensus', 'notes', 'checklist', 'sqlfirst', 'pyfirst', 'hybrid')
 ADJ = ('adjudicate', 'adjprobe', 'adjtools', 'adjderived', 'adjdiff')      # conditions that read the three attempts
 ATTEMPTS = Path(os.environ.get('DAB_ATTEMPTS', ROOT / 'runs-derived' / 'probe-silent'))   # the attempts the adjudicate condition reads
 ATTEMPT_TRIALS = tuple(int(x) for x in os.environ.get('DAB_ATTEMPT_TRIALS', '1,2,3').split(','))   # which trials of ATTEMPTS it reads
@@ -370,7 +376,7 @@ def session(ds: str, q: int, condition: str, trial: int, key: str, code: Path, b
            'CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC': '1', 'CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS': '1', 'CLAUDE_CODE_DISABLE_BACKGROUND_TASKS': '1',
            'DABCHECK_STATE': str(state), 'DABCHECK_DAB_ROOT': str(DAB), 'DABCHECK_DATASET': ds, 'DABCHECK_PG_BUILD': '0',
            'DABCHECK_PG_CACHE': str(Path(os.environ.get('DABCHECK_PG_CACHE', ROOT / 'pgcache')).resolve()),
-           'DABCHECK_MODE': 'silent' if condition in ('probe-silent', 'tools', 'derived', 'profile', 'adjudicate', 'adjtools', 'adjderived', 'adjdiff', 'evidence', 'verify', 'consensus', 'notes', 'checklist', 'sqlfirst', 'pyfirst') else 'warn', 'DABCHECK_PG_ENGINE': 'sqlite'}
+           'DABCHECK_MODE': 'silent' if condition in ('probe-silent', 'tools', 'derived', 'hybrid', 'profile', 'adjudicate', 'adjtools', 'adjderived', 'adjdiff', 'evidence', 'verify', 'consensus', 'notes', 'checklist', 'sqlfirst', 'pyfirst') else 'warn', 'DABCHECK_PG_ENGINE': 'sqlite'}
     if condition == 'adjprobe':         # evidence-bearing defects only: everything that rests on the card or on a reading is muted
         env['DABCHECK_MUTE'] = FULL_MUTE + ',date_field,population,denominator,keyword_scope,exclusion,answer'
     if condition == 'probe-answer': env['DABCHECK_ANSWER_FORM'] = '1'      # the probes plus the check of how the answer is written

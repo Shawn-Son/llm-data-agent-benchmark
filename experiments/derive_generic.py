@@ -38,7 +38,7 @@ def main():
     names = args.datasets or sorted(p.name[6:] for p in DAB.glob('query_*') if p.is_dir())
     t0 = time.time(); log = lambda m: print(f'[{time.time() - t0:7.1f}s] {m}', flush=True)
     for name in names:
-        f = HERE / 'results' / 'heldout_keys' / f'{name}.json'
+        f = Path(os.environ.get('DAB_KEYS_DIR') or HERE / 'results' / 'heldout_keys') / f'{name}.json'
         joins = json.loads(f.read_text()).get('joins', []) if f.exists() else []
         log(f'{name}: {len(joins)} joins from the key search')
         try:
