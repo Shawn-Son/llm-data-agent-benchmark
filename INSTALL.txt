@@ -1,0 +1,124 @@
+INSTALL
+=======
+
+Catching Silent Failures in Data Agents (CSE 584, Fall 2026)
+Minhyeok Son, Kevin Zhang, Fu-Shiang Yang
+
+This project is Python. There is nothing to compile. There are three levels of setup:
+
+  Level 1  offline: tests and the analysis of committed results
+           (no API key, no benchmark data; macOS or Linux)
+  Level 2  benchmark data, for the offline experiments on DataAgentBench and KramaBench data
+  Level 3  live agent sessions, for new runs of the experiments
+           (Linux; needs an Anthropic API key and costs money)
+
+Every command runs from the top folder of this repository unless it says otherwise.
+
+
+------------------------------------------------------------------------
+Level 1: offline (about 5 minutes)
+------------------------------------------------------------------------
+
+1. Python 3.11 or 3.12.
+   macOS (Homebrew):          brew install python@3.12
+   Ubuntu 22.04 / 24.04:      sudo apt-get update && sudo apt-get install -y python3 python3-venv python3-pip git
+
+2. Clone this repository and make a virtual environment:
+
+     git clone https://github.com/Shawn-Son/llm-data-agent-benchmark.git
+     cd llm-data-agent-benchmark
+     python3 -m venv .venv
+     source .venv/bin/activate
+     pip install --upgrade pip
+     pip install -r requirements.txt
+
+   requirements.txt pins the version ranges of: PyYAML, huggingface-hub, pandas, pyarrow, duckdb,
+   psycopg2-binary, pymongo, python-dotenv, anthropic, sqlglot, pytest.
+
+3. Check the installation:
+
+     python -m pytest -q
+     # expected: 439 passed, 1 skipped (about 5 minutes)
+
+     python experiments/exp_pool.py dab=results/final_dab_t123.json krama=results/final_krama_t123.json \
+         --policies 'vote over 3' 'adjudication (high)'
+     # expected: the row "adjudication (high) | 205 | 0.714 | 0.680 | +0.034 | ... | 0.007"
+
+   One test (tests/test_midrun_harness.py::test_task_entries_extended_only_in_process) checks that
+   native104.py has no uncommitted edits, so it fails if you edit that file without committing.
+
+
+------------------------------------------------------------------------
+Level 2: benchmark data
+------------------------------------------------------------------------
+
+DataAgentBench (pinned to the commit we used; about 10 GB with data):
+
+     git clone https://github.com/ucbepic/DataAgentBench.git ~/DataAgentBench
+     cd ~/DataAgentBench
+     git checkout 61fb21e0766d775acae443f6074f5d498e95f938
+     bash download.sh          # downloads every data file in dataset_manifest.tsv from the Hugging Face Hub
+                               # (repo ruiyingm/DataAgentBench-data) and checks its sha256
+     cd -
+     export DAB_ROOT=~/DataAgentBench
+
+KramaBench (the data lake is in the repository, under data/):
+
+     git clone https://github.com/mitdbg/Kramabench.git ~/Kramabench
+     python experiments/kramabench_adapter.py --repo ~/Kramabench --out ~/krama-root
+     python experiments/kramabench_live.py --repo ~/Kramabench --root ~/krama-root
+     # ~/krama-root is now a benchmark root in DataAgentBench's layout (query_<domain>/...);
+     # point DAB_ROOT at it to run the same scripts on KramaBench.
+
+Neither step needs an API key. The offline experiments listed in experiments/README.md then run with DAB_ROOT set.
+
+
+------------------------------------------------------------------------
+Level 3: live agent sessions
+------------------------------------------------------------------------
+
+We ran on U-M Great Lakes (Red Hat Enterprise Linux 8, Slurm). The session runner isolates each agent with
+bubblewrap, so it needs Linux.
+
+1. Node.js 18 or newer, and Claude Code at the version we used:
+
+     # Ubuntu:
+     curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+     sudo apt-get install -y nodejs
+     npm install -g @anthropic-ai/claude-code@2.1.317
+     claude --version          # expected: 2.1.317 (Claude Code)
+
+   The runner looks for the binary at ~/.local/bin/claude. If yours is elsewhere, set
+   export CLAUDE_BIN="$(command -v claude)"
+
+2. bubblewrap:
+
+     sudo apt-get install -y bubblewrap        # Ubuntu
+     # Great Lakes and other RHEL systems already have /usr/bin/bwrap
+
+3. API key: put it in the environment or in a file named .env in the top folder of this repository:
+
+     export ANTHROPIC_API_KEY=<your key>
+     # or:  echo 'ANTHROPIC_API_KEY=<your key>' > .env      (.env is in .gitignore)
+
+4. A folder for the sessions (each session writes a few MB):
+
+     export DAB_LIVE=~/dab-live
+     mkdir -p "$DAB_LIVE"
+
+5. Smoke test: one question, one trial, about $0.02:
+
+     python experiments/live_probe.py --tag smoke --conditions probe-silent --questions bookreview:1 --trials 1 --parallel 1
+     python experiments/live_probe.py --tag smoke --report
+
+   On a Great Lakes compute node, first run:  source /etc/profile.d/http_proxy.sh
+   (the runner passes the proxy variables into the jail).
+
+Secondary experiments only (the 104-question harness with the Codex CLI and gpt-5.6-terra):
+
+     npm install -g @openai/codex@0.166.0
+     # on Great Lakes, inside a Slurm allocation:
+     bash bootstrap.sh         # venv, plus a python:3.12-slim Apptainer image with the same requirements
+     python native104.py --help
+
+   The U-M GPT Toolkit key that terra needs is not part of this repository.

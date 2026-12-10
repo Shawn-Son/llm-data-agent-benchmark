@@ -1,167 +1,152 @@
-# DataAgentBench: one-model reproduction
+# Catching Silent Failures in Data Agents
 
-## Method conditions on the 104 questions (Haiku only, November 5, 2026)
+**CSE 584 (Advanced Database Management Systems), University of Michigan, Fall 2026**
+Minhyeok Son · Kevin Zhang · Fu-Shiang Yang
 
-Each failure category got its paper method as an experimental condition (`native104.py --method fdj|docetl|sqlverify`),
-one trial each, Haiku as the agent and as every LLM inside the methods.
+[Team report (PDF)](docs/report/report.pdf) · [Team report (Markdown)](docs/report/REPORT.md) · [Where every number comes from](docs/report/README.md) · [Install](INSTALL.txt) · [Code map](README.txt)
 
-| Condition | Correct / 104 | Method acted on | Change attributable to the method |
-|---|---|---|---|
-| Haiku baseline (2 trials) | 66 / 63 | - | - |
-| fdj (identifier joins) | 61 | 23 questions | none; cve joins hit the cost cap, usaspending joins delivered ~10 unconfirmed candidates per id |
-| docetl (extraction) | 67 | 22 questions | none; agents read the outputs and set them aside |
-| sqlverify (cohort / temporal) | 71 | 9 questions (second round) | +2 (wrong -> right in a second round; warnings concerned templated SQL) |
+A data agent can return a plausible answer that is wrong, without raising any error. We call this a *silent failure*.
+In our runs, about one answer in three was wrong in this way (pass@1 66% on DataAgentBench, 70% on KramaBench).
+We tested one fix at each point of an agent run, always with the same agent on the same questions:
 
-No condition differs from the baseline trials in an exact McNemar test (p >= 0.08); single-run differences of
-3-6 questions are within run-to-run noise (SD 2.9 for the difference of two runs). Analysis: `docs/METHOD_RESULTS.md`,
-`docs/METHOD_ANALYSIS.md`, `results/method-analysis/`. Design and deviations: `docs/EXPERIMENTS.md`.
+- **Method 2**, before the run: derived tables that decode messy keys and values once (written by hand for some datasets, generated for the others).
+- **Method 1**, during the run: an intent card plus a checker that probes the data after each filter or join.
+- **Method 3**, after the run: an adjudicator session that is called when three attempts disagree.
 
-## Verification modules (branch `verify-modules`, November 2026)
+![Pipeline: Method 2 before the run, Method 1 during the run, Method 3 after the run](docs/report/figures/fig01-pipeline.png)
 
-`dabcheck/` implements three VLDB methods against the failure categories of the review below: FDJ
-(featurized-decomposition joins) for identifier joins, DocETL-style extraction pipelines with
-parse-coverage reports, and Text-to-SQL verification (round trip, synthetic execution, cohort intent
-cards) for cohort and temporal errors. Offline tests and experiments run without an API key.
-See [docs/PROPOSAL.md](docs/PROPOSAL.md), [docs/dabcheck.md](docs/dabcheck.md) and the first live
-results with Haiku in [docs/LIVE_HAIKU_RESULTS.md](docs/LIVE_HAIKU_RESULTS.md);
-`native104.py --checks` runs the new experimental condition.
+## Headline results
 
+Agent: Claude Haiku 5.5 in Claude Code. Every condition ran three trials per question. pass@1 is in percent.
+Δ is the paired difference from the baseline on the same questions, and p is a two-sided sign test.
 
-## Repeated runs — terra and Haiku (November 2026)
+| Condition | DAB (101) | Δ | p | KramaBench (104) | Δ | p | Attempts per question |
+|---|--:|--:|--:|--:|--:|--:|--:|
+| Baseline | 66.3 | | | 69.6 | | | 1 |
+| Method 1 · intent card + probes | 65.3 | −1.0 | 0.42 | 70.2 | +0.6 | 1.00 | ≈1 |
+| Method 2 · derived tables | 70.0 | +3.6 | 0.46 | 67.0 | −2.6 | 0.54 | ≈1 |
+| **Method 3 · adjudication** | **71.3** | **+5.0** | **0.019** | 71.5 | +1.9 | 0.27 | 3.43 / 3.24 |
 
-Same 104 questions, descriptions + hints and unchanged original validators. One run is one full 104-question sweep. **Analysis uses two runs per model:** terra = the original single run + new run 1; Haiku = new runs 1 and 2.
+**Disagreement is an alarm that needs no ground truth.** When three attempts give the same answer, one attempt is right
+far more often than when they differ:
 
-| Model | Harness | Correct / scored, per run | Micro accuracy, mean ± SD | Macro Pass@1, mean ± SD | Pass@2 | Unscored |
-|---|---|---|---:|---:|---:|---:|
-| gpt-5.6-terra | Codex CLI 0.166.0 | original 59/104 · run 1 61/103 | **57.98% ± 1.76** | **64.71% ± 2.99** | 65.05% (103 q) | 1 |
-| claude-haiku-5-5 | Claude Code 2.1.317 | run 1 66/104 · run 2 63/104 | **62.02% ± 2.04** | **62.23% ± 3.02** | 69.23% (104 q) | 0 |
+| Setting | Three answers agree | Three answers differ |
+|---|--:|--:|
+| Haiku, DAB (101 questions) | 78.7% (61) | 47.5% (40) |
+| Sonnet, DAB (100 questions) | 86.8% (58) | 55.6% (42) |
+| Haiku, KramaBench (104 tasks) | 76.5% (78) | 48.7% (26) |
 
-- Each run's accuracy uses that run's scored questions. The one unscored terra question (`DEPS_DEV_V1 q1`, run 1) hit a transient NFS lock error and is never counted wrong. Pass@2 is the share of questions correct in at least one run, over questions scored in both runs. SDs come from two runs.
-- On the 103 questions scored in all four runs: terra 57.3% / 59.2%, Haiku 64.1% / 61.2% (macro: terra 65.5% / 66.8%, Haiku 64.4% / 60.1%). Consistency: terra 53 always right, 36 never, 14 mixed; Haiku 57 always, 32 never, 15 mixed. 21 questions were wrong in all four runs, mostly in cve (6), civic_unstructured (4) and usaspending (4).
-- **terra run 2 is excluded from the analysis.** It stopped when the U-M GPT Toolkit key hit its usage limit (HTTP 412): 82 of 104 questions were scored before every later call failed. Its reports are kept in `results/terra-native-104x3/trial2/` as a raw record only. Haiku's third run was cancelled before starting.
-- **Not a controlled model comparison.** The harnesses differ (Codex vs Claude Code). Claude Code's sandbox masks `/tmp` per command, so files Haiku wrote there vanished between commands; its default 2-minute Bash timeout also fired often. Neither was corrected. Haiku cost (Claude Code estimate): $3.12 and $4.31.
-- Validators affect both directions (official grades unchanged): 11 runs answered correctly but were rejected (10 Haiku, e.g. `cve q5` "1.", `PATENTS q3` matcher bug), and 9 Haiku runs passed with wrong answers because the expected value merely appears in the text (e.g. `krama q7`, `crmarenapro q7`). Details in the failure review below.
+As a ranking signal, disagreement reaches an AUROC of 0.70 on DAB, against 0.56 for the warnings of Method 1.
 
-- **Full trajectory failure review** of all 61 questions any run got wrong (166 wrong runs): main problems per model, shared problems, per-category sub-issues, validator false negatives (11 runs) and false positives (9, all Haiku), the questions each model got wrong in both runs by category, and the scripts that reproduce it. See [results/failure-review/FAILURE_REVIEW.md](results/failure-review/FAILURE_REVIEW.md).
+**Is it adjudication, or just more attempts?** These policies were run on the same DAB attempts:
 
-Results: [terra aggregate (original + run 1)](results/terra-native-104x3/aggregate/) · [Haiku aggregate (runs 1–2)](results/haiku-claude-104x3/aggregate/) · per-run reports under `results/terra-native-104x3/trial1/` and `results/haiku-claude-104x3/trialN/`. Run with `native104.py --harness codex|claude --trial N`; combine with `codex104/report.py --trials ... --labels ... --dest ...`.
+| Policy | Attempts | pass@1 | Δ (95% CI) | p |
+|---|--:|--:|--:|--:|
+| Vote over 3 | 3.00 | 66.8 | +0.5 (−1.8, +2.8) | 1.00 |
+| Re-answer the split questions | 3.40 | 68.3 | +2.0 (−0.8, +5.4) | 1.00 |
+| Adjudicate the split questions (Method 3) | 3.43 | 71.3 | +5.0 (+1.0, +8.9) | 0.019 |
+| Stop early, then adjudicate | 2.71 | 70.0 | +3.6 (0.0, +7.6) | 0.078 |
 
-## Results — 104 questions, one trial each
+We reran Method 3 unchanged on fresh attempts (DAB trials 4 to 6), and it gained +5.6 points (p = 0.021).
+Over both benchmarks together (205 questions) it gained +3.4 points (p = 0.007).
 
-**gpt-5.6-terra answered 59 of 104 questions correctly across 17 datasets.** All 104 trials completed and were scored by unchanged original validators.
+## What we can and cannot claim
 
-| Model | Correct | Wrong | Unscored | Micro accuracy | Macro Pass@1 |
-|---|---:|---:|---:|---:|---:|
-| gpt-5.6-terra | 59 / 104 | 45 | 0 | **56.73%** | **62.59%** |
+- ✅ **Disagreement between repeated attempts flags silent failures.** We saw this for two models and on two benchmarks,
+  with no labels and no rules about the data.
+- ✅ **Spending more attempts on the split questions raises pass@1 over one attempt.** The gain held on fresh attempts.
+- ⚠️ **Adjudication is not separated from simply re-answering.** On fresh trials, adjudication minus re-answering was
+  +3.6 points with p = 0.27. On KramaBench, a vote over 3 scored higher than Method 3.
+- ⚠️ **One agent model (Haiku 5.5).** Five reruns of the same baseline ranged from 58.4% to 68.3%, so effects under about
+  ±5 points cannot be resolved. Methods 1 and 2 show no difference within that range, which does not mean they have no effect.
+- ⚠️ **Disagreement misses wrong answers that all attempts share.** This happened on 14 DAB questions and 18 KramaBench tasks.
+- ⚠️ **Our KramaBench grader is not the official one.** It extracts a value with a small model that never sees the ground
+  truth, so our KramaBench scores are not comparable to the official leaderboard.
 
-Micro accuracy weights every question equally; macro Pass@1 weights every dataset equally. Original descriptions and hints were provided. **Pass@5 was not measured.** This uses a reconstructed Codex harness, so the result is not a controlled comparison against the paper's model scores.
+## Quickstart
 
-**[Full results and all 45 failure reviews](results/terra-native-104x1/review45.md)** · [104 per-question results](results/terra-native-104x1/runs.csv) · [Structured failure review](results/terra-native-104x1/review45.json) · [Original execution report](results/terra-native-104x1/report.md)
-
-### Results by dataset
-
-| Dataset | Correct / total | Accuracy |
-|---|---:|---:|
-| DEPS_DEV_V1 | 1 / 2 | 50.0% |
-| GITHUB_REPOS | 3 / 4 | 75.0% |
-| PANCANCER_ATLAS | 1 / 3 | 33.3% |
-| PATENTS | 2 / 3 | 66.7% |
-| agnews | 1 / 4 | 25.0% |
-| bookreview | 3 / 3 | 100.0% |
-| civic_unstructured | 3 / 10 | 30.0% |
-| crmarenapro | 10 / 13 | 76.9% |
-| cve | 2 / 10 | 20.0% |
-| googlelocal | 4 / 4 | 100.0% |
-| imdb | 7 / 10 | 70.0% |
-| krama | 4 / 10 | 40.0% |
-| music_brainz_20k | 3 / 3 | 100.0% |
-| stockindex | 3 / 3 | 100.0% |
-| stockmarket | 4 / 5 | 80.0% |
-| usaspending | 4 / 10 | 40.0% |
-| yelp | 4 / 7 | 57.1% |
-| **Total** | **59 / 104** | **56.73%** |
-
-CVE, civic_unstructured, krama and usaspending account for **27 of 45 failures (60%)**. These are small, single-trial dataset results; perfect scores do not establish general reliability. [View dataset chart](results/terra-native-104x1/accuracy.svg).
-
-### Failure analysis
-
-**Review scope:** performance was aggregated for all 104 questions; execution traces were reviewed for all **45 wrong answers**. The 59 correct answers were not individually reviewed in depth. Of the 45 failures, **16 have a directly visible mechanism or discrepancy; 29 still require exact-cause or row-level reconciliation**. This is a retrospective assistant review, not an independent second judge.
-
-| Primary review category | Failed runs | Share of 45 |
-|---|---:|---:|
-| Extraction and representation | 10 | 22.2% |
-| Identifier joins and identity | 10 | 22.2% |
-| Cohort and aggregation | 9 | 20.0% |
-| Temporal state and status | 9 | 20.0% |
-| Semantic classification | 5 | 11.1% |
-| Execution and unsupported result | 1 | 2.2% |
-| Final-answer rounding | 1 | 2.2% |
-
-Each failed run has one primary review category. **The categories include unresolved hypotheses; their shares are not proven causal rates or repair rates.**
-
-| Actual run | Observed failure | Candidate check |
-|---|---|---|
-| krama q9 | Tool output: 2.4431451613; requested four-decimal answer: 2.4431; final answer: 2.4432. | Compare the final number with the formatted tool value. |
-| PANCANCER_ATLAS q3 | Full clinical cohort (N=1,059) gives 305.12; the final answer uses a restricted cohort (N=762), giving 325.34. | Track cohort changes and justify added restrictions. |
-| civic_unstructured q6 | A static disaster-project blacklist replaces eligibility as of each grant; answer 123.003M versus expected 88.615M. | Join each grant to the latest applicable dated status. |
-
-Some cases may involve task/validator ambiguity, including the vote-count sorting in imdb q9. **Official grades remain unchanged. No warning or repair intervention has been tested, so no accuracy improvement is claimed.** See the [full case-by-case review](results/terra-native-104x1/review45.md#appendix-all-45-failed-runs) for evidence, uncertainty and proposed checks.
-
-### Usage and completion
-
-- **34,994,764 input tokens** (14,814,739 cached), **558,239 output tokens**, **1,226 tool calls**. Dollar billing was not verified.
-- Great Lakes Slurm job **65052253** completed the sweep and verification. Earlier infrastructure attempts were excluded under the [documented correction rule](HARNESS_CORRECTION.md).
-- The verified archive preserves all 104 valid trajectories plus excluded harness attempts. [Archive record](results/terra-native-104x1/ARCHIVE.json).
-- Regenerate the failure-review Markdown, HTML and CSV with `python3 results/terra-native-104x1/build_review45.py`.
-
-## Protocol and provenance
-
-- Original source: https://github.com/ucbepic/DataAgentBench
-- Paper: https://arxiv.org/abs/2603.20576
-- Pinned commit: `61fb21e0766d775acae443f6074f5d498e95f938`.
-- Exact original query text, database description and hints go to a fresh Codex session. Original query-specific `validate.py` files grade final answers unchanged.
-- Descriptions + hints, one trial per question. **Pass@5 is unavailable**. Report question-weighted accuracy and equal-dataset macro Pass@1.
-- Native Codex CLI **0.166.0**, U-M GPT Toolkit Responses gateway, **gpt-5.6-terra**, six concurrent tasks, 90-minute maximum per task.
-- This is a **reconstructed Codex harness**, not the authors' exact driver/system prompt/tool timeouts. Do not combine scores with older 54-question versions.
-
-## Execution environment
-
-Native bubblewrap preflight passed: Python imports, task writes, data reads, blocked grader/credential reads, unchanged host sentinel and blocked outbound tool network. Inference runs outside the tool sandbox through the gateway. PostgreSQL/MongoDB use Singularity images, job-local Unix sockets and read-only users. All 17 datasets were loaded; data hashes and sizes are recorded.
-
-A local-socket defect in the initial sweep was corrected and all attempted server-backed tasks were excluded regardless of score. See [HARNESS_CORRECTION.md](HARNESS_CORRECTION.md) for the exact rule and tests. Earlier nested Singularity/Codex sandbox attempts failed before the sweep. Diagnostics remain on Great Lakes. **native104.py is the entry point**; container entry points in codex104/run.py and preflight.py are historical. The native runner imports helper functions from them.
-
-## Files and execution
-
-| File | Purpose |
-|---|---|
-| native104.py | Sandbox preflight, databases, independent sessions, official grading |
-| codex104/run.py | Original task/prompt assembly, grader adapter, trajectory metrics |
-| codex104/report.py | Coverage checks, tables, HTML report and SVG chart |
-| dabbench/data.py, core.py | Original data download/check and provenance manifest |
-| finalize104.py | Exact coverage verification, metrics, evidence, credential scan and archive |
-| requirements.txt | Dependency constraints; archive records installed versions |
-
-Deployment: `/home/minhyeok/llm-data-agent-benchmark`, upstream `/home/minhyeok/dab-reproduction`, Python 3.12.1 in `strict/.venv`. Adapt explicit paths and Slurm account for another user. Images: runtime/postgres17.sif, runtime/mongo8.sif. Standalone CLI: ~/.local/bin/codex. Keep gateway key outside Git at ~/.config/dab/key, mode 600.
+Install with [INSTALL.txt](INSTALL.txt). The following runs offline: no API key and no benchmark data.
 
 ```bash
-module load python/3.12.1 singularity
-strict/.venv/bin/python native104.py --submit
-# --submit also runs finalization after the sweep.
-# To regenerate reports/archive without inference:
-strict/.venv/bin/python finalize104.py
+python -m pytest -q
+python experiments/exp_pool.py dab=results/final_dab_t123.json krama=results/final_krama_t123.json --policies 'vote over 3' 'adjudication (high)'
 ```
 
-Existing results are retained. Do not rerun scored questions to improve accuracy. Preserve and review interrupted/infrastructure attempts before resuming; an official wrong answer is a valid result.
+The second command recomputes the pooled result from the committed per-question results (205 questions;
+adjudication +3.4 points, p = 0.007).
 
-## Results and evidence
+## Reproducing the main experiment
 
-Each question retains prompt, manifest, full CLI events, stderr, extracted commands, work products, answer, grader output and client sessions. Authentication files are removed; final archive is scanned for the key. These are CLI-exposed events, not all hidden model reasoning.
+New sessions need [DataAgentBench](https://github.com/ucbepic/DataAgentBench) at commit `61fb21e`, its data,
+Claude Code 2.1.317, bubblewrap and an `ANTHROPIC_API_KEY`. We ran on U-M Great Lakes (Linux, Slurm).
+One Haiku attempt costs about $0.016 on DAB and $0.007 on KramaBench.
 
-- Runs: `/home/minhyeok/dab-artifacts/terra-native-104x1/runs`.
-- Reports: `/home/minhyeok/dab-artifacts/terra-native-104x1/reports`.
-- Verified archive: `/home/minhyeok/dab-archives/terra-native-104x1.tar.gz`.
-- Final reports and provenance: [`results/terra-native-104x1/`](results/terra-native-104x1/).
+```bash
+export DAB_ROOT=~/DataAgentBench DAB_LIVE=~/dab-live
 
-The archive keeps one representative auto-downloaded plugin cache and each session’s revision markers, while avoiding repeated cache copies. Agent-deleted intermediate scripts remain in session patch events. Archive includes full trajectories, original tasks/validators, source, installed versions, data provenance and per-file checksums. Original databases remain in the pinned checkout; symlinks do not duplicate them. Restore data against original-data-manifest.json when moving the archive.
+# Baseline: three attempts per question. The checker runs and records its findings but sends nothing.
+python experiments/live_probe.py --tag derived --conditions probe-silent --trials 3 --parallel 8 --questions <DATASET:N ...>
+# Method 1 (warnings sent) and Method 2 (derived tables: written for the dataset where they exist, generic elsewhere)
+python experiments/live_probe.py --tag full101 --conditions probe hybrid --trials 3 --parallel 8 --questions <DATASET:N ...>
+# Method 3: an adjudicator reads the three baseline attempts (DAB_ATTEMPTS). It is scored only on split questions.
+python experiments/answer_agreement.py --runs runs-derived/probe-silent --trials 1 2 3   # groups the answers of the attempts (no grades)
+DAB_EFFORT=high python experiments/live_probe.py --tag adjhi --conditions adjudicate --trials 3 --questions <split questions>
+# Tables
+python experiments/exp_final.py --trials 1 2 3 --agreement results/answer_agreement_runs-derived_probe-silent.json --adj default=runs-adj1/adjudicate high=runs-adjhi/adjudicate
+python experiments/exp_full_methods.py --name dab                            # Methods 1 and 2 against the baseline
+```
 
-No unverified dollar estimate is reported. Raw token usage is retained; actual Toolkit billing is authoritative. Infrastructure/grader exceptions are separate from wrong answers. Semantic failure diagnoses must cite trace evidence and distinguish hypotheses.
+For KramaBench, first build a benchmark root in DataAgentBench's layout
+(`experiments/kramabench_adapter.py`, then `experiments/kramabench_live.py`). Then run the same commands with
+`DAB_ROOT` and `DAB_LIVE` pointing to that root. [docs/report/README.md](docs/report/README.md) maps every table and
+figure of the report to the command and output file that produce it.
+
+## Secondary experiments
+
+These experiments came before the main one, and their results led to it. Each one keeps its own code, results and write-up.
+
+| Experiment | When | Finding | Details |
+|---|---|---|---|
+| Baseline reproduction and repeated runs (terra in Codex CLI, Haiku in Claude Code; 104 questions) | Oct–Nov | terra 58.0%, Haiku 62.0% over two runs. Failures cluster in identifier joins, extraction, and cohort/temporal choices. | [docs/secondary/NOVEMBER_REPRODUCTION.md](docs/secondary/NOVEMBER_REPRODUCTION.md), [results/failure-review/](results/failure-review/FAILURE_REVIEW.md) |
+| One prior method per failure category: FDJ, DocETL, Text-to-SQL verification | Nov 5 | No method fixed its target failures (61 / 67 / 71 of 104, against 66 / 63 for the baseline). | [docs/METHOD_RESULTS.md](docs/METHOD_RESULTS.md), [docs/METHOD_ANALYSIS.md](docs/METHOD_ANALYSIS.md) |
+| Mid-run intent checks (the midpoint design: card, check, warn; conditions B/M/G/P/S) | Nov–Dec | No condition differed from the baseline (McNemar p ≥ 0.40). | [results/midrun/trial1/summary.md](results/midrun/trial1/summary.md), [docs/midrun/](docs/midrun/) |
+| Progress after the midpoint (data-grounded probes, offline generalization) | Dec | Explains why the card did not work and what replaced it. | [docs/PROGRESS_NOTES.md](docs/PROGRESS_NOTES.md) |
+| final30: terra with method conditions on 30 questions | Dec | Designed and piloted only. Not carried out (the team chose to focus on Haiku). | [docs/final30/remaining-runs.md](docs/final30/remaining-runs.md) |
+
+## Run data
+
+- **Per-question results** of every condition in the report are in [`experiments/results/`](experiments/results/)
+  (`final_*`, `full_methods_*`, `alarm_*`, `breakdown_*`, `resolve_*`, `replication*`, `answer_agreement_*.json`).
+  Results of the secondary experiments are in [`results/`](results/).
+- **Raw session folders** of each attempt (prompt, event stream, commands, answer, grading) are being archived
+  from the cluster under [`runs/`](runs/README.md). Agent scratch folders and benchmark data are left out.
+
+## Repository layout
+
+```
+dabcheck/              library: stepcheck/ (Method 1), derive.py and derived/ (Method 2), diffwit.py (split analysis),
+                       fdj.py, extract.py, sqlverify/ (prior methods), midrun/, final30/, llm.py
+experiments/           runners and analyses of the main experiment; results/ holds their outputs
+docs/report/           team report (LaTeX, PDF, Markdown, figures) and the map from numbers to commands
+docs/secondary/        write-ups of the secondary experiments
+codex104/, native104.py, midrun104.py, final30.py, finalize104.py
+                       the 104-question harness of the secondary experiments (Codex CLI and Claude Code)
+results/               results of the secondary experiments
+slurm/                 Great Lakes batch scripts
+tests/                 offline tests (no API key, no benchmark data)
+```
+
+## Citation
+
+```bibtex
+@misc{son2026silentfailures,
+  title  = {Catching Silent Failures in Data Agents},
+  author = {Son, Minhyeok and Zhang, Kevin and Yang, Fu-Shiang},
+  year   = {2026},
+  note   = {CSE 584 course project, University of Michigan},
+  url    = {https://github.com/Shawn-Son/llm-data-agent-benchmark}
+}
+```
+
+We build on [DataAgentBench](https://github.com/ucbepic/DataAgentBench) (Ma et al., 2026) and
+[KramaBench](https://github.com/mitdbg/Kramabench) (Lai et al., 2025).
