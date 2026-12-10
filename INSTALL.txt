@@ -52,7 +52,7 @@ Level 1: offline (about 5 minutes)
 Level 2: benchmark data
 ------------------------------------------------------------------------
 
-DataAgentBench (pinned to the commit we used; about 10 GB with data):
+DataAgentBench (pinned to the commit we used; the data files total about 13 GB):
 
      git clone https://github.com/ucbepic/DataAgentBench.git ~/DataAgentBench
      cd ~/DataAgentBench
