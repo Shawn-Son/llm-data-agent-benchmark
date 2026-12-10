@@ -1,0 +1,56 @@
+{
+  "population": {
+    "text": "Repositories that do not use Python, as declared in the languages table, and whose README.md files are found in the contents table.",
+    "unmatched": "unknown"
+  },
+  "filters": [
+    "Repository does not use Python (languages.language_description does not include Python)",
+    "File is a README.md file (contents.sample_path names README.md)",
+    "README.md file includes copyright information (content mentions copyright)"
+  ],
+  "date_field": {
+    "field": null,
+    "alternatives": [],
+    "reason": "",
+    "columns": []
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "basis": null
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "ratio",
+    "of": "count of non-Python repositories' README.md files that include copyright information, divided by count of non-Python repositories' README.md files",
+    "per": []
+  },
+  "denominator": "Number of README.md files belonging to repositories that do not use Python",
+  "rank": {
+    "by": null,
+    "direction": null,
+    "limit": null
+  },
+  "output": "A single proportion (between 0 and 1, or as a percentage) of non-Python repositories' README.md files that contain copyright information.",
+  "forks": [
+    {
+      "field": "population",
+      "options": [
+        "Count README.md files per repository (a repository may have several README.md files)",
+        "Count repositories, each with at least one README.md that includes copyright"
+      ],
+      "chosen": "Count README.md files per repository",
+      "reason": "The question asks what proportion of their README.md files include copyright information, so the unit is the file"
+    },
+    {
+      "field": "population",
+      "options": [
+        "Only repositories that have a language entry in the languages table",
+        "Repositories without any language entry also count as not using Python"
+      ],
+      "chosen": "Repositories without any language entry also count as not using Python",
+      "reason": "The question says 'do not use Python', which includes repositories with no declared Python usage; no stated restriction to repositories with a language record"
+    }
+  ],
+  "question": "Among repositories that do not use Python, what proportion of their README.md files include copyright information?"
+}

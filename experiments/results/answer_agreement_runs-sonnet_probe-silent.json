@@ -1,0 +1,1623 @@
+{
+ "DEPS_DEV_V1:1": {
+  "groups": [
+   [
+    "A"
+   ],
+   [
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Top 5 excluding dependency-path names: svelte 3.25.4, tailwindcss 0.4.0, semantic-ui 2.2.11, pdfjs-dist 3.2.72, quill 1.0.0",
+   "B": "TypeScript paths (94,931) tied at 1-2, svelte 3.25.4, tailwindcss 0.4.0, then a lodash tie at 57,779 for 5th",
+   "C": "TypeScript paths (94,931) tied at 1-2, svelte 3.25.4, tailwindcss 0.4.0, then a lodash tie at 57,779 for 5th"
+  },
+  "error": null
+ },
+ "DEPS_DEV_V1:2": {
+  "groups": [
+   [
+    "B",
+    "C"
+   ],
+   [
+    "A"
+   ]
+  ],
+  "final": {
+   "A": "mui-org/material-ui, semantic-org/semantic-ui, react-native-elements, sveltejs/svelte, tailwindcss/tailwindcss",
+   "B": "mui-org/material-ui, moment/moment, semantic-org/semantic-ui, react-native-elements, sveltejs/svelte",
+   "C": "mui-org/material-ui, moment/moment, semantic-org/semantic-ui, react-native-elements, sveltejs/svelte"
+  },
+  "error": null
+ },
+ "GITHUB_REPOS:1": {
+  "groups": [
+   [
+    "A"
+   ],
+   [
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "About 12.3% (17 of 138)",
+   "B": "About 17.1% (18 of 105)",
+   "C": "About 17.1% (18 of 105)"
+  },
+  "error": null
+ },
+ "GITHUB_REPOS:2": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "validation-test/compiler_crashers_fixed/27485-swift-bracestmt-create.swift in SwiftAndroid/swift",
+   "B": "validation-test/compiler_crashers_fixed/27485-swift-bracestmt-create.swift in SwiftAndroid/swift",
+   "C": "validation-test/compiler_crashers_fixed/27485-swift-bracestmt-create.swift in SwiftAndroid/swift"
+  },
+  "error": null
+ },
+ "GITHUB_REPOS:3": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "1,077 commit messages (broad reading; 0 if primary language)",
+   "B": "1,077 commit messages",
+   "C": "1,077 commit messages"
+  },
+  "error": null
+ },
+ "GITHUB_REPOS:4": {
+  "groups": [
+   [
+    "A",
+    "C"
+   ],
+   [
+    "B"
+   ]
+  ],
+  "final": {
+   "A": "apple/swift, twbs/bootstrap, Microsoft/vscode, facebook/react, tensorflow/tensorflow",
+   "B": "torvalds/linux, apple/swift, twbs/bootstrap, Microsoft/vscode, facebook/react",
+   "C": "apple/swift, twbs/bootstrap, Microsoft/vscode, facebook/react, tensorflow/tensorflow"
+  },
+  "error": null
+ },
+ "PANCANCER_ATLAS:1": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Astrocytoma 2.5713, Oligoastrocytoma 2.7136, Oligodendroglioma 2.6825",
+   "B": "Oligoastrocytoma 2.7136, Oligodendroglioma 2.6825, Astrocytoma 2.5713",
+   "C": "Oligoastrocytoma 2.7136, Oligodendroglioma 2.6825, Astrocytoma 2.5713"
+  },
+  "error": null
+ },
+ "PANCANCER_ATLAS:2": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Infiltrating Lobular Carcinoma (50.6%), Mixed Histology (16.7%), Other (8.3%)",
+   "B": "Infiltrating Lobular Carcinoma (50.6%), Mixed Histology (16.7%), Other (8.3%)",
+   "C": "Infiltrating Lobular Carcinoma (50.56%), Mixed Histology (16.67%), Other (8.33%)"
+  },
+  "error": null
+ },
+ "PANCANCER_ATLAS:3": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "\u03c7\u00b2 \u2248 305.12 (df = 4)",
+   "B": "\u03c7\u00b2 \u2248 305.12 (df = 4)",
+   "C": "\u03c7\u00b2 \u2248 305.12 (df = 4, p \u2248 8.5e-65)"
+  },
+  "error": null
+ },
+ "agnews:1": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "The Rundown",
+   "B": "The Rundown",
+   "C": "The Rundown"
+  },
+  "error": null
+ },
+ "agnews:2": {
+  "groups": [
+   [
+    "A"
+   ],
+   [
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "17/111 \u2248 0.153",
+   "B": "\u2248 0.16 (18 of 111)",
+   "C": "18/111 \u2248 0.162"
+  },
+  "error": null
+ },
+ "agnews:3": {
+  "groups": [
+   [
+    "A"
+   ],
+   [
+    "B"
+   ],
+   [
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "about 322 business articles per year",
+   "B": "about 314 business articles per year",
+   "C": "about 316 business articles per year"
+  },
+  "error": null
+ },
+ "agnews:4": {
+  "groups": [
+   [
+    "A"
+   ],
+   [
+    "B"
+   ],
+   [
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "North America",
+   "B": "No definitive answer; best guess Africa",
+   "C": "Africa"
+  },
+  "error": null
+ },
+ "bookreview:1": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "2020s",
+   "B": "2020s",
+   "C": "2020s"
+  },
+  "error": null
+ },
+ "bookreview:2": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "15 books: Reunion: The Children of Lauderdale Park; The Prophet; The Melancholy Strumpet Master; Child Of The King; Fire Cracker; Local Honey; Hollywood Confessions; Knowing When To Die; Childe Harold of Dysna; Forged in Blood; Exits, Desires, & Slow Fires; Kennebago Moments; The Sludge; Liza of Lambeth; Something That Feels Like Truth",
+   "B": "15 books: Reunion: The Children of Lauderdale Park; The Prophet; The Melancholy Strumpet Master; Child Of The King; Fire Cracker; Local Honey; Hollywood Confessions; Knowing When To Die; Childe Harold of Dysna; Forged in Blood; Exits, Desires, & Slow Fires; Kennebago Moments; The Sludge; Liza of Lambeth; Something That Feels Like Truth",
+   "C": "15 books: Reunion: The Children of Lauderdale Park; The Prophet; The Melancholy Strumpet Master; Child Of The King; Fire Cracker; Local Honey; Hollywood Confessions; Knowing When To Die; Childe Harold of Dysna; Forged in Blood; Exits, Desires, & Slow Fires; Kennebago Moments; The Sludge; Liza of Lambeth; Something That Feels Like Truth"
+  },
+  "error": null
+ },
+ "bookreview:3": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "14 Children's Books with avg rating \u22654.5 since 2020 (e.g., The Library Book, LunaLu the Llamacorn, Trouble in the CTC!)",
+   "B": "Same 14 Children's Books with avg rating \u22654.5 since 2020, same values",
+   "C": "Same 14 Children's Books with avg rating \u22654.5 since 2020, same values"
+  },
+  "error": null
+ },
+ "civic_unstructured:1": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Nine projects, from Marie Canyon Green Streets ($6,997,000) down to Permanent Skate Park ($694,000)",
+   "B": "Nine projects, from Marie Canyon Green Streets ($6,997,000) down to Permanent Skate Park ($694,000)",
+   "C": "Nine projects, from Marie Canyon Green Streets ($6,997,000) down to Permanent Skate Park ($694,000)"
+  },
+  "error": null
+ },
+ "civic_unstructured:2": {
+  "groups": [
+   [
+    "A",
+    "C"
+   ],
+   [
+    "B"
+   ]
+  ],
+  "final": {
+   "A": "Citywide Guardrail Replacement, $35,712,000",
+   "B": "Corral Canyon Culvert Repairs, $13,460,000",
+   "C": "Citywide Guardrail Replacement, $35,712,000"
+  },
+  "error": null
+ },
+ "civic_unstructured:3": {
+  "groups": [
+   [
+    "A",
+    "B"
+   ],
+   [
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Municipal Fund, Public-Private Partnership, County Grant, Private Donation, Emergency Relief Fund, Federal Grant",
+   "B": "County Grant, Emergency Relief Fund, Federal Grant, Municipal Fund, Private Donation, Public-Private Partnership",
+   "C": "County Grant, Municipal Fund, Public-Private Partnership"
+  },
+  "error": null
+ },
+ "civic_unstructured:4": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "0.33",
+   "B": "0.33",
+   "C": "0.33"
+  },
+  "error": null
+ },
+ "civic_unstructured:5": {
+  "groups": [
+   [
+    "A"
+   ],
+   [
+    "B"
+   ],
+   [
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "$4,432,647.06",
+   "B": "$4,459,600.00",
+   "C": "$4,238,882.35"
+  },
+  "error": null
+ },
+ "civic_unstructured:6": {
+  "groups": [
+   [
+    "A",
+    "C"
+   ],
+   [
+    "B"
+   ]
+  ],
+  "final": {
+   "A": "2023, about $88.6 million (88,615,000 USD)",
+   "B": "2023, $65,549,000",
+   "C": "2023, $88,615,000"
+  },
+  "error": null
+ },
+ "civic_unstructured:7": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Empty list: no projects qualify",
+   "B": "Empty list: no projects qualify",
+   "C": "Empty list: no projects qualify"
+  },
+  "error": null
+ },
+ "civic_unstructured:8": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "City Hall Roof Replacement, $1,340,000",
+   "B": "City Hall Roof Replacement, $1,340,000",
+   "C": "City Hall Roof Replacement, $1,340,000"
+  },
+  "error": null
+ },
+ "civic_unstructured:9": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "No funding sources (empty list)",
+   "B": "No funding sources (empty list)",
+   "C": "No funding sources (empty list)"
+  },
+  "error": null
+ },
+ "civic_unstructured:10": {
+  "groups": [
+   [
+    "A",
+    "B"
+   ],
+   [
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "0.63",
+   "B": "0.63",
+   "C": "0.56"
+  },
+  "error": null
+ },
+ "crmarenapro:1": {
+  "groups": [
+   [
+    "A",
+    "B"
+   ],
+   [
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Budget, Authority",
+   "B": "Authority, Budget",
+   "C": "Authority"
+  },
+  "error": null
+ },
+ "crmarenapro:2": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "ka0Wt000000Ens5IAC",
+   "B": "ka0Wt000000Ens5IAC",
+   "C": "ka0Wt000000Ens5IAC"
+  },
+  "error": null
+ },
+ "crmarenapro:3": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Quote",
+   "B": "Quote",
+   "C": "Quote"
+  },
+  "error": null
+ },
+ "crmarenapro:4": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "November",
+   "B": "November",
+   "C": "November"
+  },
+  "error": null
+ },
+ "crmarenapro:5": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "a03Wt00000JqnHwIAJ",
+   "B": "a03Wt00000JqnHwIAJ",
+   "C": "a03Wt00000JqnHwIAJ"
+  },
+  "error": null
+ },
+ "crmarenapro:6": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "ka0Wt000000EnwvIAC (Product Quantity Limits)",
+   "B": "ka0Wt000000EnwvIAC (Product Quantity Limits)",
+   "C": "ka0Wt000000EnwvIAC (Product Quantity Limits)"
+  },
+  "error": null
+ },
+ "crmarenapro:7": {
+  "groups": [
+   [
+    "A",
+    "B"
+   ],
+   [
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "ka0Wt000000EoD3IAK",
+   "B": "ka0Wt000000EoD3IAK",
+   "C": "ka0Wt000000EpSUIA0"
+  },
+  "error": null
+ },
+ "crmarenapro:8": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "005Wt000003NIliIAG",
+   "B": "005Wt000003NIliIAG",
+   "C": "005Wt000003NIliIAG"
+  },
+  "error": null
+ },
+ "crmarenapro:9": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "MI",
+   "B": "MI",
+   "C": "MI"
+  },
+  "error": null
+ },
+ "crmarenapro:10": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "005Wt000003NDqDIAW",
+   "B": "005Wt000003NDqDIAW",
+   "C": "005Wt000003NDqDIAW"
+  },
+  "error": null
+ },
+ "crmarenapro:11": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "01tWt000006hV8LIAU",
+   "B": "01tWt000006hV8LIAU",
+   "C": "01tWt000006hV8LIAU"
+  },
+  "error": null
+ },
+ "crmarenapro:12": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "005Wt000003NJgAIAW",
+   "B": "005Wt000003NJgAIAW",
+   "C": "005Wt000003NJgAIAW"
+  },
+  "error": null
+ },
+ "crmarenapro:13": {
+  "groups": [
+   [
+    "B",
+    "C"
+   ],
+   [
+    "A"
+   ]
+  ],
+  "final": {
+   "A": "005Wt000003NIXCIA4",
+   "B": "005Wt000003NHw5IAG",
+   "C": "005Wt000003NHw5IAG"
+  },
+  "error": null
+ },
+ "cve:1": {
+  "groups": [
+   [
+    "A",
+    "B"
+   ],
+   [
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "4 CVEs",
+   "B": "4 CVEs",
+   "C": "no answer (empty)"
+  },
+  "error": null
+ },
+ "cve:2": {
+  "groups": [
+   [
+    "A"
+   ],
+   [
+    "B"
+   ],
+   [
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "microsoft",
+   "B": "ivanti",
+   "C": "fortinet"
+  },
+  "error": null
+ },
+ "cve:3": {
+  "groups": [
+   [
+    "A",
+    "B"
+   ],
+   [
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "no final answer (empty)",
+   "B": "no final answer (empty)",
+   "C": "1,252"
+  },
+  "error": null
+ },
+ "cve:4": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "apache",
+   "B": "apache",
+   "C": "apache"
+  },
+  "error": null
+ },
+ "cve:5": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "1 distinct version string (11.0.0)",
+   "B": "1 (11.0.0)",
+   "C": "1 (11.0.0)"
+  },
+  "error": null
+ },
+ "cve:6": {
+  "groups": [
+   [
+    "A"
+   ],
+   [
+    "B"
+   ],
+   [
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "No final answer (empty)",
+   "B": "13",
+   "C": "21"
+  },
+  "error": null
+ },
+ "cve:7": {
+  "groups": [
+   [
+    "A",
+    "C"
+   ],
+   [
+    "B"
+   ]
+  ],
+  "final": {
+   "A": "cisco:adaptive_security_appliance_software",
+   "B": "no final answer (empty)",
+   "C": "cisco:adaptive_security_appliance_software"
+  },
+  "error": null
+ },
+ "cve:8": {
+  "groups": [
+   [
+    "A"
+   ],
+   [
+    "B"
+   ],
+   [
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "53 distinct CVEs (estimate)",
+   "B": "75 distinct CVEs (estimate)",
+   "C": "about 73 (range 65 to 84)"
+  },
+  "error": null
+ },
+ "cve:9": {
+  "groups": [
+   [
+    "A"
+   ],
+   [
+    "B"
+   ],
+   [
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "6 distinct CVEs",
+   "B": "8 distinct CVEs",
+   "C": "no answer (empty)"
+  },
+  "error": null
+ },
+ "cve:10": {
+  "groups": [
+   [
+    "A"
+   ],
+   [
+    "B"
+   ],
+   [
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "9 distinct Microsoft products",
+   "B": "6 distinct Microsoft products",
+   "C": "no final answer (empty)"
+  },
+  "error": null
+ },
+ "googlelocal:1": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Widows Peak Salon, City Textile, Nobel Textile Co, San Soo Dang, Nova Fabrics (4.86 to 3.33)",
+   "B": "Widows Peak Salon, City Textile, Nobel Textile Co, San Soo Dang, Nova Fabrics (4.86 to 3.33)",
+   "C": "Widows Peak Salon, City Textile, Nobel Textile Co, San Soo Dang, Nova Fabrics (4.86 to 3.33)"
+  },
+  "error": null
+ },
+ "googlelocal:2": {
+  "groups": [
+   [
+    "A",
+    "B"
+   ],
+   [
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Elite Massage 5.00, Angel-A Massage 4.33, Aurora Massage 4.18",
+   "B": "Elite Massage 5.00, Angel-A Massage 4.33, Aurora Massage 4.18",
+   "C": "Elite Massage 5.00, Angel-A Massage 4.33, Aurora Massage 4.18, J B Oriental Inc 4.17"
+  },
+  "error": null
+ },
+ "googlelocal:3": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Taba Rug Gallery, Beauty Divine Artistry, Mariscos el poblano, White Barn Candle Co, TACOS LA CABANA (all 5.0)",
+   "B": "Taba Rug Gallery, Beauty Divine Artistry, White Barn Candle Co, TACOS LA CABANA, Mariscos el poblano (all 5.0)",
+   "C": "Taba Rug Gallery, Beauty Divine Artistry, White Barn Candle Co, TACOS LA CABANA, Mariscos el poblano (all 5.0)"
+  },
+  "error": null
+ },
+ "googlelocal:4": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Encino Dermatology & Laser: Alex Khadavi MD (19), The Boochyard @ Local Roots (17), Aurora Massage (14)",
+   "B": "Encino Dermatology & Laser: Alex Khadavi MD (19), The Boochyard @ Local Roots (17), Aurora Massage (14)",
+   "C": "Encino Dermatology & Laser: Alex Khadavi MD (19), The Boochyard @ Local Roots (17), Aurora Massage (14)"
+  },
+  "error": null
+ },
+ "imdb:1": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Dirt Merchant, movie",
+   "B": "Dirt Merchant, movie",
+   "C": "Dirt Merchant, movie"
+  },
+  "error": null
+ },
+ "imdb:2": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "pseudonym \"A.J.\"; title #1 Cheerleader Camp",
+   "B": "pseudonym \"A.J.\"; title #1 Cheerleader Camp",
+   "C": "pseudonym \"A.J.\"; title #1 Cheerleader Camp"
+  },
+  "error": null
+ },
+ "imdb:3": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Aaron, Caroline; $9.99",
+   "B": "Aaron, Caroline; $9.99",
+   "C": "Aaron, Caroline; $9.99"
+  },
+  "error": null
+ },
+ "imdb:4": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Z'Dar, Robert",
+   "B": "Z'Dar, Robert",
+   "C": "Z'Dar, Robert"
+  },
+  "error": null
+ },
+ "imdb:5": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "\"O\" Films; 1.0; #54 Meets #47",
+   "B": "\"O\" Films; 1.0; #54 Meets #47",
+   "C": "\"O\" Films; 1.0; #54 Meets #47"
+  },
+  "error": null
+ },
+ "imdb:6": {
+  "groups": [
+   [
+    "A",
+    "C"
+   ],
+   [
+    "B"
+   ]
+  ],
+  "final": {
+   "A": "Lola; Andrews, Julie; Hoodwinked!",
+   "B": "Abby Mallard; Andrews, Julie; Chicken Little",
+   "C": "Lola; Andrews, Julie; Hoodwinked!"
+  },
+  "error": null
+ },
+ "imdb:7": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Pseudonym \"!!!, Toy\"; title \"& Teller\"",
+   "B": "Pseudonym \"!!!, Toy\"; title \"& Teller\"",
+   "C": "Pseudonym \"!!!, Toy\"; title \"& Teller\""
+  },
+  "error": null
+ },
+ "imdb:8": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Alt name !!!, Toy; character \"Cockamamie's\" Salesgirl; actress Aaron, Caroline; title $15,000.00 Error",
+   "B": "Alt name !!!, Toy; character \"Cockamamie's\" Salesgirl; actress Aaron, Caroline; title $15,000.00 Error",
+   "C": "Alt name !!!, Toy; character \"Cockamamie's\" Salesgirl; actress Aaron, Caroline; title $15,000.00 Error"
+  },
+  "error": null
+ },
+ "imdb:9": {
+  "groups": [
+   [
+    "A"
+   ],
+   [
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Horror, 100025, Agnew Jim, $windle",
+   "B": "Horror, 1040, Agnew Jim, 2001 Maniacs",
+   "C": "Horror, 1040, Agnew Jim, 2001 Maniacs"
+  },
+  "error": null
+ },
+ "imdb:10": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Abell, Alistair; ...And Then I...",
+   "B": "Abell, Alistair; ...And Then I...",
+   "C": "Abell, Alistair; ...And Then I..."
+  },
+  "error": null
+ },
+ "krama:1": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "NWCC",
+   "B": "NWCC",
+   "C": "NWCC"
+  },
+  "error": null
+ },
+ "krama:2": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Idaho",
+   "B": "Idaho",
+   "C": "Idaho"
+  },
+  "error": null
+ },
+ "krama:3": {
+  "groups": [
+   [
+    "A"
+   ],
+   [
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "12751.9643 (56 MSAs, includes San Juan PR)",
+   "B": "12964.8727 (55 MSAs)",
+   "C": "12964.8727 (55 MSAs, excludes San Juan PR)"
+  },
+  "error": null
+ },
+ "krama:4": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "319,655 people",
+   "B": "319,655 people",
+   "C": "319,655 people"
+  },
+  "error": null
+ },
+ "krama:5": {
+  "groups": [
+   [
+    "A",
+    "C"
+   ],
+   [
+    "B"
+   ]
+  ],
+  "final": {
+   "A": "20.03 \u00b0C (Kings (DCR) @ Eastern Ave.)",
+   "B": "20.02 \u00b0C (Kings (DCR) @ Eastern Ave.)",
+   "C": "20.03 \u00b0C (Kings (DCR) @ Eastern Ave.)"
+  },
+  "error": null
+ },
+ "krama:6": {
+  "groups": [
+   [
+    "B",
+    "C"
+   ],
+   [
+    "A"
+   ]
+  ],
+  "final": {
+   "A": "2.91% (Ocean @ Squibnocket Beach)",
+   "B": "3.88% (Ocean @ Squibnocket Beach)",
+   "C": "3.88% (Ocean @ Squibnocket Beach)"
+  },
+  "error": null
+ },
+ "krama:7": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "average age 60.08",
+   "B": "average age 60.08",
+   "C": "average age 60.08"
+  },
+  "error": null
+ },
+ "krama:8": {
+  "groups": [
+   [
+    "A",
+    "B"
+   ],
+   [
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "PFN1",
+   "B": "PFN1",
+   "C": "S100A14"
+  },
+  "error": null
+ },
+ "krama:9": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "2.4431 (October 2024; raw 24.4315)",
+   "B": "2.4431 (October 2024)",
+   "C": "2.4431 (October 2024; raw 24.4315)"
+  },
+  "error": null
+ },
+ "krama:10": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "0.000748 (mean BSTAR)",
+   "B": "0.000748 (mean BSTAR)",
+   "C": "0.000748 (mean BSTAR)"
+  },
+  "error": null
+ },
+ "music_brainz_20k:1": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "$1,059.46",
+   "B": "$1,059.46",
+   "C": "$1,059.46"
+  },
+  "error": null
+ },
+ "music_brainz_20k:2": {
+  "groups": [
+   [
+    "A",
+    "B"
+   ],
+   [
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Amazon Music, $1,108.99",
+   "B": "Amazon Music, about $1,108.99",
+   "C": "Amazon Music, $682.23"
+  },
+  "error": null
+ },
+ "music_brainz_20k:3": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Zo gaat het leven aan je voor by Syb van der Ploeg, $9,013.69",
+   "B": "Zo gaat het leven aan je voor by Syb van der Ploeg, about $9,013.69",
+   "C": "Zo gaat het leven aan je voor by Syb van der Ploeg, about $9,013.69"
+  },
+  "error": null
+ },
+ "stockindex:1": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "399001.SZ (Shenzhen Component), about 1.834%",
+   "B": "399001.SZ (Shenzhen Component), about 1.83%",
+   "C": "399001.SZ (Shenzhen Component), about 1.83%"
+  },
+  "error": null
+ },
+ "stockindex:2": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Only IXIC (NASDAQ Composite)",
+   "B": "Only IXIC (NASDAQ Composite)",
+   "C": "Only IXIC (NASDAQ Composite)"
+  },
+  "error": null
+ },
+ "stockindex:3": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "IXIC, NSEI, 399001.SZ, GDAXI, TWII (US, India, China, Germany, Taiwan)",
+   "B": "IXIC, NSEI, 399001.SZ, GDAXI, TWII (US, India, China, Germany, Taiwan)",
+   "C": "IXIC, NSEI, 399001.SZ, GDAXI, TWII (US, India, China, Germany, Taiwan)"
+  },
+  "error": null
+ },
+ "stockmarket:1": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "$18.44 (2020-01-03)",
+   "B": "$18.44 (2020-01-03)",
+   "C": "$18.44 (2020-01-03)"
+  },
+  "error": null
+ },
+ "stockmarket:2": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "31 ETFs: BOIL, BZQ, COM, DUST, EDZ, ERX, FAZ, FXP, GFIN, GUSH, HYUP, JDST, JNUG, JPN, LABD, LABU, LBJ, MDY, PTIN, RTL, SDOW, SOXS, SSG, TECS, TZA, UVXY, VIXY, VPC, XES, XOP, YANG",
+   "B": "31 ETFs: BOIL, BZQ, COM, DUST, EDZ, ERX, FAZ, FXP, GFIN, GUSH, HYUP, JDST, JNUG, JPN, LABD, LABU, LBJ, MDY, PTIN, RTL, SDOW, SOXS, SSG, TECS, TZA, UVXY, VIXY, VPC, XES, XOP, YANG",
+   "C": "31 ETFs: BOIL, BZQ, COM, DUST, EDZ, ERX, FAZ, FXP, GFIN, GUSH, HYUP, JDST, JNUG, JPN, LABD, LABU, LBJ, MDY, PTIN, RTL, SDOW, SOXS, SSG, TECS, TZA, UVXY, VIXY, VPC, XES, XOP, YANG"
+  },
+  "error": null
+ },
+ "stockmarket:3": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "15 companies with 2008 average daily volumes, e.g. Frontier Communications 254,397.63 down to Future FinTech 9.85",
+   "B": "15 companies (by ticker) with the same 2008 average daily volumes, e.g. FTR 254,397.63 down to FTFT 9.85",
+   "C": "15 companies with the same 2008 average daily volumes, e.g. Frontier Communications 254,397.63 down to Future FinTech 9.85"
+  },
+  "error": null
+ },
+ "stockmarket:4": {
+  "groups": [
+   [
+    "A"
+   ],
+   [
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "MFA Financial, Argo Group, HDFC Bank, Albany International, DTE Energy",
+   "B": "HDFC Bank, Albany International, Getty Realty, Mettler-Toledo, Pfizer",
+   "C": "HDFC Bank, Albany International, Getty Realty, Mettler-Toledo, Pfizer"
+  },
+  "error": null
+ },
+ "stockmarket:5": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "SES, GLG, TMSR, VERB, SNSS (51, 42, 40, 38, 32 days)",
+   "B": "SES, GLG, TMSR, VERB, SNSS (51, 42, 40, 38, 32 days)",
+   "C": "SES, GLG, TMSR, VERB, SNSS (51, 42, 40, 38, 32 days)"
+  },
+  "error": null
+ },
+ "usaspending:1": {
+  "groups": [
+   [
+    "A"
+   ],
+   [
+    "B"
+   ],
+   [
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "roughly 900 (estimate; 71 confirmed)",
+   "B": "about 770 (estimate; 71 confirmed)",
+   "C": "71"
+  },
+  "error": null
+ },
+ "usaspending:2": {
+  "groups": [
+   [
+    "A"
+   ],
+   [
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "46 (lower bound; upper bound about 111)",
+   "B": "5 (lower bound)",
+   "C": "5 (best-effort, not reliable)"
+  },
+  "error": null
+ },
+ "usaspending:3": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "601 distinct recipient UEIs",
+   "B": "601 distinct recipient UEIs",
+   "C": "601 distinct recipient UEIs"
+  },
+  "error": null
+ },
+ "usaspending:4": {
+  "groups": [
+   [
+    "A",
+    "C"
+   ],
+   [
+    "B"
+   ]
+  ],
+  "final": {
+   "A": "Department of Homeland Security",
+   "B": "No final answer (cannot answer; offers DHS only as a rough guess)",
+   "C": "Department of Homeland Security"
+  },
+  "error": null
+ },
+ "usaspending:5": {
+  "groups": [
+   [
+    "B",
+    "C"
+   ],
+   [
+    "A"
+   ]
+  ],
+  "final": {
+   "A": "about 11 sectors (estimate)",
+   "B": "5 sectors (23, 33, 54, 56, 62)",
+   "C": "5 sectors (23, 33, 54, 56, 62)"
+  },
+  "error": null
+ },
+ "usaspending:6": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "57",
+   "B": "57",
+   "C": "57"
+  },
+  "error": null
+ },
+ "usaspending:7": {
+  "groups": [
+   [
+    "A",
+    "C"
+   ],
+   [
+    "B"
+   ]
+  ],
+  "final": {
+   "A": "23 (Construction)",
+   "B": "54",
+   "C": "23"
+  },
+  "error": null
+ },
+ "usaspending:8": {
+  "groups": [
+   [
+    "A"
+   ],
+   [
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "about 24 (roughly 21 to 24)",
+   "B": "about 25 (24 if subsidiary excluded)",
+   "C": "25"
+  },
+  "error": null
+ },
+ "usaspending:9": {
+  "groups": [
+   [
+    "A"
+   ],
+   [
+    "B"
+   ],
+   [
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "about 136 contracts",
+   "B": "145 contracts",
+   "C": "6 contracts"
+  },
+  "error": null
+ },
+ "usaspending:10": {
+  "groups": [
+   [
+    "A",
+    "C"
+   ],
+   [
+    "B"
+   ]
+  ],
+  "final": {
+   "A": "141 contracts",
+   "B": "0 contracts",
+   "C": "141 contracts"
+  },
+  "error": null
+ },
+ "yelp:1": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "average rating about 3.55",
+   "B": "average rating about 3.55",
+   "C": "average rating about 3.55"
+  },
+  "error": null
+ },
+ "yelp:2": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Pennsylvania (PA), average rating about 3.70",
+   "B": "Pennsylvania (PA), average rating about 3.70",
+   "C": "Pennsylvania (PA), average rating about 3.70"
+  },
+  "error": null
+ },
+ "yelp:3": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "35 businesses",
+   "B": "35 businesses",
+   "C": "35 businesses"
+  },
+  "error": null
+ },
+ "yelp:4": {
+  "groups": [
+   [
+    "A",
+    "C"
+   ],
+   [
+    "B"
+   ]
+  ],
+  "final": {
+   "A": "Restaurants, average rating about 3.64",
+   "B": "Restaurants, average rating about 3.63",
+   "C": "Restaurants, average rating about 3.64"
+  },
+  "error": null
+ },
+ "yelp:5": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Pennsylvania, average rating about 3.48",
+   "B": "Pennsylvania, average rating about 3.48",
+   "C": "Pennsylvania, average rating about 3.48"
+  },
+  "error": null
+ },
+ "yelp:6": {
+  "groups": [
+   [
+    "A"
+   ],
+   [
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Coffee House Too Cafe, category Cafes",
+   "B": "Coffee House Too Cafe, category Restaurants",
+   "C": "Coffee House Too Cafe, category Restaurants"
+  },
+  "error": null
+ },
+ "yelp:7": {
+  "groups": [
+   [
+    "A",
+    "C"
+   ],
+   [
+    "B"
+   ]
+  ],
+  "final": {
+   "A": "Restaurants 58, Food 38, American (New) 24, Shopping 20, Breakfast & Brunch 19",
+   "B": "Restaurants 58, Food 48, American (New) 24, Shopping 20, Breakfast & Brunch 19",
+   "C": "Restaurants 58, Food 38, American (New) 24, Shopping 20, Breakfast & Brunch 19"
+  },
+  "error": null
+ }
+}

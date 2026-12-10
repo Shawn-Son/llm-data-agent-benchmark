@@ -9,7 +9,7 @@ permission deny rules for its built-in file tools).
 (dabcheck/methods.py); its runs, archives and preprocessing live under scratch, not /home.
 """
 from pathlib import Path
-import argparse, concurrent.futures, datetime, errno, hashlib, json, os, shutil, signal, subprocess, sys, time, urllib.parse, yaml
+import argparse, concurrent.futures, datetime, errno, hashlib, json, os, shlex, shutil, signal, subprocess, sys, time, urllib.parse, yaml
 PROJECT=Path(__file__).resolve().parent
 sys.path.insert(0,str(PROJECT/'codex104'))
 from run import all_tasks, prompt, official_grade, stats, services, write, digest, PIN
@@ -19,6 +19,7 @@ ARTIFACTS=Path('/home/minhyeok/dab-artifacts')
 SCRATCH=Path(os.environ.get('DAB_SCRATCH','/scratch/cse584f26_class_root/cse584f26_class/minhyeok'))
 METHOD_ARTIFACTS=SCRATCH/'dab-artifacts'   # method conditions: /home is near its quota
 PREP_ROOT=SCRATCH/'dab-prep'               # dataset-level fdj/docetl outputs (python -m dabcheck.prep)
+PG_CACHE=SCRATCH/'dab-prep'/'pgcache'      # large PostgreSQL dumps as sqlite files, for the probes (dabcheck.stepcheck)
 METHOD_ARCHIVES=SCRATCH/'dab-archives'
 ARTIFACT_ROOTS=[ARTIFACTS,METHOD_ARTIFACTS]
 CODEX=Path('/home/minhyeok/.local/bin/codex')
@@ -29,7 +30,8 @@ DEFAULT_MODEL={'codex':'gpt-5.6-terra','claude':'claude-haiku-5-5'}
 TAGS={'codex':'terra-native','claude':'haiku-claude'}
 REPEATS=3
 CONDITIONS={False:'description+hints',True:'description+hints+checks'}
-METHODS=('fdj','docetl','sqlverify')   # one condition per failure category (dabcheck/methods.py)
+METHODS=('fdj','docetl','sqlverify','probe','probe-silent')   # one condition per failure category (dabcheck/methods.py), plus ours
+PROBE=('probe','probe-silent')   # counterfactual probes delivered in the session by a hook; -silent records and sends nothing (control)
 def condition():return 'description+hints+'+METHOD if METHOD else CONDITIONS[CHECKS]
 def run_tag(harness,checks,method=None):  # artifact/job name for a (harness, condition)
     return TAGS[harness]+('-checks' if checks else '')+(f'-{method}' if method else '')
@@ -41,7 +43,9 @@ def configure(harness='codex',model=None,trial=None,budget=None,checks=False,met
     """Select harness/model/trial. trial=None keeps the original 104x1 output directory.
     checks=True stages the dabcheck package in every task directory and appends its agent
     instructions to the prompt (a new condition; never mix its results with the baseline runs).
-    method=fdj|docetl|sqlverify selects one method condition; its trials live under scratch."""
+    method=fdj|docetl|sqlverify selects one method condition; its trials live under scratch.
+    method=probe runs dabcheck.stepcheck as a Claude Code hook (warnings inside the session); probe-silent is the
+    same session without the warnings. Both drop --bare, which disables hooks, so compare them with each other."""
     global HARNESS,BIN,MODEL,TRIAL,OUT,BUDGET,CHECKS,METHOD
     assert harness in DEFAULT_MODEL,harness
     HARNESS=harness;BIN=CODEX if harness=='codex' else CLAUDE
@@ -102,7 +106,10 @@ def setup(folder,dataset,sockets):
         if Path(p).exists():rules[p]='read'
     if data.exists():rules[str(data)]='read'
     if sockets:rules[str(sockets)]='read'
-    if HARNESS=='claude':return claude_setup(work,home,tmp,sockets)
+    if HARNESS=='claude':
+        out=claude_setup(work,home,tmp,sockets)
+        if METHOD in PROBE:probe_setup(folder,home,out[2],dataset)
+        return out
     config='model_provider = "toolkit"\nmodel = "'+MODEL+'"\nweb_search = "disabled"\ndefault_permissions = "dab"\n'
     config+='[features]\nuse_linux_sandbox_bwrap = true\nshell_snapshot = false\nnetwork_proxy = true\n'
     config+='[model_providers.toolkit]\nname = "UM GPT Toolkit"\nbase_url = "https://api.toolkit.umgpt.umich.edu/v1"\nwire_api = "responses"\nrequires_openai_auth = true\n'
@@ -124,7 +131,7 @@ TRIAL_ENTRIES=['preflight','database-preflight','reports','runs','excluded-attem
                'original-task-snapshot','protocol.json','preflight-latest.json','database-preflight.json','original-data-manifest.json']
 TASK_ENTRIES=['client','events.jsonl','stderr.log','manifest.json','prompt.txt','grading.json','result.json','commands.json',
               'forbidden.txt','checks.json','verify.json','prompt_round2.txt','events_round2.jsonl','stderr_round2.log',
-              'answer_round1.txt','grading_round1.json']
+              'answer_round1.txt','grading_round1.json','stepcheck']
 
 def outside_own(work):
     """Claude Code's sandbox is deny-by-path, unlike the Codex allowlist. Reproduce the Codex
@@ -179,13 +186,57 @@ def claude_setup(work,home,tmp,sockets):
         write(work/'connections.json',{'postgres':{'host':str(sockets),'user':'dab_readonly','port':5432},'mongodb':{'uri':uri}})
     return work,home,env
 
+def probe_setup(folder,home,env,dataset):
+    """Install dabcheck.stepcheck as PostToolUse and Stop hooks of this session. Hooks run outside the sandbox with the
+    harness's own access, so they can read the databases; their state lives next to the task directory, where the agent
+    cannot read or write (TASK_ENTRIES)."""
+    state=folder/'stepcheck';state.mkdir(exist_ok=True)
+    hook=shlex.join([sys.executable,str(PROJECT/'dabcheck/stepcheck/hook.py')])
+    settings=json.loads((home/'settings.json').read_text())
+    settings['hooks']={'PostToolUse':[{'matcher':'Bash|Write|Edit','hooks':[{'type':'command','command':hook,'timeout':90}]}],
+                       'Stop':[{'hooks':[{'type':'command','command':hook,'timeout':90}]}]}
+    write(home/'settings.json',settings)
+    # a hook has 90 s: it never converts a large PostgreSQL dump itself (probe_card does that once, before the session)
+    env.update(DABCHECK_STATE=str(state),DABCHECK_DAB_ROOT=str(ROOT),DABCHECK_DATASET=dataset,DABCHECK_PG_CACHE=str(PG_CACHE),DABCHECK_PG_BUILD='0',
+               DABCHECK_MODE='silent' if METHOD=='probe-silent' else 'warn')
+
+def probe_card(folder,ds,qid):
+    """Before the session: the intent card (one LLM call with the agent's model) and its date forks resolved on the data.
+    A failure leaves no card; the defect probes do not need one."""
+    try:
+        from dabcheck.llm import LLM
+        from dabcheck.dabdata import DABDataset
+        from dabcheck.stepcheck import make_card,save_card
+        from dabcheck.stepcheck.resolve import resolve_forks
+        from dabcheck.stepcheck.probe import Executor
+        os.environ['DABCHECK_PG_CACHE']=str(PG_CACHE)
+        Executor(DABDataset(ROOT,ds)).prebuild()   # large dumps as sqlite files, built once and shared by the hooks
+        d=ROOT/f'query_{ds}'
+        llm=LLM(model=MODEL,cheap_model=MODEL,api_key=KEYS['claude'].read_text().strip(),allowed_models={MODEL},budget_usd=VERIFY_BUDGET)
+        card=make_card(llm,question_text(ds,qid),(d/'db_description.txt').read_text().strip()+'\n\n'+(d/'db_description_withhint.txt').read_text().strip())
+        card['resolution']=resolve_forks(card,DABDataset(ROOT,ds))
+        save_card(card,folder/'stepcheck'/'card.json')
+        return {'card':True,'card_forks':card['resolution'].get('status'),'card_cost_usd':round(llm.usage.cost_usd,5)}
+    except Exception as e:return {'card':False,'card_error':f'{type(e).__name__}: {e}'[:200]}
+
+def probe_record(folder):
+    """What the hook did in this session, for result.json."""
+    state=folder/'stepcheck';rows=[]
+    for line in (state/'log.jsonl').read_text().splitlines() if (state/'log.jsonl').exists() else []:
+        try:rows.append(json.loads(line))
+        except ValueError:pass
+    calls=len((state/'hook_calls.log').read_text().splitlines()) if (state/'hook_calls.log').exists() else 0
+    return {'probe_findings':len(rows),'probe_kinds':sorted({r.get('kind') for r in rows}),'probe_keys':[r.get('key') for r in rows],
+            'probe_hook_calls':calls,'probe_hook_errors':(state/'hook_errors.log').exists()}
+
 def agent_command(work,home,answer):
     if HARNESS=='codex':
         return [str(BIN),'-C',str(work),'--ask-for-approval','never','exec','--json','--skip-git-repo-check',
                 '--model',MODEL,'--output-last-message',str(answer),'-']
     # --restricted (Claude Code's evaluation mode) confines the built-in file tools to the working
     # directory plus --add-dir, matching the Codex allowlist for tools that run outside the sandbox.
-    cmd=[str(BIN),'-p','--bare','--restricted','--model',MODEL,'--output-format','stream-json','--verbose',
+    # --bare skips hooks even when they come from --settings, so the probe conditions run without it
+    cmd=[str(BIN),'-p']+([] if METHOD in PROBE else ['--bare'])+['--restricted','--model',MODEL,'--output-format','stream-json','--verbose',
          '--settings',str(home/'settings.json'),'--permission-mode','acceptEdits',
          '--tools','Bash,Read,Edit,Write,Glob,Grep','--disallowedTools','WebFetch,WebSearch,Agent','--no-session-persistence']
     if (work/'query_dataset').exists():cmd+=['--add-dir',str((work/'query_dataset').resolve())]
@@ -360,7 +411,8 @@ def one(ds,qid,sockets,pf):
             'binary_sha256':pf['binary_sha256'],'prompt_sha256':digest(folder/'prompt.txt'),
             'status':'running','passed':None,'slurm_job_id':os.getenv('SLURM_JOB_ID'),
             'started_at':datetime.datetime.now(datetime.timezone.utc).isoformat()}
-    if METHOD:record.update(method=METHOD,method_inputs_staged=staged if METHOD!='sqlverify' else None)
+    if METHOD:record.update(method=METHOD,method_inputs_staged=staged if METHOD in ('fdj','docetl') else None)
+    if METHOD in PROBE:record.update(probe_card(folder,ds,qid))
     write(folder/'manifest.json',record)
     key=KEYS[HARNESS].read_text().strip()
     start=time.monotonic();rc=None
@@ -376,6 +428,7 @@ def one(ds,qid,sockets,pf):
     if METHOD=='sqlverify' and record['status']=='completed':
         st,commands,grading=sqlverify_round(folder,work,home,env,cmd,source,answer,key,ds,qid,record,st,commands,grading)
     write(folder/'commands.json',commands)
+    if METHOD in PROBE:record.update(probe_record(folder))
     record.update(returncode=rc,duration_s=time.monotonic()-start,answer=answer.read_text(),
                   grading_status=grading['status'],passed=grading['passed'] if record['status']=='completed' else None,
                   finished_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),**st)

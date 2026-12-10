@@ -1,0 +1,1465 @@
+{
+ "DEPS_DEV_V1:1": {
+  "rows": {
+   "A": 678,
+   "B": 675,
+   "C": 2448
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "A": [
+    "Name"
+   ],
+   "B": [
+    "Name"
+   ],
+   "C": [
+    "Name"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 1772,
+  "value_diffs": 6,
+  "patterns": {
+   "C": 1769,
+   "A+B+C": 675,
+   "A": 2,
+   "A+C": 1
+  },
+  "raw_records": false,
+  "consensus": {
+   "dropped": 1771,
+   "3": 675,
+   "2": 1
+  },
+  "problem": "",
+  "chars": 3181
+ },
+ "DEPS_DEV_V1:2": {
+  "rows": {
+   "A": 485,
+   "B": 320,
+   "C": 482
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "A": [
+    "ProjectName"
+   ],
+   "B": [
+    "ProjectName"
+   ],
+   "C": [
+    "ProjectName"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 192,
+  "value_diffs": 0,
+  "patterns": {
+   "A+C": 161,
+   "A+B+C": 307,
+   "A": 17,
+   "B+C": 13,
+   "C": 1
+  },
+  "raw_records": false,
+  "consensus": {
+   "2": 174,
+   "3": 307,
+   "dropped": 18
+  },
+  "problem": "",
+  "chars": 4292
+ },
+ "GITHUB_REPOS:1": {
+  "rows": {
+   "A": 138,
+   "B": 101,
+   "C": 138
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "C": [
+    "repo_name",
+    "path"
+   ],
+   "A": [
+    "sample_repo_name",
+    "sample_path"
+   ],
+   "B": [
+    "sample_repo_name",
+    "sample_path"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 37,
+  "value_diffs": 4,
+  "patterns": {
+   "A+B+C": 101,
+   "A+C": 37
+  },
+  "raw_records": false,
+  "consensus": {
+   "3": 101,
+   "2": 37
+  },
+  "problem": "",
+  "chars": 2125
+ },
+ "GITHUB_REPOS:3": {
+  "rows": {
+   "A": 1186,
+   "B": 1077,
+   "C": 1077
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "C": [
+    "commit"
+   ],
+   "A": [
+    "commit"
+   ],
+   "B": [
+    "commit"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 109,
+  "value_diffs": 0,
+  "patterns": {
+   "A+B+C": 1077,
+   "A": 109
+  },
+  "raw_records": false,
+  "consensus": {
+   "3": 1077,
+   "dropped": 109
+  },
+  "problem": "",
+  "chars": 1295
+ },
+ "agnews:2": {
+  "rows": {
+   "A": 111,
+   "B": 111,
+   "C": 111
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": false
+  },
+  "aligned": true,
+  "key": {
+   "A": [
+    "title"
+   ],
+   "B": [
+    "title"
+   ],
+   "C": [
+    "title"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 0,
+  "value_diffs": 0,
+  "patterns": {
+   "A+B+C": 111
+  },
+  "raw_records": false,
+  "consensus": {
+   "3": 111
+  },
+  "problem": "",
+  "chars": 1084
+ },
+ "agnews:3": {
+  "rows": {
+   "A": 3589,
+   "B": 14860,
+   "C": 14860
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "B": [
+    "article_id"
+   ],
+   "A": [
+    "article_id"
+   ],
+   "C": [
+    "article_id"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 11271,
+  "value_diffs": 2303,
+  "patterns": {
+   "A+B+C": 3589,
+   "B+C": 11271
+  },
+  "raw_records": false,
+  "consensus": {
+   "3": 3589,
+   "2": 11271
+  },
+  "problem": "",
+  "chars": 2593
+ },
+ "agnews:4": {
+  "rows": {
+   "A": 6696,
+   "B": 6696,
+   "C": 6696
+  },
+  "reproduced": {
+   "A": false,
+   "B": false,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "B": [
+    "article_id"
+   ],
+   "A": [
+    "article_id"
+   ],
+   "C": [
+    "article_id"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 0,
+  "value_diffs": 1871,
+  "patterns": {
+   "A+B+C": 6696
+  },
+  "raw_records": false,
+  "consensus": {
+   "3": 6696
+  },
+  "problem": "",
+  "chars": 1522
+ },
+ "bookreview:2": {
+  "rows": {
+   "A": 118,
+   "B": 212,
+   "C": 118
+  },
+  "reproduced": {
+   "A": false,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "B": [
+    "book_id"
+   ],
+   "A": [
+    "book_id"
+   ],
+   "C": [
+    "book_id"
+   ]
+  },
+  "level": "values",
+  "witnesses": 16,
+  "value_diffs": 0,
+  "patterns": {
+   "A+B+C": 24,
+   "B": 16
+  },
+  "raw_records": false,
+  "consensus": null,
+  "problem": "",
+  "chars": 2072
+ },
+ "civic_unstructured:3": {
+  "rows": {
+   "A": 0,
+   "B": 0,
+   "C": 236
+  },
+  "reproduced": {
+   "A": false,
+   "B": false,
+   "C": true
+  },
+  "aligned": false,
+  "key": null,
+  "level": "none",
+  "witnesses": null,
+  "value_diffs": null,
+  "patterns": {},
+  "raw_records": false,
+  "consensus": null,
+  "problem": "fewer than two attempts have evidence rows: A (no evidence file), B (no evidence file)",
+  "chars": 736
+ },
+ "civic_unstructured:4": {
+  "rows": {
+   "A": 179,
+   "B": 179,
+   "C": 179
+  },
+  "reproduced": {
+   "A": false,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "C": [
+    "fid"
+   ],
+   "A": [
+    "fid"
+   ],
+   "B": [
+    "fid"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 0,
+  "value_diffs": 0,
+  "patterns": {
+   "A+B+C": 179
+  },
+  "raw_records": false,
+  "consensus": {
+   "3": 179
+  },
+  "problem": "",
+  "chars": 1161
+ },
+ "civic_unstructured:5": {
+  "rows": {
+   "A": 14,
+   "B": 82,
+   "C": 16
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "C": [
+    "project_name_variants"
+   ],
+   "A": [
+    "funding_project_names"
+   ]
+  },
+  "level": "rows, in pairs",
+  "witnesses": 4,
+  "value_diffs": 0,
+  "patterns": {
+   "A+C": 13,
+   "C": 3,
+   "A": 1
+  },
+  "raw_records": false,
+  "consensus": null,
+  "problem": "the rows of B could not be lined up with the others (another level of detail)",
+  "chars": 1753
+ },
+ "civic_unstructured:6": {
+  "rows": {
+   "A": 746,
+   "B": 390,
+   "C": 405
+  },
+  "reproduced": {
+   "A": false,
+   "B": false,
+   "C": false
+  },
+  "aligned": true,
+  "key": {
+   "B": [
+    "fid"
+   ],
+   "A": [
+    "fid"
+   ],
+   "C": [
+    "fid"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 362,
+  "value_diffs": 90,
+  "patterns": {
+   "A": 335,
+   "A+B+C": 384,
+   "A+C": 21,
+   "A+B": 6
+  },
+  "raw_records": false,
+  "consensus": {
+   "dropped": 335,
+   "3": 384,
+   "2": 27
+  },
+  "problem": "",
+  "chars": 5614
+ },
+ "civic_unstructured:10": {
+  "rows": {
+   "A": 129,
+   "B": 172,
+   "C": 172
+  },
+  "reproduced": {
+   "A": false,
+   "B": false,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "A": [
+    "fid"
+   ],
+   "B": [
+    "fid"
+   ],
+   "C": [
+    "fid"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 43,
+  "value_diffs": 50,
+  "patterns": {
+   "A+B+C": 129,
+   "B+C": 43
+  },
+  "raw_records": false,
+  "consensus": {
+   "3": 129,
+   "2": 43
+  },
+  "problem": "",
+  "chars": 2665
+ },
+ "crmarenapro:1": {
+  "rows": {
+   "A": 4,
+   "B": 1,
+   "C": 1
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "B": [
+    "Id"
+   ],
+   "A": [
+    "id"
+   ],
+   "C": [
+    "Id"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 3,
+  "value_diffs": 0,
+  "patterns": {
+   "A+B+C": 1,
+   "A": 3
+  },
+  "raw_records": false,
+  "consensus": {
+   "3": 1,
+   "dropped": 3
+  },
+  "problem": "",
+  "chars": 1327
+ },
+ "crmarenapro:4": {
+  "rows": {
+   "A": 6,
+   "B": 6,
+   "C": 6
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "A": [
+    "case_id"
+   ],
+   "B": [
+    "case_id"
+   ],
+   "C": [
+    "case_id"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 0,
+  "value_diffs": 0,
+  "patterns": {
+   "A+B+C": 6
+  },
+  "raw_records": false,
+  "consensus": {
+   "3": 6
+  },
+  "problem": "",
+  "chars": 787
+ },
+ "crmarenapro:7": {
+  "rows": {
+   "A": 1,
+   "B": 1,
+   "C": 50
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "A": [
+    "Id"
+   ],
+   "B": [
+    "Id"
+   ]
+  },
+  "level": "rows, in pairs",
+  "witnesses": 0,
+  "value_diffs": 0,
+  "patterns": {
+   "A+B": 1
+  },
+  "raw_records": false,
+  "consensus": null,
+  "problem": "the rows of C could not be lined up with the others (another level of detail)",
+  "chars": 741
+ },
+ "crmarenapro:8": {
+  "rows": {
+   "A": 32,
+   "B": 32,
+   "C": 32
+  },
+  "reproduced": {
+   "A": false,
+   "B": false,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "A": [
+    "agent_id"
+   ],
+   "B": [
+    "agent_id"
+   ],
+   "C": [
+    "agent_id"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 2,
+  "value_diffs": 2,
+  "patterns": {
+   "A+B+C": 31,
+   "B": 1,
+   "A+C": 1
+  },
+  "raw_records": false,
+  "consensus": {
+   "3": 31,
+   "dropped": 1,
+   "2": 1
+  },
+  "problem": "",
+  "chars": 1970
+ },
+ "cve:1": {
+  "rows": {
+   "A": 34,
+   "B": 40,
+   "C": 0
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": false,
+  "key": null,
+  "level": "none",
+  "witnesses": null,
+  "value_diffs": null,
+  "patterns": {},
+  "raw_records": false,
+  "consensus": null,
+  "problem": "no evidence rows for C; the tables share no column that identifies their rows",
+  "chars": 568
+ },
+ "cve:3": {
+  "rows": {
+   "A": 1583,
+   "B": 1583,
+   "C": 1581
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "C": [
+    "kev_cve_ref"
+   ],
+   "A": [
+    "cve_ref"
+   ],
+   "B": [
+    "cve_ref"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 2,
+  "value_diffs": 0,
+  "patterns": {
+   "A+B+C": 1581,
+   "A+B": 2
+  },
+  "raw_records": false,
+  "consensus": {
+   "3": 1581,
+   "2": 2
+  },
+  "problem": "",
+  "chars": 2005
+ },
+ "cve:5": {
+  "rows": {
+   "A": 4,
+   "B": 5,
+   "C": 6
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "A": [
+    "cve_id"
+   ],
+   "C": [
+    "cve_id"
+   ]
+  },
+  "level": "rows, in pairs",
+  "witnesses": 2,
+  "value_diffs": 0,
+  "patterns": {
+   "A+C": 4,
+   "C": 2
+  },
+  "raw_records": false,
+  "consensus": null,
+  "problem": "the rows of B could not be lined up with the others (another level of detail)",
+  "chars": 1136
+ },
+ "cve:6": {
+  "rows": {
+   "A": 4265,
+   "B": 20000,
+   "C": 2687
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "A": [
+    "raw_key"
+   ],
+   "C": [
+    "cve"
+   ]
+  },
+  "level": "rows, in pairs",
+  "witnesses": 23549,
+  "value_diffs": 0,
+  "patterns": {
+   "A+C": 2680,
+   "A": 1585,
+   "C": 3
+  },
+  "raw_records": false,
+  "consensus": null,
+  "problem": "",
+  "chars": 4233
+ },
+ "cve:7": {
+  "rows": {
+   "A": 1592,
+   "B": 1583,
+   "C": 1225
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "A": [
+    "cve_id"
+   ],
+   "C": [
+    "cve_id"
+   ]
+  },
+  "level": "rows, in pairs",
+  "witnesses": 1599,
+  "value_diffs": 72,
+  "patterns": {
+   "C": 620,
+   "A+C": 557,
+   "A": 979
+  },
+  "raw_records": false,
+  "consensus": null,
+  "problem": "the rows of B could not be lined up with the others (another level of detail)",
+  "chars": 5065
+ },
+ "cve:10": {
+  "rows": {
+   "A": 0,
+   "B": 413,
+   "C": 369
+  },
+  "reproduced": {
+   "A": true,
+   "B": false,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "B": [
+    "cve_ref"
+   ],
+   "C": [
+    "cve_ref"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 0,
+  "value_diffs": 0,
+  "patterns": {
+   "B+C": 369
+  },
+  "raw_records": false,
+  "consensus": null,
+  "problem": "no evidence rows for A",
+  "chars": 936
+ },
+ "googlelocal:3": {
+  "rows": {
+   "A": 25,
+   "B": 25,
+   "C": 25
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "A": [
+    "name"
+   ],
+   "B": [
+    "name"
+   ],
+   "C": [
+    "name"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 0,
+  "value_diffs": 14,
+  "patterns": {
+   "A+B+C": 25
+  },
+  "raw_records": false,
+  "consensus": {
+   "3": 25
+  },
+  "problem": "",
+  "chars": 1172
+ },
+ "imdb:6": {
+  "rows": {
+   "A": 17,
+   "B": 3,
+   "C": 0
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": false
+  },
+  "aligned": true,
+  "key": {
+   "B": [
+    "person_id"
+   ],
+   "A": [
+    "person_id"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 14,
+  "value_diffs": 0,
+  "patterns": {
+   "A": 14,
+   "A+B": 3
+  },
+  "raw_records": false,
+  "consensus": null,
+  "problem": "no evidence rows for C",
+  "chars": 2129
+ },
+ "imdb:9": {
+  "rows": {
+   "A": 197,
+   "B": 404,
+   "C": 191
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "A": [
+    "genre",
+    "writer"
+   ],
+   "B": [
+    "genre",
+    "writer_name"
+   ],
+   "C": [
+    "genre",
+    "writer_name"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 184,
+  "value_diffs": 6,
+  "patterns": {
+   "A+B+C": 178,
+   "B": 184
+  },
+  "raw_records": false,
+  "consensus": {
+   "3": 178,
+   "dropped": 184
+  },
+  "problem": "",
+  "chars": 1929
+ },
+ "imdb:10": {
+  "rows": {
+   "A": 16629,
+   "B": 3601,
+   "C": 3602
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "A": [
+    "person_name",
+    "movie_id_int"
+   ],
+   "B": [
+    "person_name",
+    "movie_id"
+   ],
+   "C": [
+    "person_name",
+    "movie_id"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 12983,
+  "value_diffs": 7184,
+  "patterns": {
+   "A+B+C": 3593,
+   "A": 12983
+  },
+  "raw_records": false,
+  "consensus": {
+   "3": 3593,
+   "dropped": 12983
+  },
+  "problem": "",
+  "chars": 2974
+ },
+ "krama:4": {
+  "rows": {
+   "A": 368,
+   "B": 2,
+   "C": 301
+  },
+  "reproduced": {
+   "A": false,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "B": [
+    "doc_rowid",
+    "identity_theft_rate_per_100k"
+   ],
+   "A": [
+    "domain_docs_rowid",
+    "identity_theft_rate_per_100k"
+   ],
+   "C": [
+    "rowid",
+    "identity_theft_rate_per_100k"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 399,
+  "value_diffs": 0,
+  "patterns": {
+   "A+C": 262,
+   "A": 101,
+   "C": 35,
+   "A+B+C": 1,
+   "B": 1
+  },
+  "raw_records": false,
+  "consensus": {
+   "2": 262,
+   "dropped": 137,
+   "3": 1
+  },
+  "problem": "",
+  "chars": 4602
+ },
+ "krama:8": {
+  "rows": {
+   "A": 9,
+   "B": 12,
+   "C": 15
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "A": [
+    "doc_rowid",
+    "phrase"
+   ],
+   "B": [
+    "doc",
+    "verb"
+   ],
+   "C": [
+    "rowid",
+    "verb"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 23,
+  "value_diffs": 0,
+  "patterns": {
+   "B": 9,
+   "C": 6,
+   "A+C": 8
+  },
+  "raw_records": false,
+  "consensus": {
+   "dropped": 15,
+   "2": 8
+  },
+  "problem": "",
+  "chars": 3636
+ },
+ "krama:9": {
+  "rows": {
+   "A": 744,
+   "B": 744,
+   "C": 744
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "C": [
+    "DOY",
+    "HOUR"
+   ],
+   "A": [
+    "doy",
+    "hour"
+   ],
+   "B": [
+    "DOY",
+    "HOUR"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 0,
+  "value_diffs": 513,
+  "patterns": {
+   "A+B+C": 744
+  },
+  "raw_records": false,
+  "consensus": {
+   "3": 744
+  },
+  "problem": "",
+  "chars": 911
+ },
+ "music_brainz_20k:2": {
+  "rows": {
+   "A": 8,
+   "B": 13,
+   "C": 13
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "A": [
+    "sale_id"
+   ],
+   "B": [
+    "sale_id"
+   ],
+   "C": [
+    "sale_id"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 5,
+  "value_diffs": 0,
+  "patterns": {
+   "B+C": 5,
+   "A+B+C": 8
+  },
+  "raw_records": false,
+  "consensus": {
+   "2": 5,
+   "3": 8
+  },
+  "problem": "",
+  "chars": 1545
+ },
+ "stockindex:3": {
+  "rows": {
+   "A": 3107,
+   "B": 3120,
+   "C": 3120
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "A": [
+    "purchase_close_usd"
+   ],
+   "B": [
+    "CloseUSD"
+   ],
+   "C": [
+    "CloseUSD"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 13,
+  "value_diffs": 0,
+  "patterns": {
+   "A+B+C": 3106,
+   "B+C": 13
+  },
+  "raw_records": false,
+  "consensus": {
+   "3": 3106,
+   "2": 13
+  },
+  "problem": "",
+  "chars": 2014
+ },
+ "stockmarket:4": {
+  "rows": {
+   "A": 131,
+   "B": 131,
+   "C": 213
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "B": [
+    "Symbol"
+   ],
+   "A": [
+    "Symbol"
+   ],
+   "C": [
+    "Symbol"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 82,
+  "value_diffs": 0,
+  "patterns": {
+   "A+B+C": 131,
+   "C": 82
+  },
+  "raw_records": false,
+  "consensus": {
+   "3": 131,
+   "dropped": 82
+  },
+  "problem": "",
+  "chars": 2147
+ },
+ "usaspending:2": {
+  "rows": {
+   "A": 455,
+   "B": 30,
+   "C": 455
+  },
+  "reproduced": {
+   "A": false,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "C": [
+    "award_id_raw"
+   ],
+   "A": [
+    "award_id"
+   ],
+   "B": [
+    "award_id"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 425,
+  "value_diffs": 0,
+  "patterns": {
+   "A+C": 425,
+   "A+B+C": 30
+  },
+  "raw_records": false,
+  "consensus": {
+   "2": 425,
+   "3": 30
+  },
+  "problem": "",
+  "chars": 2834
+ },
+ "usaspending:6": {
+  "rows": {
+   "A": 3317,
+   "B": 3317,
+   "C": 3317
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "A": [
+    "uei"
+   ],
+   "B": [
+    "uei"
+   ],
+   "C": [
+    "uei"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 0,
+  "value_diffs": 1008,
+  "patterns": {
+   "A+B+C": 3317
+  },
+  "raw_records": false,
+  "consensus": {
+   "3": 3317
+  },
+  "problem": "",
+  "chars": 2035
+ },
+ "usaspending:7": {
+  "rows": {
+   "A": 226,
+   "B": 230,
+   "C": 232
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "A": [
+    "award_id"
+   ],
+   "B": [
+    "award_id"
+   ],
+   "C": [
+    "award_id"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 11,
+  "value_diffs": 20,
+  "patterns": {
+   "A+B+C": 223,
+   "B+C": 6,
+   "A": 1,
+   "A+C": 2,
+   "C": 1,
+   "B": 1
+  },
+  "raw_records": false,
+  "consensus": {
+   "3": 223,
+   "2": 8,
+   "dropped": 3
+  },
+  "problem": "",
+  "chars": 5191
+ },
+ "usaspending:9": {
+  "rows": {
+   "A": 43,
+   "B": 984,
+   "C": 984
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "B": [
+    "award_id"
+   ],
+   "A": [
+    "award_id"
+   ],
+   "C": [
+    "award_id"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 941,
+  "value_diffs": 47,
+  "patterns": {
+   "B+C": 941,
+   "A+B+C": 43
+  },
+  "raw_records": false,
+  "consensus": {
+   "2": 941,
+   "3": 43
+  },
+  "problem": "",
+  "chars": 2564
+ },
+ "yelp:1": {
+  "rows": {
+   "A": 117,
+   "B": 8,
+   "C": 117
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "A": [
+    "review_id"
+   ],
+   "C": [
+    "review_id"
+   ]
+  },
+  "level": "rows, in pairs",
+  "witnesses": 0,
+  "value_diffs": 0,
+  "patterns": {
+   "A+C": 117
+  },
+  "raw_records": false,
+  "consensus": null,
+  "problem": "the rows of B could not be lined up with the others (another level of detail)",
+  "chars": 700
+ },
+ "yelp:4": {
+  "rows": {
+   "A": 778,
+   "B": 346,
+   "C": 778
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "B": [
+    "review_id"
+   ],
+   "A": [
+    "review_id"
+   ],
+   "C": [
+    "review_id"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 432,
+  "value_diffs": 0,
+  "patterns": {
+   "A+B+C": 346,
+   "A+C": 432
+  },
+  "raw_records": false,
+  "consensus": {
+   "3": 346,
+   "2": 432
+  },
+  "problem": "",
+  "chars": 1117
+ },
+ "yelp:6": {
+  "rows": {
+   "A": 115,
+   "B": 28,
+   "C": 28
+  },
+  "reproduced": {
+   "A": true,
+   "B": true,
+   "C": true
+  },
+  "aligned": true,
+  "key": {
+   "C": [
+    "review_id"
+   ],
+   "A": [
+    "review_id"
+   ],
+   "B": [
+    "review_id"
+   ]
+  },
+  "level": "rows, all attempts",
+  "witnesses": 87,
+  "value_diffs": 0,
+  "patterns": {
+   "A": 87,
+   "A+B+C": 28
+  },
+  "raw_records": false,
+  "consensus": {
+   "dropped": 87,
+   "3": 28
+  },
+  "problem": "",
+  "chars": 2143
+ }
+}

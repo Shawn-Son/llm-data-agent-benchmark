@@ -1,0 +1,70 @@
+{
+  "population": {
+    "text": "All stock market indices in index_trade with daily price records from 2000 onward, each treated as an investment vehicle under a regular monthly investment strategy, ranked by overall return.",
+    "unmatched": "unknown"
+  },
+  "filters": [
+    "Only trading records dated since 2000 (from 2000-01-01 onward, no end bound stated)",
+    "Regular monthly investments made in every index over that period",
+    "Return is the overall return from the monthly investment strategy, not a single-day or single-period change",
+    "Country of each top index is required in the answer, to be inferred via indexinfo_database.index_info.Exchange matched to the index symbol"
+  ],
+  "date_field": {
+    "field": "index_trade.Date",
+    "alternatives": [],
+    "reason": "The question says 'since 2000', which applies to the trading date of the price records; no other date column exists in either table.",
+    "columns": [
+      "index_trade.Date"
+    ]
+  },
+  "window": {
+    "start": "2000-01-01",
+    "end": null,
+    "basis": "stated"
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "ratio",
+    "of": "overall return on regular monthly investment per index, computed from monthly closing prices (CloseUSD or Close) since 2000",
+    "per": [
+      "index_trade.Index"
+    ]
+  },
+  "denominator": "total cash invested across all monthly purchases for each index",
+  "rank": {
+    "by": "overall return of the monthly investment strategy per index",
+    "direction": "desc",
+    "limit": 5
+  },
+  "output": "The 5 index symbols with the highest overall returns, each with its exchange name, country, and region as inferred from index_info.Exchange and geographic knowledge.",
+  "forks": [
+    {
+      "field": "aggregate.of",
+      "options": [
+        "Close prices in local currency",
+        "CloseUSD prices converted to USD"
+      ],
+      "chosen": "CloseUSD prices converted to USD",
+      "reason": "Indices in different currencies are compared; USD normalises across countries, and CloseUSD is the field provided for that purpose."
+    },
+    {
+      "field": "aggregate.of",
+      "options": [
+        "Close prices",
+        "Adj Close prices"
+      ],
+      "chosen": "CloseUSD prices converted to USD",
+      "reason": "Adj Close is not stated in the question; the USD-converted closing price is used as the price basis, so this fork is resolved with the USD choice above."
+    },
+    {
+      "field": "window.end",
+      "options": [
+        "Latest available date in the table",
+        "A fixed end date"
+      ],
+      "chosen": "Latest available date in the table",
+      "reason": "The question says 'since 2000' with no end bound, so the period runs to the last date in the data."
+    }
+  ],
+  "question": "If an investor had made regular monthly investments in all indices since 2000, which 5 indices would have produced the highest overall returns, and what countries do they belong to?"
+}

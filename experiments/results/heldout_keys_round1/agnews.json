@@ -1,0 +1,52 @@
+{
+ "dataset": "agnews",
+ "columns": 9,
+ "key_like": [
+  "article_metadata.article_id",
+  "article_metadata.author_id",
+  "articles.article_id",
+  "authors.author_id"
+ ],
+ "joins": [
+  {
+   "a": "article_metadata.article_id",
+   "b": "articles.article_id",
+   "a_keys": 127600,
+   "b_keys": 127600,
+   "raw_matches": 127600,
+   "form_a": "as written",
+   "form_b": "as written",
+   "matches": 127600,
+   "unmatched_a": 0,
+   "unmatched_written_differently": 0.0
+  },
+  {
+   "a": "article_metadata.author_id",
+   "b": "articles.article_id",
+   "a_keys": 994,
+   "b_keys": 127600,
+   "raw_matches": 994,
+   "form_a": "as written",
+   "form_b": "as written",
+   "matches": 994,
+   "unmatched_a": 0,
+   "unmatched_written_differently": 0.0
+  },
+  {
+   "a": "article_metadata.author_id",
+   "b": "authors.author_id",
+   "a_keys": 994,
+   "b_keys": 994,
+   "raw_matches": 994,
+   "form_a": "as written",
+   "form_b": "as written",
+   "matches": 994,
+   "unmatched_a": 0,
+   "unmatched_written_differently": 0.0
+  }
+ ],
+ "mined": [],
+ "held_out": true,
+ "review_join_failures": [],
+ "seconds": 3.7
+}

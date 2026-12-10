@@ -5,3 +5,4 @@ __pycache__/
 experiments/results/*.sqlite
 .env
 .venv/
+.claude/settings.local.json

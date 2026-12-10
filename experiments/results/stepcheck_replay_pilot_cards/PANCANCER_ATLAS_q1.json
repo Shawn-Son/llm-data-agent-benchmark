@@ -1,0 +1,59 @@
+{
+  "population": {
+    "text": "LGG patients who have a valid IGF2 normalized expression value in RNASeq_Expression and a histology annotation not enclosed in square brackets in clinical_info, matched via Patient_description to ParticipantBarcode.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "Cancer type is LGG (Brain lower grade glioma)",
+    "Gene symbol is IGF2 (RNASeq_Expression.Symbol = 'IGF2')",
+    "IGF2 expression value is valid (normalized_count is present and not null)",
+    "Histology annotation is present and is not enclosed in square brackets"
+  ],
+  "date_field": {
+    "field": null,
+    "alternatives": [],
+    "reason": "",
+    "columns": []
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "basis": null
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "mean",
+    "of": "log10(RNASeq_Expression.normalized_count + 1) per patient sample for IGF2, averaged within each histology type",
+    "per": [
+      "clinical_info histology type (histological type annotation)"
+    ]
+  },
+  "denominator": "the number of IGF2 expression records (samples) in each histology type group",
+  "rank": {
+    "by": null,
+    "direction": null,
+    "limit": null
+  },
+  "output": "one row per histology type with its average log10(normalized_count + 1) IGF2 expression, reported to at least four decimal places",
+  "forks": [
+    {
+      "field": "aggregate.of",
+      "options": [
+        "average over all IGF2 sample rows (including multiple samples per patient)",
+        "average over patients after first averaging each patient's samples"
+      ],
+      "chosen": "average over all IGF2 sample rows",
+      "reason": "the question asks for the average expression across histology types without mentioning per-patient aggregation"
+    },
+    {
+      "field": "filters",
+      "options": [
+        "exclude histology values wrapped in square brackets only",
+        "exclude histology values that merely contain square brackets anywhere"
+      ],
+      "chosen": "exclude histology values that are enclosed in square brackets (start with '[' and end with ']')",
+      "reason": "the wording says 'not enclosed in square brackets'"
+    }
+  ],
+  "question": "For LGG patients, compute the average log10-transformed expression of the IGF2 gene across different histology types. Only include patients with valid IGF2 expression values and histology annotations that are not enclosed in square brackets. Report the final average values with at least four decimal places of precision."
+}

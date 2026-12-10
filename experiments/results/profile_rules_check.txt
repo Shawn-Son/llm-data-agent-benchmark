@@ -1,0 +1,24 @@
+== DEPS_DEV_V1 (2s): 0 lines
+== GITHUB_REPOS (11s): 0 lines
+== PANCANCER_ATLAS (8s): 0 lines
+== PATENTS (0s): 0 lines
+== agnews (1s): 1 lines
+      - name: values that may name one thing: 4 one character apart ('Maria Williams' / 'Marie Williams', 'Matthew Fernandez' / 'Matthew Hernandez', 'Michele Brown' / 'Michelle Brown') - decide which are one entity before grouping
+== bookreview (0s): 0 lines
+== civic_unstructured (0s): 2 lines
+      - report_content: 1 document(s) report as past an event after their own date: rid_0010: dated 2021-10-27, but reports as past: 'A joint Public Works and Public Safety Commission meeting was held on January 20, 2022.'
+      - project_name: written several ways: 'bluffs_park_shade_structure' (20%), 'storm_drain_master_plan_fema_p' (18%), 'city_traffic_signals_backup_po' (18%), 'outdoor_warning_sirens' (12%); values that may name one thing: 22 with a qualifier or a leading year added ('2021_annual_street_maintenance' / '2022_annual_street_maintenance', '2021_annual_street_maintenance' / 'annual_street_maintenance', 'birdview_avenue_improvements' / 'birdview_avenue_improvements_fema_caloes_project'); 1 one character apart ('outdoor_warning_sirens_design_fema_proje' / 'outdoor_warningn_sirens_design_fema_project'); 1 the same words in another order ('citywide_guardrail_replacement' / 'guardrail_replacement_citywide'; listed as two items in one document: 'citywide_guardrail_replacement' / 'guardrail_replacement_citywide' (rid_0010)) - decide which are one entity before grouping
+== crmarenapro (8s): 3 lines
+      - Company: values that may name one thing: 1 one character apart ('Innovate Solutions' / 'InnovateX Solutions') - decide which are one entity before grouping
+      - Title: values that may name one thing: 24 with a qualifier or a leading year added ('Director of AI' / 'Director of AI Development', 'Head of AI' / 'Head of AI Development', 'Head of Product' / 'Head of Product Development'); 3 one character apart ('Chief Innovation Officer' / 'Chief Innovations Officer', 'Graphic Designer' / 'Graphics Designer', 'Head of AI Innovation' / 'Head of AI Innovations') - decide which are one entity before grouping
+      - Subject: values that may name one thing: 4 with a qualifier or a leading year added ('Data Loss During Update' / 'Data Loss during Update', 'Integration Lag' / 'Integration Lag Issue', 'Integration Latency' / 'Integration Latency Issue'); 5 one character apart ('Feature Update Alert Missing' / 'Feature Update Alerts Missing', 'Scalability Concern' / 'Scalability Concerns', 'Scalability Problem' / 'Scalability Problems'); 1 the same words in another order ('Feature Update Alerts Missing' / 'Missing Feature Update Alerts') - decide which are one entity before grouping
+== cve (4s): 0 lines
+== googlelocal (0s): 0 lines
+== imdb (17s): 0 lines
+== krama (140s): 1 lines
+      - Encompassing combined statistical area: 29% empty or null; values that may name one thing: 1 with a qualifier or a leading year added ('Kennewick–Richland-Walla Walla, WA CSA' / 'Kennewick–Richland–Walla Walla, WA CSA') - decide which are one entity before grouping
+== music_brainz_20k (1s): 0 lines
+== stockindex (0s): 0 lines
+== stockmarket (38s): 0 lines
+== usaspending (8s): 0 lines
+== yelp (1s): 0 lines

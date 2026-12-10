@@ -1,0 +1,62 @@
+{
+  "population": {
+    "text": "Distinct NPM packages (System = NPM) in packageinfo, each taken at its latest release version, linked to GitHub projects via project_packageversion and project_info.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "System is NPM",
+    "Only the latest release version of each distinct package is considered",
+    "Package must link to a GitHub project through project_packageversion and project_info to have a star count"
+  ],
+  "date_field": {
+    "field": null,
+    "alternatives": [],
+    "reason": "",
+    "columns": [
+      "packageinfo.UpstreamPublishedAt"
+    ]
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "basis": null
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "none",
+    "of": "GitHub star count per package version",
+    "per": [
+      "System",
+      "Name",
+      "Version"
+    ]
+  },
+  "denominator": null,
+  "rank": {
+    "by": "GitHub star count parsed from project_info.Project_Information",
+    "direction": "desc",
+    "limit": 5
+  },
+  "output": "The top 5 NPM packages by GitHub stars, each with its name, latest release version, and star count.",
+  "forks": [
+    {
+      "field": "as_of",
+      "options": [
+        "Latest release determined by VersionInfo (IsRelease and Ordinal) in packageinfo",
+        "Latest release determined by the highest UpstreamPublishedAt timestamp per package"
+      ],
+      "chosen": "Latest release determined by VersionInfo (IsRelease and Ordinal) in packageinfo",
+      "reason": "The question says 'latest release versions', and VersionInfo carries IsRelease and Ordinal metadata that identifies release order; the timestamp is an alternative proxy."
+    },
+    {
+      "field": "population",
+      "options": [
+        "Package-version pairs, so one package may appear more than once if several projects map to it",
+        "One row per distinct package, using the project with the highest stars"
+      ],
+      "chosen": "One row per distinct package, using the project with the highest stars",
+      "reason": "The question asks for the top 5 distinct packages by popularity, so each package should appear once."
+    }
+  ],
+  "question": "Considering only the latest release versions for each distinct NPM package, which packages are the top 5 most popular based on the Github star number, as well as their versions?"
+}

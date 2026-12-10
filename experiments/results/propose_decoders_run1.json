@@ -1,0 +1,427 @@
+[
+ {
+  "problem": "synthetic",
+  "train": 150,
+  "test": 90,
+  "dsl_test": {
+   "right": 90,
+   "wrong": 0,
+   "n": 90
+  },
+  "claude-opus-5-5": {
+   "best": {
+    "round": 0,
+    "why": "The payload sits between 'kab:' and ':ctx'. Each payload has one noise chunk inserted somewhere: two uppercase letters, a punctuation mark, then three digits (e.g. 'CC$791'); I strip that first. Six encodings remain. (1) Plain 'YYYY-N'. (2) 'rv' + year-dash-number, with each part's digits reversed. ",
+    "train": {
+     "n": 150,
+     "right": 150,
+     "wrong": 0,
+     "none": 0,
+     "precision": 1.0,
+     "coverage": 1.0
+    },
+    "src": "def decode(x):\n    m = re.search(r'kab:(.*?):ctx', x)\n    if not m:\n        return None\n    p = m.group(1)\n    p = re.sub(r'[A-Z]{2}[^A-Za-z0-9_.\\-]\\d{3}', '', p, count=1)\n    def ok(y, n):\n        try:\n            y = int(y); n = int(n)\n        except Exception:\n            return None\n        if not (1999 <= y <= 2035) or n < 0:\n            return None\n        s = str(n)\n        if len(s) < 4:\n            s = s.zfill(4)\n        return 'CVE-%d-%s' % (y, s)\n    m = re.match(r'^(\\d{4})-(\\d+)$', p)\n    if m:\n        if m.group(2)[0] == '0' and len(m.group(2)) > 4:\n            return None\n        return ok(m.group(1), m.group(2))\n    m = re.match(r'^rv(\\d{4})-(\\d+)$', p)\n    if m:\n        return ok(m.group(1)[::-1], m.group(2)[::-1])\n    m = re.match(r'^il(\\d+)$', p)\n    if m:\n        s = m.group(1).rstrip('0')\n        if len(s) < 8:\n            return None\n        y = s[0] + s[2] + s[4] + s[6]\n        n = s[1] + s[3] + s[5] + s[7] + s[8:]\n        return ok(y[::-1], n[::-1])\n    m = re.match(r'^tx(\\d+)\\.(\\d+)$', p)\n    if m:\n        a = int(m.group(1)) - 7\n        b = int(m.group(2)) - 11\n        if a % 3 or b % 4 or b < 0:\n            return None\n        return ok(a // 3, b // 4)\n    m = re.match(r'^pc(\\d+)_(\\d+)_(\\d+)_(\\d+)$', p)\n    if m:\n        a, b, c, d = m.groups()\n        return ok(d + b, a + c)\n    m = re.match(r'^q([a-z])_([0-9a-z]+)$', p)\n    if m:\n        y = 2000 + ord(m.group(1)) - ord('a')\n        try:\n            n = int(m.group(2), 36)\n        except Exception:\n            return None\n        return ok(y, n)\n    return None\n",
+    "test": {
+     "n": 90,
+     "right": 90,
+     "wrong": 0,
+     "none": 0,
+     "precision": 1.0,
+     "coverage": 1.0
+    },
+    "test_failures": []
+   },
+   "rounds": [
+    {
+     "round": 0,
+     "why": "The payload sits between 'kab:' and ':ctx'. Each payload has one noise chunk inserted somewhere: two uppercase letters, a punctuation mark, then three digits (e.g. 'CC$791'); I strip that first. Six encodings remain. (1) Plain 'YYYY-N'. (2) 'rv' + year-dash-number, with each part's digits reversed. ",
+     "train": {
+      "n": 150,
+      "right": 150,
+      "wrong": 0,
+      "none": 0,
+      "precision": 1.0,
+      "coverage": 1.0
+     },
+     "src": "def decode(x):\n    m = re.search(r'kab:(.*?):ctx', x)\n    if not m:\n        return None\n    p = m.group(1)\n    p = re.sub(r'[A-Z]{2}[^A-Za-z0-9_.\\-]\\d{3}', '', p, count=1)\n    def ok(y, n):\n        try:\n            y = int(y); n = int(n)\n        except Exception:\n            return None\n        if not (1999 <= y <= 2035) or n < 0:\n            return None\n        s = str(n)\n        if len(s) < 4:\n            s = s.zfill(4)\n        return 'CVE-%d-%s' % (y, s)\n    m = re.match(r'^(\\d{4})-(\\d+)$', p)\n    if m:\n        if m.group(2)[0] == '0' and len(m.group(2)) > 4:\n            return None\n        return ok(m.group(1), m.group(2))\n    m = re.match(r'^rv(\\d{4})-(\\d+)$', p)\n    if m:\n        return ok(m.group(1)[::-1], m.group(2)[::-1])\n    m = re.match(r'^il(\\d+)$', p)\n    if m:\n        s = m.group(1).rstrip('0')\n        if len(s) < 8:\n            return None\n        y = s[0] + s[2] + s[4] + s[6]\n        n = s[1] + s[3] + s[5] + s[7] + s[8:]\n        return ok(y[::-1], n[::-1])\n    m = re.match(r'^tx(\\d+)\\.(\\d+)$', p)\n    if m:\n        a = int(m.group(1)) - 7\n        b = int(m.group(2)) - 11\n        if a % 3 or b % 4 or b < 0:\n            return None\n        return ok(a // 3, b // 4)\n    m = re.match(r'^pc(\\d+)_(\\d+)_(\\d+)_(\\d+)$', p)\n    if m:\n        a, b, c, d = m.groups()\n        return ok(d + b, a + c)\n    m = re.match(r'^q([a-z])_([0-9a-z]+)$', p)\n    if m:\n        y = 2000 + ord(m.group(1)) - ord('a')\n        try:\n            n = int(m.group(2), 36)\n        except Exception:\n            return None\n        return ok(y, n)\n    return None\n"
+    }
+   ]
+  },
+  "claude-haiku-5-5": {
+   "best": {
+    "round": 3,
+    "why": "The payloads mix several encodings: reversed digit strings with 'rv' prefixes, 'tx'/'il'/'pc'/'qz' style prefixes, dash-separated segments, and digit-letter-sep-digit blocks. Most of the decoder's existing rules were kept. I added one narrow rule for the '20XX-' form, where the year is '20' plus the",
+    "train": {
+     "n": 150,
+     "right": 36,
+     "wrong": 0,
+     "none": 114,
+     "precision": 1.0,
+     "coverage": 0.24
+    },
+    "src": "def decode(x):\n    m = re.search(r'kab:([^:]+):ctx', x)\n    if not m:\n        return None\n    p = m.group(1)\n    m4 = re.fullmatch(r'rv(\\d{4})-?(\\d{0,2})[A-Z]{2}[#$%&@?~]([\\d.\\-]+)', p)\n    if m4:\n        year = m4.group(1)[::-1]\n        prefix = m4.group(2)\n        t = m4.group(3)\n        if '-' in t:\n            if prefix:\n                return None\n            digits = re.sub(r'\\D', '', t.split('-')[-1])\n            ident = digits[::-1]\n        else:\n            digits = re.sub(r'\\D', '', t)\n            if len(digits) < 4:\n                return None\n            ident = digits[3:][::-1] + prefix[::-1]\n        if 4 <= len(ident) <= 7:\n            return 'CVE-%s-%s' % (year, ident)\n        return None\n    m2 = re.fullmatch(r'(\\d{4})-?(\\d{0,2})[A-Z]{2}[#$%&@?~]([\\d.\\-]+)', p)\n    if m2:\n        year = m2.group(1)\n        prefix = m2.group(2)\n        tail = re.sub(r'\\D', '', m2.group(3))\n        if len(tail) >= 4:\n            ident = prefix + tail[3:]\n            if 4 <= len(ident) <= 7:\n                return 'CVE-%s-%s' % (year, ident)\n        return None\n    m3 = re.fullmatch(r'(\\d{4})[A-Z]{2}[#$%&@?~](\\d{3})-(\\d{4})', p)\n    if m3:\n        return 'CVE-%s-%s' % (m3.group(1), m3.group(3))\n    m5 = re.fullmatch(r'20[A-Z]{2}[#$%&@?~](\\d{5})-(\\d{4,7})', p)\n    if m5:\n        year = '20' + m5.group(1)[-2:]\n        return 'CVE-%s-%s' % (year, m5.group(2))\n    return None\n",
+    "test": {
+     "n": 90,
+     "right": 18,
+     "wrong": 0,
+     "none": 72,
+     "precision": 1.0,
+     "coverage": 0.2
+    },
+    "test_failures": [
+     [
+      "feed-cgfgb::id=kab:200DM?1376-39329:ctxfbd--tail-behf",
+      "CVE-2006-39329",
+      null
+     ],
+     [
+      "nvd-abahd~raw:kab:201JD$3882-14317:ctxdbc--tail-ceag",
+      "CVE-2012-14317",
+      null
+     ],
+     [
+      "nvd-fgehf~raw:kab:201CG%5259-7956:ctxdcg--tail-aacb",
+      "CVE-2019-7956",
+      null
+     ],
+     [
+      "row-hgbeg#doc:kab:rv60JG@25002-69106:ctxgeb--tail-ehaa",
+      "CVE-2006-60196",
+      null
+     ],
+     [
+      "feed-gecdf~raw:kab:rv80GH~55202-02475:ctxbgb--tail-adgg",
+      "CVE-2008-57420",
+      null
+     ],
+     [
+      "feed-dbeag#doc:kab:rv800DK@4222-22619:ctxcge--tail-bedd",
+      "CVE-2008-91622",
+      null
+     ],
+     [
+      "feed-bbfda#doc:kab:rvEB%9150102-45505:ctxche--tail-ahaa",
+      "CVE-2010-50554",
+      null
+     ],
+     [
+      "nvd-ahdde::id=kab:rv310KD#6242-71213:ctxeaa--tail-bfdg",
+      "CVE-2013-31217",
+      null
+     ],
+     [
+      "feed-gaabh::id=kab:rv510CG$2012-83917:ctxdbf--tail-fhhd",
+      "CVE-2015-71938",
+      null
+     ],
+     [
+      "feed-cdhhh::id=kab:rv7AD$561102-67278:ctxahc--tail-gdhh",
+      "CVE-2017-87276",
+      null
+     ],
+     [
+      "feed-ddagd~raw:kab:rv8KC#796102-1899:ctxadb--tail-daah",
+      "CVE-2018-9981",
+      null
+     ],
+     [
+      "feed-baehg~raw:kab:rv5202-716AB~08147:ctxada--tail-chdb",
+      "CVE-2025-74617",
+      null
+     ],
+     [
+      "nvd-fdffa::id=kab:tx6022.252KF%30671:ctxfbc--tail-bafg",
+      "CVE-2005-6315",
+      null
+     ],
+     [
+      "nvd-dadgb~raw:kab:tx6028.54MF%18123:ctxdde--tail-aegb",
+      "CVE-2007-1353",
+      null
+     ],
+     [
+      "nvd-feabd~raw:kab:tx6028.8CK&924923:ctxecb--tail-bgeb",
+      "CVE-2007-2228",
+      null
+     ],
+     [
+      "nvd-cbheh::id=kab:tx6028.BN#801183663:ctxbee--tail-ggch",
+      "CVE-2007-45913",
+      null
+     ],
+     [
+      "nvd-gdbdf~raw:kab:tx603NB~7551.9767:ctxfea--tail-dbbc",
+      "CVE-2008-2439",
+      null
+     ],
+     [
+      "nvd-hbage~raw:kab:txMM?4426031.326331:ctxbda--tail-beae",
+      "CVE-2008-81580",
+      null
+     ],
+     [
+      "feed-effcb::id=kab:tx6034.CF%822197575:ctxceg--tail-addd",
+      "CVE-2009-49391",
+      null
+     ],
+     [
+      "nvd-gfdea#doc:kab:txGF$7406034.32239:ctxhhb--tail-bhhb",
+      "CVE-2009-8057",
+      null
+     ]
+    ]
+   },
+   "rounds": [
+    {
+     "round": 0,
+     "why": "The keys share a shape: a prefix, then `kab:` payload, then `:ctx...` tail. The payload mixes the real CVE year and number with junk: two uppercase letters plus a symbol (`#$%&@?~`), stray digit groups, and sometimes `il`/`tx`/`rv`/`pc` tokens. Several of these transforms did not reduce to a rule I ",
+     "train": {
+      "n": 150,
+      "right": 3,
+      "wrong": 0,
+      "none": 147,
+      "precision": 1.0,
+      "coverage": 0.02
+     },
+     "src": "def decode(x):\n    m = re.search(r'kab:([^:]+):ctx', x)\n    if not m:\n        return None\n    p = m.group(1)\n    m2 = re.fullmatch(r'(\\d{4})[A-Z]{2}[#$%&@?~](\\d{3})-(\\d{4})', p)\n    if m2:\n        return 'CVE-%s-%s' % (m2.group(1), m2.group(3))\n    return None"
+    },
+    {
+     "round": 1,
+     "why": "Most keys share the shape `<prefix>::id=kab:<payload>:ctx...`, where the payload is a 4-digit year, optional short digit fragment, two letters, a separator character, and a digit tail (sometimes with dots or dashes). The id appears to be the optional digit fragment followed by the tail's digits with",
+     "train": {
+      "n": 150,
+      "right": 12,
+      "wrong": 0,
+      "none": 138,
+      "precision": 1.0,
+      "coverage": 0.08
+     },
+     "src": "def decode(x):\n    m = re.search(r'kab:([^:]+):ctx', x)\n    if not m:\n        return None\n    p = m.group(1)\n    m2 = re.fullmatch(r'(\\d{4})-?(\\d{0,2})[A-Z]{2}[#$%&@?~]([\\d.\\-]+)', p)\n    if m2:\n        year = m2.group(1)\n        prefix = m2.group(2)\n        tail = re.sub(r'\\D', '', m2.group(3))\n        if len(tail) >= 4:\n            ident = prefix + tail[3:]\n            if 4 <= len(ident) <= 7:\n                return 'CVE-%s-%s' % (year, ident)\n        return None\n    m3 = re.fullmatch(r'(\\d{4})[A-Z]{2}[#$%&@?~](\\d{3})-(\\d{4})', p)\n    if m3:\n        return 'CVE-%s-%s' % (m3.group(1), m3.group(3))\n    return None\n"
+    },
+    {
+     "round": 2,
+     "why": "Two encodings are visible. Plain family: 4-digit year, optional 1-2 digit prefix, two letters, a separator, then a digit tail. The identifier is the prefix plus tail[3:]. Reversed family (marked 'rv'): the year digits are written backwards, so the year is reversed. The identifier is reverse(tail[3:]",
+     "train": {
+      "n": 150,
+      "right": 29,
+      "wrong": 0,
+      "none": 121,
+      "precision": 1.0,
+      "coverage": 0.1933
+     },
+     "src": "def decode(x):\n    m = re.search(r'kab:([^:]+):ctx', x)\n    if not m:\n        return None\n    p = m.group(1)\n    m4 = re.fullmatch(r'rv(\\d{4})-?(\\d{0,2})[A-Z]{2}[#$%&@?~]([\\d.\\-]+)', p)\n    if m4:\n        year = m4.group(1)[::-1]\n        prefix = m4.group(2)\n        t = m4.group(3)\n        if '-' in t:\n            if prefix:\n                return None\n            digits = re.sub(r'\\D', '', t.split('-')[-1])\n            ident = digits[::-1]\n        else:\n            digits = re.sub(r'\\D', '', t)\n            if len(digits) < 4:\n                return None\n            ident = digits[3:][::-1] + prefix[::-1]\n        if 4 <= len(ident) <= 7:\n            return 'CVE-%s-%s' % (year, ident)\n        return None\n    m2 = re.fullmatch(r'(\\d{4})-?(\\d{0,2})[A-Z]{2}[#$%&@?~]([\\d.\\-]+)', p)\n    if m2:\n        year = m2.group(1)\n        prefix = m2.group(2)\n        tail = re.sub(r'\\D', '', m2.group(3))\n        if len(tail) >= 4:\n            ident = prefix + tail[3:]\n            if 4 <= len(ident) <= 7:\n                return 'CVE-%s-%s' % (year, ident)\n        return None\n    m3 = re.fullmatch(r'(\\d{4})[A-Z]{2}[#$%&@?~](\\d{3})-(\\d{4})', p)\n    if m3:\n        return 'CVE-%s-%s' % (m3.group(1), m3.group(3))\n    return None\n"
+    },
+    {
+     "round": 3,
+     "why": "The payloads mix several encodings: reversed digit strings with 'rv' prefixes, 'tx'/'il'/'pc'/'qz' style prefixes, dash-separated segments, and digit-letter-sep-digit blocks. Most of the decoder's existing rules were kept. I added one narrow rule for the '20XX-' form, where the year is '20' plus the",
+     "train": {
+      "n": 150,
+      "right": 36,
+      "wrong": 0,
+      "none": 114,
+      "precision": 1.0,
+      "coverage": 0.24
+     },
+     "src": "def decode(x):\n    m = re.search(r'kab:([^:]+):ctx', x)\n    if not m:\n        return None\n    p = m.group(1)\n    m4 = re.fullmatch(r'rv(\\d{4})-?(\\d{0,2})[A-Z]{2}[#$%&@?~]([\\d.\\-]+)', p)\n    if m4:\n        year = m4.group(1)[::-1]\n        prefix = m4.group(2)\n        t = m4.group(3)\n        if '-' in t:\n            if prefix:\n                return None\n            digits = re.sub(r'\\D', '', t.split('-')[-1])\n            ident = digits[::-1]\n        else:\n            digits = re.sub(r'\\D', '', t)\n            if len(digits) < 4:\n                return None\n            ident = digits[3:][::-1] + prefix[::-1]\n        if 4 <= len(ident) <= 7:\n            return 'CVE-%s-%s' % (year, ident)\n        return None\n    m2 = re.fullmatch(r'(\\d{4})-?(\\d{0,2})[A-Z]{2}[#$%&@?~]([\\d.\\-]+)', p)\n    if m2:\n        year = m2.group(1)\n        prefix = m2.group(2)\n        tail = re.sub(r'\\D', '', m2.group(3))\n        if len(tail) >= 4:\n            ident = prefix + tail[3:]\n            if 4 <= len(ident) <= 7:\n                return 'CVE-%s-%s' % (year, ident)\n        return None\n    m3 = re.fullmatch(r'(\\d{4})[A-Z]{2}[#$%&@?~](\\d{3})-(\\d{4})', p)\n    if m3:\n        return 'CVE-%s-%s' % (m3.group(1), m3.group(3))\n    m5 = re.fullmatch(r'20[A-Z]{2}[#$%&@?~](\\d{5})-(\\d{4,7})', p)\n    if m5:\n        year = '20' + m5.group(1)[-2:]\n        return 'CVE-%s-%s' % (year, m5.group(2))\n    return None\n"
+    }
+   ]
+  }
+ },
+ {
+  "problem": "cve",
+  "train": 1061,
+  "test": 456,
+  "dsl_test": {
+   "train": 1061,
+   "test": 456,
+   "templates": 26,
+   "right": 390,
+   "none": 34,
+   "wrong": 28,
+   "several, right among them": 4
+  },
+  "claude-opus-5-5": {
+   "best": null,
+   "rounds": []
+  },
+  "claude-haiku-5-5": {
+   "best": {
+    "round": 1,
+    "why": "Keys hide the CVE inside a noisy payload, with separators such as ':' and '|', decoy letters and digits, and occasional literal 'CVE' fragments. I kept the literal CVE match. I added a conservative fallback: when a 4-digit year (1990-2029) appears as its own ':'/'|'-delimited chunk, the next chunk t",
+    "train": {
+     "n": 1061,
+     "right": 13,
+     "wrong": 5,
+     "none": 1043,
+     "precision": 0.7222,
+     "coverage": 0.0123
+    },
+    "src": "def decode(x):\n    m = re.search(r'CVE-(\\d{4})-(\\d{4,7})', x, re.I)\n    if m:\n        return 'CVE-%s-%s' % (m.group(1), m.group(2))\n    parts = re.split(r'[:|]+', x)\n    for i, p in enumerate(parts):\n        if re.fullmatch(r'(19|20)\\d\\d', p):\n            for q in parts[i + 1:]:\n                if re.fullmatch(r'\\d+', q):\n                    if re.fullmatch(r'\\d{4,5}', q):\n                        return 'CVE-%s-%s' % (p, q)\n                    break\n            break\n    return None",
+    "test": {
+     "n": 456,
+     "right": 2,
+     "wrong": 2,
+     "none": 452,
+     "precision": 0.5,
+     "coverage": 0.0044
+    },
+    "test_failures": [
+     [
+      "mirror-enhcc#ctx:ojl@sp12_A!lm8J19_14_20eoj@node-ibam",
+      "CVE-2019-1214",
+      null
+     ],
+     [
+      "scan-cpifb|id:foj@cve:2021:PM@APD44228:rawkpg++trace-ihio",
+      "CVE-2021-44228",
+      null
+     ],
+     [
+      "catalog-bajkd::id=join:naf/truf6~CLi6068-190144:joinpgb/leaf-dkam",
+      "CVE-2022-38028",
+      null
+     ],
+     [
+      "feed-jkfli--<ekab36mixLG12?Is_3568000:docjoh::via=tail-opgj",
+      "CVE-2018-8653",
+      null
+     ],
+     [
+      "nvd-ejcni=>ctx:ahd/mx20-55-19-91AA&485:keyjic::end=tail-dbnp",
+      "CVE-2019-5591",
+      null
+     ],
+     [
+      "row-magki--slot:dnp|2022e9e~NN-20708}lfc::via=note-nlmf",
+      "CVE-2022-20708",
+      null
+     ],
+     [
+      "idx-cookl/id:fic::n100640_y~BBu7n113:idcao__mark-jibh",
+      "CVE-2013-0640",
+      null
+     ],
+     [
+      "blob-mhlom=>raw:dmf@z3ok.5IBG$20202}lgp~tag-hgdc",
+      "CVE-2025-2747",
+      null
+     ],
+     [
+      "cpe-fmokh=>{hme|off20MC$61958.30124]hlj::aux=src-fmok",
+      "CVE-2021-22205",
+      null
+     ],
+     [
+      "cpe-ncbdo=><nfn/CVE_201q02#AK6_9079:keybaf--src-kcci",
+      "CVE-2016-9079",
+      null
+     ],
+     [
+      "doc-imlkk%raw:ikj#swap000-2017-50LE&60730]oka/tail-nbih",
+      "CVE-2017-5030",
+      null
+     ],
+     [
+      "link-daeco@bol::n150603_OG~PLPy124:slotdmh::end=node-ndcg",
+      "CVE-2024-50603",
+      null
+     ],
+     [
+      "doc-gaamb::key=olb|MIG!24swap003-2023-6851:rawlnj::end=tag-mpgg",
+      "CVE-2023-36851",
+      null
+     ],
+     [
+      "link-lkcch::key=ctx:nadhexmix1420%KNOa52_47:keykpj|trace-lnff",
+      "CVE-2017-6738",
+      null
+     ],
+     [
+      "kev-icifb%(kdd:cve:2026:2569%PEG1533:rawhme$mark-nbnf",
+      "CVE-2026-21533",
+      null
+     ],
+     [
+      "feed-dfjgg#{ifi::cve-CG#2022022-33891]odc++tag-cmpk",
+      "CVE-2022-33891",
+      null
+     ],
+     [
+      "cpe-cmdcd~~ctx:mma::20PH40%E22::22706)oeo__leaf-dpmj",
+      "CVE-2022-22706",
+      null
+     ],
+     [
+      "ref-jajgh%(akl:b3CE&4566mixw_7282400:slotdfo=>slot-ilod",
+      "CVE-2022-42827",
+      null
+     ],
+     [
+      "feed-jgenn$doc:ooa/ri3922CPJ!020521200apc~src-khce",
+      "CVE-2023-21529",
+      null
+     ],
+     [
+      "xref-iagmp::key=<jkm#202NJ43%F0::0683:rawbbj__batch-jnkp",
+      "CVE-2020-0683",
+      null
+     ]
+    ]
+   },
+   "rounds": [
+    {
+     "round": 0,
+     "why": "Each key is a prefix (e.g. 'catalog-pgipe#'), a separator character, and a body with noise. The body sometimes contains a literal 'CVE' token or a 'YEAR' and 'NUMBER' split by noise characters, and some bodies use letter-for-digit lookalikes (O for 0, Z for 2, I for 1). Several examples did not reso",
+     "train": {
+      "n": 1061,
+      "right": 9,
+      "wrong": 5,
+      "none": 1047,
+      "precision": 0.6429,
+      "coverage": 0.0085
+     },
+     "src": "def decode(x):\n    m = re.search(r'CVE-(\\d{4})-(\\d{4,7})', x, re.I)\n    if m:\n        return 'CVE-%s-%s' % (m.group(1), m.group(2))\n    return None"
+    },
+    {
+     "round": 1,
+     "why": "Keys hide the CVE inside a noisy payload, with separators such as ':' and '|', decoy letters and digits, and occasional literal 'CVE' fragments. I kept the literal CVE match. I added a conservative fallback: when a 4-digit year (1990-2029) appears as its own ':'/'|'-delimited chunk, the next chunk t",
+     "train": {
+      "n": 1061,
+      "right": 13,
+      "wrong": 5,
+      "none": 1043,
+      "precision": 0.7222,
+      "coverage": 0.0123
+     },
+     "src": "def decode(x):\n    m = re.search(r'CVE-(\\d{4})-(\\d{4,7})', x, re.I)\n    if m:\n        return 'CVE-%s-%s' % (m.group(1), m.group(2))\n    parts = re.split(r'[:|]+', x)\n    for i, p in enumerate(parts):\n        if re.fullmatch(r'(19|20)\\d\\d', p):\n            for q in parts[i + 1:]:\n                if re.fullmatch(r'\\d+', q):\n                    if re.fullmatch(r'\\d{4,5}', q):\n                        return 'CVE-%s-%s' % (p, q)\n                    break\n            break\n    return None"
+    },
+    {
+     "round": 2,
+     "why": "Each noisy key has a marker character (#, <, or () after a prefix, then an encoded body, then a suffix of lowercase words. The body hides the CVE digits among noise, using lookalike letters (O/o for 0, I/l for 1, Z for 2, S for 5, B for 8, G for 6), and sometimes with the digit run reversed. The fun",
+     "train": {
+      "n": 1061,
+      "right": 16,
+      "wrong": 12,
+      "none": 1033,
+      "precision": 0.5714,
+      "coverage": 0.0151
+     },
+     "src": "def decode(x):\n    m = re.search(r'CVE-(\\d{4})-(\\d{4,7})', x, re.I)\n    if m:\n        return 'CVE-%s-%s' % (m.group(1), m.group(2))\n    parts = re.split(r'[:|]+', x)\n    for i, p in enumerate(parts):\n        if re.fullmatch(r'(19|20)\\d\\d', p):\n            for q in parts[i + 1:]:\n                if re.fullmatch(r'\\d+', q):\n                    if re.fullmatch(r'\\d{4,5}', q):\n                        return 'CVE-%s-%s' % (p, q)\n                    break\n            break\n    mk = re.search(r'[#<(]', x)\n    if not mk:\n        return None\n    body = x[mk.end():]\n    body = re.sub(r'-[a-z]+$', '', body)\n    conf = {'O': '0', 'o': '0', 'I': '1', 'l': '1', 'Z': '2', 'z': '2', 'S': '5', 'B': '8', 'G': '6'}\n    cands = set()\n    for seg in re.split(r'[:|]+', body):\n        if re.fullmatch(r'[a-z]+', seg):\n            continue\n        t = ''.join(conf.get(c, c) for c in seg)\n        d = ''.join(c for c in t if c.isdigit())\n        for s in (d, d[::-1]):\n            if re.fullmatch(r'(19|20)\\d\\d\\d{4,5}', s):\n                cands.add('CVE-%s-%s' % (s[:4], s[4:]))\n    if len(cands) == 1:\n        return cands.pop()\n    return None\n"
+    },
+    {
+     "round": 3,
+     "why": "Each noisy key has a marker character (#, <, or () after a prefix, then an encoded body, then a suffix of lowercase words. The body hides the CVE digits among noise, using lookalike letters (O/o for 0, I/l for 1, Z for 2, S for 5, B for 8, G for 6), and sometimes with the digit run reversed. The fun",
+     "train": {
+      "n": 1061,
+      "right": 16,
+      "wrong": 12,
+      "none": 1033,
+      "precision": 0.5714,
+      "coverage": 0.0151
+     },
+     "src": "def decode(x):\n    m = re.search(r'CVE-(\\d{4})-(\\d{4,7})', x, re.I)\n    if m:\n        return 'CVE-%s-%s' % (m.group(1), m.group(2))\n    parts = re.split(r'[:|]+', x)\n    for i, p in enumerate(parts):\n        if re.fullmatch(r'(19|20)\\d\\d', p):\n            for q in parts[i + 1:]:\n                if re.fullmatch(r'\\d+', q):\n                    if re.fullmatch(r'\\d{4,5}', q):\n                        return 'CVE-%s-%s' % (p, q)\n                    break\n            break\n    mk = re.search(r'[#<(]', x)\n    if not mk:\n        return None\n    body = x[mk.end():]\n    body = re.sub(r'-[a-z]+$', '', body)\n    conf = {'O': '0', 'o': '0', 'I': '1', 'l': '1', 'Z': '2', 'z': '2', 'S': '5', 'B': '8', 'G': '6'}\n    cands = set()\n    for seg in re.split(r'[:|]+', body):\n        if re.fullmatch(r'[a-z]+', seg):\n            continue\n        t = ''.join(conf.get(c, c) for c in seg)\n        d = ''.join(c for c in t if c.isdigit())\n        for s in (d, d[::-1]):\n            if re.fullmatch(r'(19|20)\\d\\d\\d{4,5}', s):\n                cands.add('CVE-%s-%s' % (s[:4], s[4:]))\n    if len(cands) == 1:\n        return cands.pop()\n    return None\n"
+    }
+   ]
+  }
+ }
+]

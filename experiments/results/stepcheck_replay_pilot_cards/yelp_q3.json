@@ -1,0 +1,71 @@
+{
+  "population": {
+    "text": "Businesses that received at least one review (in the review table) during 2018 and that offer business parking or bike parking according to the business collection attributes.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "The business received reviews dated in 2018",
+    "The business offers business parking or bike parking (attributes field)"
+  ],
+  "date_field": {
+    "field": "review.date",
+    "alternatives": [
+      "tip.date"
+    ],
+    "reason": "The question says the businesses 'received reviews' during 2018, so the period applies to the review date, not tip dates.",
+    "columns": [
+      "review.date",
+      "tip.date",
+      "checkin.date",
+      "user.yelping_since"
+    ]
+  },
+  "window": {
+    "start": "2018-01-01",
+    "end": "2018-12-31",
+    "basis": "stated"
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "count_distinct",
+    "of": "business_id of businesses with a review dated in 2018 and with business parking or bike parking offered",
+    "per": []
+  },
+  "denominator": null,
+  "rank": {
+    "by": null,
+    "direction": null,
+    "limit": null
+  },
+  "output": "A single count of distinct businesses meeting the conditions.",
+  "forks": [
+    {
+      "field": "filters",
+      "options": [
+        "Business parking or bike parking means either attribute flag is true (inclusive or)",
+        "Business parking and bike parking must both be true"
+      ],
+      "chosen": "Business parking or bike parking means either attribute flag is true (inclusive or)",
+      "reason": "The question says 'either business parking or bike parking'."
+    },
+    {
+      "field": "population",
+      "options": [
+        "Count businesses whose reviews are in the review table, with the business matched via business_ref",
+        "Count all businesses in the business collection with the parking attribute, regardless of reviews"
+      ],
+      "chosen": "Count businesses whose reviews are in the review table, with the business matched via business_ref",
+      "reason": "The question says 'businesses that received reviews during 2018', which restricts to businesses with matching 2018 reviews."
+    },
+    {
+      "field": "date_field",
+      "options": [
+        "review.date",
+        "tip.date"
+      ],
+      "chosen": "review.date",
+      "reason": "The question says the businesses 'received reviews' during 2018, so the period applies to the review date, not tip dates."
+    }
+  ],
+  "question": "During 2018, how many businesses that received reviews offered either business parking or bike parking?"
+}

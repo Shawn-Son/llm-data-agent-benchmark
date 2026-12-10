@@ -1,0 +1,86 @@
+{
+ "dataset": "yelp",
+ "columns": 31,
+ "key_like": [
+  "business.business_id",
+  "checkin.business_id",
+  "review.business_ref",
+  "review.date",
+  "review.review_id",
+  "review.user_id",
+  "tip.date",
+  "tip.user_id",
+  "user.cool",
+  "user.funny",
+  "user.review_count",
+  "user.useful",
+  "user.user_id",
+  "user.yelping_since"
+ ],
+ "joins": [
+  {
+   "a": "business.business_id",
+   "b": "checkin.business_id",
+   "a_keys": 100,
+   "b_keys": 90,
+   "raw_matches": 90,
+   "form_a": "as written",
+   "form_b": "as written",
+   "matches": 90,
+   "unmatched_a": 10,
+   "unmatched_written_differently": 0.0
+  },
+  {
+   "a": "business.business_id",
+   "b": "review.business_ref",
+   "a_keys": 100,
+   "b_keys": 100,
+   "raw_matches": 0,
+   "form_a": "the part after the last separator",
+   "form_b": "the part after the last separator",
+   "matches": 100,
+   "unmatched_a": 0,
+   "unmatched_written_differently": 0.0
+  },
+  {
+   "a": "checkin.business_id",
+   "b": "review.business_ref",
+   "a_keys": 90,
+   "b_keys": 100,
+   "raw_matches": 0,
+   "form_a": "the part after the last separator",
+   "form_b": "the part after the last separator",
+   "matches": 90,
+   "unmatched_a": 0,
+   "unmatched_written_differently": 0.0
+  },
+  {
+   "a": "review.user_id",
+   "b": "user.user_id",
+   "a_keys": 1518,
+   "b_keys": 1999,
+   "raw_matches": 1518,
+   "form_a": "as written",
+   "form_b": "as written",
+   "matches": 1518,
+   "unmatched_a": 0,
+   "unmatched_written_differently": 0.0
+  },
+  {
+   "a": "tip.user_id",
+   "b": "user.user_id",
+   "a_keys": 546,
+   "b_keys": 1999,
+   "raw_matches": 546,
+   "form_a": "as written",
+   "form_b": "as written",
+   "matches": 546,
+   "unmatched_a": 0,
+   "unmatched_written_differently": 0.0
+  }
+ ],
+ "mined": [],
+ "held_out": false,
+ "review_join_failures": [],
+ "seconds": 2.1
+}

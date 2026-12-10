@@ -1,0 +1,258 @@
+{
+ "facts": {
+  "DEPS_DEV_V1:1": [
+   "In package_database.packageinfo, the Name column holds dependency-path entries as well as package names, such as \"@dmrvos/infrajs>0.0.5>typescript\" and \"@dollarshaveclub/cli>1.0.0>lodash\". Names containing '>' are not npm package names and must be filtered or parsed out before matching or ranking.",
+   "In packageinfo, the Links column is a list of typed entries whose labels differ (for example SOURCE_REPO and ISSUE_TRACKER). These can point to different repositories, e.g. @dream11mobile/react-native-analytics-segment-io has SOURCE_REPO github.com/rahuldream11/... but ISSUE_TRACKER github.com/leoilab/... The repository must be selected by the SOURCE_REPO label, not by position or any URL.",
+   "Within packageinfo, the same package name can appear with different Version values and a VersionInfo flag, e.g. @dripsy/core has Version 4.0.0-alpha.24 with \"IsRelease\": false and a higher Ordinal than the release 3.2.1 of @dripsy/gradient. Latest-release logic must filter on IsRelease, and the Stars/stars count and ProjectName can differ across copies of the same package (e.g. Stars 971 vs 44231, stored as a float text \"971.0\" in one copy)."
+  ],
+  "DEPS_DEV_V1:2": [
+   "In project_packageversion, the RelationType column mixes link types for the same GitHub ProjectName. For example, moment/moment is linked as SOURCE_REPO_TYPE, while sortablejs/vue.draggable and semantic-org/semantic-ui are linked as ISSUE_TRACKER_TYPE. Filtering on one relation type alone silently drops packages that are linked through another type.",
+   "In project_packageversion, the Name column does not always hold a plain package name. Some values are dependency-path strings with '>' separators and embedded versions, such as '@dollarshaveclub/cli>1.5.3>moment' for ProjectName moment/moment. Matching on Name needs parsing or it will miss or mislink packages."
+  ],
+  "GITHUB_REPOS:1": [
+   "In metadata_database.languages, language_description is free-form prose rather than a clean language value. The same column uses different sentence templates, such as \"This repository is mainly written in JavaScript (1,956 bytes).\", \"The majority of the code is in PHP (1,879,745 bytes), followed by JavaScript (...)\", \"The codebase includes: JavaScript (12,343 bytes).\" and \"While most of the project is built in SCSS (12,213 bytes), it also incorporates HTML (...)\". Languages and byte counts must be parsed out of this text, and the phrasing determines whether a given language is found.",
+   "Copyright notices in README text are not written in one form. The same file can match a plain-word check for \"copyright\" but not a symbol or abbreviation check, or the reverse. For example, blond/hash-set readme.md gets has_copyright_word=0 in one extraction and 1 in another. Any copyright flag built from contents text needs an explicit, agreed rule for the word, the \u00a9 symbol and \"(c)\" forms."
+  ],
+  "GITHUB_REPOS:3": [
+   "In artifacts_database.commits, the message text (and the subject, which is repeated as the first line of message) starts with capitalised words such as \"Merge pull request #1767\", \"Update the printf() implementation\" and \"Test\"-prefixed subjects, so case-sensitive prefix matching on 'merge', 'update' or 'test' gives different results from case-insensitive matching.",
+   "In artifacts_database.commits, the subject field is a copy of the first line of message, so a prefix filter on message and one on subject match the same commits, and the text can be longer than the subject shown in the report.",
+   "In artifacts_database.commits, the parent column is a JSON-style list with one or two entries (for example \"60925272b27487059d6a2a9ec8c6ade833fc768f\", \"77265edee6ee5d9521dfd72a6ffe601dc6981dd2\"), and merge commits have two parents, so parent count and message prefix can disagree."
+  ],
+  "agnews:2": [],
+  "agnews:3": [
+   "In the B table (articles_database, label column), the label field is not a clean category. Some rows hold fragments of description text instead of a category name, for example \"the South Korean Unification Ministry\\said Wednesd...\", and some category values do not match the article content (sports stories such as article_id 1001 and 100457 carry label \"Business\"). Validate label values before using them.",
+   "The same article_id carries different category values in different tables. For example, article 100082 has label=World in B but category=Business in C, and article 100270 has label=Business in B but category=World in C. About 2,303 cells disagree on this column, so no single table gives an authoritative category.",
+   "Coverage differs by table. The A table (category column) has only 3,589 article_ids, while B and C each have 14,860. About 11,271 article_ids appear only in B and C. The in_answer flags also differ between tables for the same article_id, so filtering on one table's flag silently drops or adds rows."
+  ],
+  "agnews:4": [
+   "articles_database.articles has no category column. Article topics must be inferred from free text in title and description, so any category label is a derived guess and can differ by method. For example, article 100265 ('Lost Generation Coddles Its Young', about China's economy and society) is a borderline case that different methods label differently.",
+   "The title and description text in articles_database.articles contains HTML-style apostrophe escapes written as '#39;' instead of an apostrophe, for example 'women #39;s services' and 'This year #39;s' in article 100193. Keyword matching on these fields must normalise the escapes first, or words such as 'year' and 'women' will not match as written.",
+   "The article_id values in the attempt tables (for example '100193', '10045', '100265') are plain numeric strings with no zero-padding or prefix. Joining on them as text versus numbers can silently drop or mismatch rows, so check the key type before joining."
+  ],
+  "bookreview:2": [
+   "books_info.details is free text in which the language is stated in varying phrasing (e.g. \"is available in English\" versus \"written in English\"), so language cannot be read from a dedicated column and must be parsed from the text.",
+   "books_info.categories holds several categories in one bracketed string, e.g. [\"Books\", \"Literature & Fiction\", \"Classics\"], so a category filter has to search within the list and a book can match on a sub-category.",
+   "books_info.rating_number does not equal the number of review rows for a book: bookid_182 has rating_number=252 but only one review row (n=1). Also, books_info.book_id uses the form \"bookid_N\" while the reviews link uses \"purchaseid_N\", so joins depend on the shared numeric suffix."
+  ],
+  "civic_unstructured:3": [],
+  "civic_unstructured:4": [],
+  "civic_unstructured:5": [
+   "The funding table's project_name column does not hold the same identifiers as the project keys: only 6 of the 17 sampled keys appear there, and the raw records for the guardrail, Malibu Park and 2021 street maintenance rows were not found. Joins on project names will silently drop funding rows unless names are normalised first.",
+   "One project appears under several name variants in the same database. Examples: 'guardrail_replacement_citywide', 'guardrail_replacement_citywide_fema_caloes_project', 'guardrail_replacement_citywide_fema_project', 'citywide_guardrail_replacement' and 'Guardrail Replacement Citywide (FEMA Project)'. Likewise 'malibu_park_drainage_improvements' and 'malibu_park_storm_drain_repairs' may be one project. Match on a normalised key, not the raw name string.",
+   "Project status is not a clean column. It is recorded in agenda section headings, and the labels are not restricted to a standard set; for example, the same project moves from 'Construction' to 'Completed' across agendas. Status comparisons over time need the heading text mapped to a common vocabulary first."
+  ],
+  "civic_unstructured:6": [
+   "In the funding table (funding_database.Funding), the same funding record can be linked to different agenda reports depending on the source table: the matched_report_id for one fid differs across copies (e.g., fid 0827c724fa79b611 has matched_report_id rid_0004 in one copy and rid_0014 in another; fid 0a8efa5dcd90c5f4 has rid_0010 versus rid_0015), so the report link must be checked against the report date rather than taken from any single copy.",
+   "Project names for the same asset are written in different forms across records, e.g., 'malibu_bluffs_park_roof_replacement_project' in funding records versus 'Michael Landon Center Roof Replacement' in agenda/report records, so one physical project can appear under several names that must be reconciled before totals are grouped by project.",
+   "Funding grant_time values and report_date values are stored as date strings, and some funding records have no report link at all (matched_report_id blank, e.g., fid 0cb368d76aabd293 with an empty value in one copy), so a type lookup based on the most recent report on or before the grant date can return nothing for some records."
+  ],
+  "civic_unstructured:10": [
+   "Keys in the Funding data are not complete across the source tables. Fid 298f1ae0812880f0 and fid db8eb5d0ae0426f2 appear in the B and C tables but are absent from the A table. Joining on fid alone can silently drop grant records, and the number of matching rows depends on which table is used.",
+   "Status fields use placeholder values in place of real states. In the B table, status is 'none' and value_used is 0 (for example fid 151fadd482d94eeb, 298f1ae0812880f0). The same status field is blank in some rows (for example section_label is 'none' in B and empty in C for fid 0b0b1a7017aab0eb). Placeholders and blanks must be handled before comparing statuses.",
+   "Status vocabulary is inconsistent in spelling and casing across tables. The same status appears as 'Completed', 'completed', 'construction' and blank text (for example fid 03faaabd762ee295 has 'Completed' in A and 'construction' in B and C). Matching statuses requires normalising case and mapping stage names to one vocabulary."
+  ],
+  "crmarenapro:1": [
+   "In support.Knowledge__kav, the Id column stores some keys with a leading '#' and mixed case (e.g. '#ka0Wt000000EpSUIA0'), while the same record appears in other sources as all lowercase ('#ka0wt000000epsuia0'), so exact string matching on Id misses the record.",
+   "Knowledge article keys in the evidence source are written in inconsistent formats: some carry a leading '#' ('#ka0wt000000epsuia0') and others do not ('ka0wt000000em4ziac'), so the same key can appear in two spellings within one column."
+  ],
+  "crmarenapro:4": [],
+  "crmarenapro:7": [],
+  "crmarenapro:8": [
+   "CaseHistory__c.NewValue__c stores agent IDs in mixed case (e.g. '005Wt000003NIddIAG', '005Wt000003NIliIAG'), while the same agents appear fully lowercased ('005wt000003niddiag', '005wt000003niliiag') in other sources. Normalise case before joining or comparing agent IDs.",
+   "CaseHistory__c.Id has inconsistent formatting: some values carry a stray leading '#' (e.g. '#a04Wt00000532wsIAA', '#a04Wt00000537TWIAY') while others do not (e.g. 'a04Wt00000533xrIAA'). Strip the '#' before matching or de-duplicating history records.",
+   "CaseHistory__c rows with Field__c = 'Owner Assignment' form an event log in which a case has one row per assignment and transfers add further rows, with CreatedDate spanning 2022 to 2023. Per-agent handled and transfer counts therefore change with the date window and with which rows are included (e.g. agent 005Wt000003NIliIAG has two handled cases in some sources and one in another)."
+  ],
+  "cve:1": [],
+  "cve:3": [
+   "kev_entries.cve_ref holds noisy keys whose letter case varies for the same underlying value. For example, the same key appears as \"...&gii329000:rawkkj~~slot-bpjo\" and as \"...&GII329000:rawkkj~~slot-bpjo\", and \"djhcve_20228?edh6_1281\" appears as \"djhCVE_20228?EDh6_1281\". Case-sensitive joins on cve_ref will split one entry into different keys.",
+   "kev_entries.cve_ref does not hold a clean CVE ID. The real identifier is embedded among random punctuation and filler characters (e.g., \"cve-2023-284jc4\", \"cve-2023-dl@hdg46747\", \"cve-2023-28252]\"), and some keys contain digit-only fragments that look like CVE numbers but are not. Pattern extraction from cve_ref can therefore produce zero, one, or several candidate IDs for a single entry.",
+   "kev_entries.notes contains the clean NVD link for each entry (e.g., \"https://nvd.nist.gov/vuln/detail/CVE-2024-9379\"), which is the reliable source of the CVE ID. Use notes rather than cve_ref to identify the CVE behind an entry."
+  ],
+  "cve:5": [
+   "In cpe_db.cpe_matches, cve_id keys for the same CVE are written with inconsistent letter case, e.g. 'dot202.3.0.04.4.48.kl' versus 'dot202.3.0.04.4.48.KL' and 'gacrcvez0z3oo444b7' versus 'GAcrCVEZ0Z3OO444B7'. Matching or joining on cve_id needs case-normalised keys, or rows will be missed.",
+   "In cpe_db.cpe_matches, the version_text column stores the same version in several encodings, such as '11.0.0', '11,0,0', and 'build-011000000' for 11.0.0. Versions must be normalised before they are counted or compared as distinct values.",
+   "In cpe_db.cpe_matches, the vulnerable_flag column mixes spellings of the same boolean, 'y' and 'true'. Filters on vulnerable_flag must accept both forms."
+  ],
+  "cve:6": [
+   "Keys in the CVE identifier columns are written in mixed forms: some rows use the canonical CVE-YYYY-NNNN form, while others carry decorated or wrapped strings such as 'doc-gaamb::key=olb|mig!24swap003-2023-6851:rawlnj::end=tag-mpgg' or 'idx-okmaj=><hod:k20240021m9o&ila287)mjo::aux=leaf-enkl', where the real CVE ID (e.g. CVE-2023-6851, CVE-2024-0021) is embedded and must be extracted, and the same CVE may appear under both forms and in different case (e.g. 'blob-aadko::id=(oge#ril8g&JDM...' vs the lowercase key).",
+   "Records in descriptions_db.cve_documents (and the matched cve column) contain placeholder or non-CVE pseudo-identifiers with mixed-case noise, and some keys have no matching record at all, so joins on the cve column across tables silently drop rows unless keys are normalised first.",
+   "The language column in the description tables is a free-text or multi-valued field: values such as 'es' or 'en' appear alongside entries with several languages, and n_descriptions can be 1 while the description language is non-English, so an 'has English description' test must check the language codes per description rather than assume English from the row's presence."
+  ],
+  "cve:7": [
+   "cpe_db.cpe_matches.cve_id is not a clean CVE identifier: it holds mixed-case and inconsistently formatted keys such as 'blob-gfgjf=>{mje|2023KC!785::20269:sloteec~~tag-aeil' and 'feed-mjike::ofi2AG~HHL024_20481:slotpbb%trace-afol' alongside normal CVE ids, so joins on cve_id against a KEV CVE column will silently drop or mismatch rows unless keys are normalised first.",
+   "CVE identifiers are embedded inside noisy key strings with obfuscated punctuation and digit substitutions (e.g. 'blob-pjdef~~key:fjp~cv~jbopre-2024-38107:keykdk::via=frag-hohm', 'blob-delmc::id={dbl:cve-2024-20439yv@ng3:rawile~~sink-icjp'), so the real CVE id must be extracted by pattern rather than read directly.",
+   "The product text in cpe_matches differs for the same row depending on the source: the same CVE shows product 'ios' in one table and 'ios_12.0(32)sy10' in another, and 'windows_server_2012' versus 'windows_server', so product names must be canonicalised from the criteria string before grouping or comparing counts. The vulnerable_flag column also mixes values such as 'vulnerable', 'yes', 'y', 'V', 'T' and '1' for the same meaning."
+  ],
+  "cve:10": [],
+  "googlelocal:3": [
+   "In business_database.business_description, avg_rating values are stored with differing precision for the same business: e.g. 'angel-a massage' appears as 4.333 in one source and 4.3333 in another, and 'luxe organic nails boutique' as 4.452 versus 4.4516, so rating comparisons and thresholds can flip depending on which rounded or full-precision value is used.",
+   "In business_database.business_description, the review count is stored under inconsistent column names (num_of_reviews in the raw record, while other sources use review_count or num_reviews_in_review_db), so the same count must be mapped explicitly before use.",
+   "In business_database.business_description, the hours column holds a list of [day, 'open\u2013close'] pairs with times like '9:30AM\u20139:30PM' and '10AM\u20138PM' written in mixed formats (with or without minutes, and a long dash), and the state column holds a status text such as 'Open \u22c5 Closes 9:30PM' rather than a true state, so hours must be parsed from text and open-after-6PM checks need care."
+  ],
+  "imdb:6": [
+   "Person identifiers are not written in one consistent form: the same 'nm' + digits key appears with different digit padding and spacing across rows (for example 'nm#1924909', 'nm###2158841', 'nm##1852848'). Because the keys do not match as stored, joins or comparisons on person_id can silently drop or add rows, so normalise the key format before matching.",
+   "Actress names are stored as 'Surname, Given' and can carry nicknames inside the name string, such as \"Elliott, Missy 'Misdemeanor'\". Name-based matching or deduplication will fail unless these nickname fragments are handled.",
+   "The cast link table reuses one role_id value (role_id=2) for many different voice credits across several movies, such as 'Chicken Little', 'The Wild', 'Monster House' and 'Shark Tale'. Filtering by role_id alone does not identify a credit type, and the same person can appear in several linked rows for different films."
+  ],
+  "imdb:9": [
+   "In the movies database, one person name (for example 'donati, sergio' or 'mort, bobby') links to several different movie_id values, titles and vote counts depending on which link or source is used. Joining on the person name alone can attach a writer to the wrong movie, so match on movie_id and check that the title and votes agree.",
+   "In movies_database.title, kind_id distinguishes entry types, and TV episodes share the same table as films. The record 'Thriller' (id=tt0146047, kind_id=7, episode_of_id=145985, season_nr=5, episode_nr=26) is an episode whose title is a genre word. Filtering by genre or title text alone will pull in episodes, so filter on kind_id and the episode fields."
+  ],
+  "imdb:10": [
+   "Person and movie identifiers are written with inconsistent zero-padding. In people_database.name the id is stored as 'nm000339', 'nm0067011', 'nm00003645' and 'nm000000126840', and movie ids appear as 'tt1756121', 'tt01756121' and 'tt000002003373'. The same person or title can therefore appear under different string keys, so joins on the raw id or movie_id text silently drop matching rows unless the prefix and digits are normalised first.",
+   "Person names are stored in mixed formats and cases for the same key. Examples are 'Aminger, Victor' and 'abell, alistair' (surname-first, sometimes lowercase) versus '50 Cent' (given name only). Matching on person_name text across tables therefore fails for some people, and name-based joins need normalisation.",
+   "Derived flag columns such as role_id and qualifies_title hold different values for the same cast row depending on which table or source is read. For example, 'abernathy, don | 1915489' has qualifies_title=1 in one source and 0 in the others. These flags are not consistent across sources and should not be trusted as shared attributes without checking their definition in each table."
+  ],
+  "krama:4": [
+   "The identity theft rate values in the report sources were extracted from free text with inconsistent parse methods. The parse_method column holds labels such as 'P1', 'P2', 'paren', 'pairs', 'ratesof', 'were' and 'FAIL', and FAIL rows have no rate (e.g., 'Detroit-Warren-Dearborn, MI' with an empty rate). Some parsed values are wrong, such as a count-like number (15,889) being read as a rate, so a rate must be checked against its line_text before it is ranked.",
+   "Area names are written in inconsistent forms. The msa_name and metro_name columns mix 'City, ST' with long hyphenated multi-city names, some are truncated (e.g., 'Miami-Fort Lauderdale-West Palm Beach, F...'), and the same column contains Micropolitan areas (e.g., 'Pottsville, PA Micropolitan Statistical Area') alongside Metropolitan ones. Name matching across sources needs normalisation and a metro/micro filter.",
+   "The geo_database.usa_adm2 table's fid column does not identify the metro area in its name-like fields. For example, fid 1585 has adm_description 'Owen, Indiana', fid 1542 has 'United States / Missouri / Texas', and fid 1543 has 'Richland, Louisiana'. Those descriptions do not match the MSA names the report associates with those keys, so fid should not be joined to MSA names without checking geometry or adm_description."
+  ],
+  "krama:8": [
+   "In the proteomics sample-ID text, the same patient number is written in many spellings: letter prefixes (IS, OS, DS, JS., gs-, AS, S, cs_, HS, PS/, MS, LS) combined with different separators (., -, _, /) and different zero-padding (S0358 vs S00358, 'DS358' vs 'IS00358'). Normalise the IDs before matching or joining, or the same patient will be missed.",
+   "In UCEC_CPTAC3_meta_table_V2.1, the patient identifier is recorded two ways: Proteomics_Participant_ID holds values like 'C3L-00139' or 'C3N-01802', while the short sample key (idx/matched_id) holds values like 'S009' or 'S102'. These are different keys and must be linked explicitly rather than compared directly."
+  ],
+  "krama:9": [
+   "In the OMNI Kp data, the same three-hour Kp level is written in two numeric forms: a tenths-style decimal such as 1.3 or 0.7 (kp column, or a x10 integer such as 13 in kp_x10 / kp_stored_10x), and a thirds-style decimal such as 1.3333 or 0.6667 (Kp_value column, paired with a Kp_code). Values must be normalised to one scale before comparing.",
+   "Kp values in the OMNI hourly table are stored as x10 integers or as coded text/decimal fields rather than as plain Kp numbers, so the column needs parsing and a scale check (divide by 10, or decode the code) before use. Kp_code and Kp_value can disagree for the same DOY and HOUR."
+  ],
+  "music_brainz_20k:2": [
+   "sales_database.sales.country mixes abbreviations and full names: the same nation can appear as 'UK' or 'USA' while others are spelled out ('France', 'Canada', 'Germany'), so filters on one spelling will miss rows.",
+   "sales_database.sales has no song title; it identifies the track only by track_id (e.g. track_id=7), so the song name must be resolved through a join to the tracks table and cannot be read from the sales rows."
+  ],
+  "stockindex:3": [
+   "indextrade_database.index_trade column Date is written in several formats for the same kind of trading day, e.g. 'May 28, 2021 at 12:00 AM', '2021-05-31 00:00:00', '31 May 2021, 00:00', so date values must be normalised before comparing or filtering by date.",
+   "indextrade_database.index_trade column CloseUSD is not populated for every row: only some sampled key values appear there, and the same numeric close value is stored under different row roles (e.g. role=final_value) and different in_answer flags, so matching rows on CloseUSD alone can pick up or miss records.",
+   "indextrade_database.index_trade has a column holding text dates alongside numeric prices, and some Index codes use different spellings or exchange suffixes (e.g. 'IXIC', 'NSEI', '399001.SZ', 'N225', 'TWII'), so index identifiers and dates must be standardised before joining or grouping by index."
+  ],
+  "stockmarket:4": [
+   "In stockinfo_database.stockinfo, the ETF column is 'N' for closed-end funds and trusts (e.g., Symbol ASG, 'Liberty All-Star Growth Fund, Inc.'; VKQ, 'Invesco Municipal Trust'; DDT, 'Dillard's Capital Trust I'). An ETF='N' filter therefore does not exclude fund or trust securities, so check Company Description as well.",
+   "In stockinfo_database.stockinfo, Listing Exchange is a single-letter code (e.g., 'N'), not a name, and the same code appears for unrelated listings such as AJRD and ASG. It must be decoded through a code mapping before filtering by exchange.",
+   "In the daily price data, up_days + down_days can be less than trading_days because days with close equal to open count as neither (e.g., AJRD: up 123 + down 123 = 246 vs trading_days 251). Up and down counts can therefore tie or differ by only one day, so the definition must be applied exactly."
+  ],
+  "usaspending:2": [
+   "contracts_db.contracts.recipient_uei is written with a 'uei:' prefix and lowercase letters (e.g. 'uei:xk11llul61a7'), while other sources hold the normalized uppercase form (e.g. 'XK11LLUL61A7'); keys must be normalized before joining.",
+   "contracts_db.contracts.award_id is stored in lowercase (e.g. 'fa282324f0339'), while the canonical award identifier is uppercase (e.g. 'FA282324F0339'), and the award id can also appear with a hyphen variant (e.g. '127eaw24-c-0044' style); match keys after case and punctuation normalization.",
+   "State values in recipient_state are written in several spellings for the same state, such as 'California', 'Calif.' and 'Calif', so filtering on one literal value misses records; total amount text is also stored as strings with mixed formats like '6.6M', '3.1M' and '$9,348,305.70' that must be parsed to numbers before applying thresholds."
+  ],
+  "usaspending:6": [
+   "contracts_db.contracts.recipient_uei is written in mixed formats: the same recipient appears as a bare lowercase key (e.g. 'e5uljspjx8r9-uei'), with a 'uei:' prefix (e.g. 'uei:dt3zu5jf6vc3'), and in uppercase (e.g. 'HKHJKU3LLRL5' for the same key as 'hkhjku3llrl5'), so UEI values must be normalised (case, '-uei' suffix, 'uei:' prefix) before counting or joining.",
+   "Recipient name text is written inconsistently for the same entity: the same recipient appears as 'SHANGRI LA HOTEL', 'shangri la hotel' and 'SHANGRI-LA HOTEL', 'MARSTEL DAY' vs 'MARSTEL-DAY', and some names carry a trailing suffix such as 'oxon hill hotels l l c' or 'hx5 l l c' (legal-entity suffix 'L L C' appended or spaced), so name keys must be normalised (case, punctuation, legal suffixes) before they are compared.",
+   "Name-derived keys are truncated or altered, so the same recipient can yield different keys: long names such as 'THE JOHNS HOPKINS UNIVERSITY APPLIED PHYSICS LABOR...' versus 'johns hopkins university applied physics laborator...' differ by leading article and length, meaning a derived key is not a reliable identifier of a recipient."
+  ],
+  "usaspending:7": [
+   "contracts_db.contracts.naics_code is written in mixed formats: some values carry a 'naics-' prefix (e.g. 'naics-541715', 'naics-236220'), others are bare digits (e.g. '541512', '561612', '238220'), and at least one is malformed (e.g. '54-1519'), so NAICS sector derivation must normalise the code before grouping.",
+   "contracts_db.contracts.award_id is written with inconsistent case and punctuation: some keys are uppercase (e.g. 'N6883624F8K5F', 'HC108424F0310', '15M10524FD1225CSO') while others are lowercase (e.g. 'n6883624f8k16'), and some contain hyphens (e.g. '36c77624-c-0198'), so joins on award_id must be case- and hyphen-normalised.",
+   "Award amounts in contracts_db are stored as free text in the amount column: some records hold exact numeric strings (e.g. 'amount_value_exact=565392306.31', '10425720.00') while others only have prose descriptions with the dollar figure embedded (amount_basis=prose, e.g. 'In a domain typically featuring seven- o...'), so the numeric award value must be parsed from text and prose-only rows may be missed or differ across extractions."
+  ],
+  "usaspending:9": [
+   "In the amount text field (amount_text), amounts are written in mixed formats: plain digits (\"2428\"), thousands separators with a dollar sign (\"$49,728.00\"), and abbreviated thousands (\"49.0K\", \"494.0K\"). Trailing-zero precision also varies (\"18800.0\" vs \"18800.00\"), so amounts must be normalised before any threshold comparison.",
+   "Award identifiers are keyed in two spellings. award_id keeps hyphens (\"N6883624F5K-T-2\", \"12444124-P-0046\"), while generated_internal_id strips them (\"CONT_AWD_N6883624F5KT2_...\", \"CONT_AWD_12444124P0046_...\"). Placeholder segments such as \"-NONE-\" also appear in generated_internal_id (\"CONT_AWD_1145PC24P0034_1145_-NONE-_-NONE-\"), so joins on these keys need normalising.",
+   "Parsed exact-amount fields are inconsistently populated for the same award. exact_amounts_parsed is empty for some awards (\"B=\" with \"A=14863.32\") and n_exact is 0 for awards whose amount_text is a concrete figure (\"n_exact=0\" for \"$49,728.00\" or \"49.0K\"), while other copies of the same contract record show n_exact=1. Parsed-amount columns therefore cannot be trusted without checking amount_text."
+  ],
+  "yelp:1": [],
+  "yelp:4": [
+   "In user_database, the business link is incomplete: many review rows reference a business_ref (for example businessref_96, businessref_25, businessref_91) that has no matching row in the business table that carries business_id and category. Any join from reviews to businesses on business_ref silently drops those reviews, so the joined table can hold far fewer reviews than the review table (346 versus 778 here)."
+  ],
+  "yelp:6": [
+   "The review table's date column is written in several formats, for example \"March 03, 2016 at 03:45 AM\", \"09 Jun 2016, 12:46\" and \"2016-03-13 00:55:00\". Dates must be parsed into one format before filtering by date range, or records will be silently dropped or misdated.",
+   "Some review rows have a blank user_id, for example reviewid_1330 has no user_id value. Counts of distinct users or joins on user_id will skip these reviews unless the gaps are handled.",
+   "The business key appears as a reference form (business_ref, e.g. \"businessref_46\") in some tables and as business_id in others. Joining or grouping on the wrong one can misassign or omit reviews for a business."
+  ]
+ },
+ "questions_with_notes": [
+  "DEPS_DEV_V1:1",
+  "DEPS_DEV_V1:2",
+  "GITHUB_REPOS:1",
+  "GITHUB_REPOS:2",
+  "GITHUB_REPOS:3",
+  "GITHUB_REPOS:4",
+  "agnews:1",
+  "agnews:2",
+  "agnews:3",
+  "agnews:4",
+  "bookreview:1",
+  "bookreview:3",
+  "civic_unstructured:1",
+  "civic_unstructured:10",
+  "civic_unstructured:2",
+  "civic_unstructured:3",
+  "civic_unstructured:4",
+  "civic_unstructured:5",
+  "civic_unstructured:6",
+  "civic_unstructured:7",
+  "civic_unstructured:8",
+  "civic_unstructured:9",
+  "crmarenapro:1",
+  "crmarenapro:10",
+  "crmarenapro:11",
+  "crmarenapro:12",
+  "crmarenapro:13",
+  "crmarenapro:2",
+  "crmarenapro:3",
+  "crmarenapro:4",
+  "crmarenapro:5",
+  "crmarenapro:6",
+  "crmarenapro:7",
+  "crmarenapro:8",
+  "crmarenapro:9",
+  "cve:1",
+  "cve:10",
+  "cve:2",
+  "cve:3",
+  "cve:4",
+  "cve:5",
+  "cve:6",
+  "cve:7",
+  "cve:8",
+  "cve:9",
+  "googlelocal:1",
+  "googlelocal:2",
+  "googlelocal:4",
+  "imdb:1",
+  "imdb:10",
+  "imdb:2",
+  "imdb:3",
+  "imdb:4",
+  "imdb:5",
+  "imdb:6",
+  "imdb:7",
+  "imdb:8",
+  "imdb:9",
+  "krama:1",
+  "krama:10",
+  "krama:2",
+  "krama:3",
+  "krama:4",
+  "krama:5",
+  "krama:6",
+  "krama:7",
+  "krama:8",
+  "krama:9",
+  "music_brainz_20k:1",
+  "music_brainz_20k:3",
+  "stockindex:1",
+  "stockindex:2",
+  "stockmarket:1",
+  "stockmarket:2",
+  "stockmarket:3",
+  "stockmarket:5",
+  "usaspending:1",
+  "usaspending:10",
+  "usaspending:2",
+  "usaspending:3",
+  "usaspending:4",
+  "usaspending:5",
+  "usaspending:6",
+  "usaspending:7",
+  "usaspending:8",
+  "usaspending:9",
+  "yelp:1",
+  "yelp:2",
+  "yelp:3",
+  "yelp:4",
+  "yelp:5",
+  "yelp:6",
+  "yelp:7"
+ ]
+}

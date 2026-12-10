@@ -1,0 +1,959 @@
+{
+ "summary": {
+  "one attempt": {
+   "pass": 0.6138613861386139,
+   "ci": [
+    0.5247524752475248,
+    0.7029702970297029
+   ],
+   "diff": 0.0,
+   "diff_ci": [
+    0.0,
+    0.0
+   ],
+   "up": 0,
+   "down": 0,
+   "p": 1.0,
+   "cost": 1.0
+  },
+  "retry on disagreement (third attempt, no adjudication)": {
+   "pass": 0.6336633663366337,
+   "ci": [
+    0.5396039603960396,
+    0.7227722772277227
+   ],
+   "diff": 0.019801980198019802,
+   "diff_ci": [
+    -0.0297029702970297,
+    0.06930693069306931
+   ],
+   "up": 9,
+   "down": 6,
+   "p": 0.60723876953125,
+   "cost": 2.386138613861386
+  },
+  "early stopping with adjudication": {
+   "pass": 0.66996699669967,
+   "ci": [
+    0.5825082508250825,
+    0.7541254125412542
+   ],
+   "diff": 0.0561056105610561,
+   "diff_ci": [
+    0.01815181518151815,
+    0.09735973597359734
+   ],
+   "up": 13,
+   "down": 3,
+   "p": 0.021270751953125,
+   "cost": 2.829434925918974
+  }
+ },
+ "questions": 101,
+ "disagree": 39,
+ "missing": [],
+ "rows": {
+  "DEPS_DEV_V1:1": {
+   "dis": true,
+   "one": 0.0,
+   "retry": 0.0,
+   "pipe": 0.0,
+   "cost": 3.5543141873600215,
+   "trials": [
+    0,
+    0,
+    0
+   ]
+  },
+  "DEPS_DEV_V1:2": {
+   "dis": true,
+   "one": 0.0,
+   "retry": 0.0,
+   "pipe": 0.6666666666666666,
+   "cost": 3.436469452952212,
+   "trials": [
+    1,
+    1,
+    0
+   ]
+  },
+  "GITHUB_REPOS:1": {
+   "dis": true,
+   "one": 0.0,
+   "retry": 0.0,
+   "pipe": 0.0,
+   "cost": 3.3951027225522106,
+   "trials": [
+    0,
+    0,
+    0
+   ]
+  },
+  "GITHUB_REPOS:2": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "GITHUB_REPOS:3": {
+   "dis": true,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 3.254859417049766,
+   "trials": [
+    1,
+    1,
+    1
+   ]
+  },
+  "GITHUB_REPOS:4": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "PANCANCER_ATLAS:1": {
+   "dis": false,
+   "one": 0.0,
+   "retry": 0.0,
+   "pipe": 0.0,
+   "cost": 2.0
+  },
+  "PANCANCER_ATLAS:2": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "PANCANCER_ATLAS:3": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "agnews:1": {
+   "dis": false,
+   "one": 0.0,
+   "retry": 0.0,
+   "pipe": 0.0,
+   "cost": 2.0
+  },
+  "agnews:2": {
+   "dis": false,
+   "one": 0.0,
+   "retry": 0.0,
+   "pipe": 0.0,
+   "cost": 2.0
+  },
+  "agnews:3": {
+   "dis": true,
+   "one": 0.0,
+   "retry": 0.0,
+   "pipe": 0.0,
+   "cost": 3.7098934514497834,
+   "trials": [
+    0,
+    0,
+    0
+   ]
+  },
+  "agnews:4": {
+   "dis": false,
+   "one": 0.5,
+   "retry": 0.5,
+   "pipe": 0.5,
+   "cost": 2.0
+  },
+  "bookreview:1": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "bookreview:2": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "bookreview:3": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "civic_unstructured:1": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "civic_unstructured:2": {
+   "dis": false,
+   "one": 0.0,
+   "retry": 0.0,
+   "pipe": 0.0,
+   "cost": 2.0
+  },
+  "civic_unstructured:3": {
+   "dis": true,
+   "one": 0.0,
+   "retry": 0.0,
+   "pipe": 0.0,
+   "cost": 6.0042335716840185,
+   "trials": [
+    0,
+    0,
+    0
+   ]
+  },
+  "civic_unstructured:4": {
+   "dis": true,
+   "one": 0.5,
+   "retry": 0.0,
+   "pipe": 0.3333333333333333,
+   "cost": 5.229767663024477,
+   "trials": [
+    1,
+    0,
+    0
+   ]
+  },
+  "civic_unstructured:5": {
+   "dis": true,
+   "one": 0.0,
+   "retry": 0.0,
+   "pipe": 0.0,
+   "cost": 4.819732559742509,
+   "trials": [
+    0,
+    0,
+    0
+   ]
+  },
+  "civic_unstructured:6": {
+   "dis": true,
+   "one": 0.0,
+   "retry": 0.0,
+   "pipe": 0.0,
+   "cost": 5.202929735496671,
+   "trials": [
+    0,
+    0,
+    0
+   ]
+  },
+  "civic_unstructured:7": {
+   "dis": false,
+   "one": 0.0,
+   "retry": 0.0,
+   "pipe": 0.0,
+   "cost": 2.0
+  },
+  "civic_unstructured:8": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "civic_unstructured:9": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "civic_unstructured:10": {
+   "dis": true,
+   "one": 0.0,
+   "retry": 0.0,
+   "pipe": 0.0,
+   "cost": 5.909796353014746,
+   "trials": [
+    0,
+    0,
+    0
+   ]
+  },
+  "crmarenapro:1": {
+   "dis": true,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 3.405999324706357,
+   "trials": [
+    1,
+    1,
+    1
+   ]
+  },
+  "crmarenapro:2": {
+   "dis": false,
+   "one": 0.0,
+   "retry": 0.0,
+   "pipe": 0.0,
+   "cost": 2.0
+  },
+  "crmarenapro:3": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "crmarenapro:4": {
+   "dis": false,
+   "one": 0.5,
+   "retry": 0.5,
+   "pipe": 0.5,
+   "cost": 2.0
+  },
+  "crmarenapro:5": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "crmarenapro:6": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "crmarenapro:7": {
+   "dis": false,
+   "one": 0.0,
+   "retry": 0.0,
+   "pipe": 0.0,
+   "cost": 2.0
+  },
+  "crmarenapro:8": {
+   "dis": true,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 3.2802848220761085,
+   "trials": [
+    1,
+    1,
+    1
+   ]
+  },
+  "crmarenapro:9": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "crmarenapro:10": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "crmarenapro:11": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "crmarenapro:12": {
+   "dis": false,
+   "one": 0.0,
+   "retry": 0.0,
+   "pipe": 0.0,
+   "cost": 2.0
+  },
+  "crmarenapro:13": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "cve:1": {
+   "dis": false,
+   "one": 0.0,
+   "retry": 0.0,
+   "pipe": 0.0,
+   "cost": 2.0
+  },
+  "cve:2": {
+   "dis": true,
+   "one": 1.0,
+   "retry": 0.0,
+   "pipe": 0.3333333333333333,
+   "cost": 4.06262049895809,
+   "trials": [
+    1,
+    0,
+    0
+   ]
+  },
+  "cve:3": {
+   "dis": false,
+   "one": 0.0,
+   "retry": 0.0,
+   "pipe": 0.0,
+   "cost": 2.0
+  },
+  "cve:4": {
+   "dis": false,
+   "one": 0.0,
+   "retry": 0.0,
+   "pipe": 0.0,
+   "cost": 2.0
+  },
+  "cve:5": {
+   "dis": true,
+   "one": 0.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 4.454292809721031,
+   "trials": [
+    1,
+    1,
+    1
+   ]
+  },
+  "cve:6": {
+   "dis": true,
+   "one": 0.0,
+   "retry": 0.0,
+   "pipe": 0.3333333333333333,
+   "cost": 5.472721533276193,
+   "trials": [
+    0,
+    0,
+    1
+   ]
+  },
+  "cve:7": {
+   "dis": true,
+   "one": 0.0,
+   "retry": 1.0,
+   "pipe": 0.6666666666666666,
+   "cost": 4.749711801455677,
+   "trials": [
+    1,
+    1,
+    0
+   ]
+  },
+  "cve:8": {
+   "dis": true,
+   "one": 0.0,
+   "retry": 0.0,
+   "pipe": 0.0,
+   "cost": 4.304363635637124,
+   "trials": [
+    0,
+    0,
+    0
+   ]
+  },
+  "cve:9": {
+   "dis": true,
+   "one": 0.0,
+   "retry": 0.0,
+   "pipe": 0.0,
+   "cost": 4.569917865912256,
+   "trials": [
+    0,
+    0,
+    0
+   ]
+  },
+  "cve:10": {
+   "dis": true,
+   "one": 0.0,
+   "retry": 0.0,
+   "pipe": 0.0,
+   "cost": 4.871188736581535,
+   "trials": [
+    0,
+    0,
+    0
+   ]
+  },
+  "googlelocal:1": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "googlelocal:2": {
+   "dis": true,
+   "one": 0.5,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 3.1773724683980555,
+   "trials": [
+    1,
+    1,
+    1
+   ]
+  },
+  "googlelocal:3": {
+   "dis": false,
+   "one": 0.5,
+   "retry": 0.5,
+   "pipe": 0.5,
+   "cost": 2.0
+  },
+  "googlelocal:4": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "imdb:1": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "imdb:2": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "imdb:3": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "imdb:4": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "imdb:5": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "imdb:6": {
+   "dis": true,
+   "one": 0.5,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 3.6644909424741723,
+   "trials": [
+    1,
+    1,
+    1
+   ]
+  },
+  "imdb:7": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "imdb:8": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "imdb:9": {
+   "dis": true,
+   "one": 0.5,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 3.597698807047828,
+   "trials": [
+    1,
+    1,
+    1
+   ]
+  },
+  "imdb:10": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "krama:1": {
+   "dis": true,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 4.7256989189307985,
+   "trials": [
+    1,
+    1,
+    1
+   ]
+  },
+  "krama:2": {
+   "dis": true,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 7.0063173920079596,
+   "trials": [
+    1,
+    1,
+    1
+   ]
+  },
+  "krama:3": {
+   "dis": true,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 4.050109585373699,
+   "trials": [
+    1,
+    1,
+    1
+   ]
+  },
+  "krama:4": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "krama:5": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "krama:6": {
+   "dis": true,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 3.9909854292410136,
+   "trials": [
+    1,
+    1,
+    1
+   ]
+  },
+  "krama:7": {
+   "dis": true,
+   "one": 0.0,
+   "retry": 0.0,
+   "pipe": 0.6666666666666666,
+   "cost": 4.073113523254675,
+   "trials": [
+    0,
+    1,
+    1
+   ]
+  },
+  "krama:8": {
+   "dis": true,
+   "one": 0.5,
+   "retry": 1.0,
+   "pipe": 0.6666666666666666,
+   "cost": 4.3481518331824915,
+   "trials": [
+    1,
+    0,
+    1
+   ]
+  },
+  "krama:9": {
+   "dis": true,
+   "one": 0.5,
+   "retry": 0.0,
+   "pipe": 1.0,
+   "cost": 3.9675779135024762,
+   "trials": [
+    1,
+    1,
+    1
+   ]
+  },
+  "krama:10": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "music_brainz_20k:1": {
+   "dis": true,
+   "one": 0.5,
+   "retry": 0.0,
+   "pipe": 1.0,
+   "cost": 3.1553774751609818,
+   "trials": [
+    1,
+    1,
+    1
+   ]
+  },
+  "music_brainz_20k:2": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "music_brainz_20k:3": {
+   "dis": true,
+   "one": 0.5,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 3.3527270475083064,
+   "trials": [
+    1,
+    1,
+    1
+   ]
+  },
+  "stockindex:1": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "stockindex:2": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "stockindex:3": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "stockmarket:1": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "stockmarket:2": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "stockmarket:3": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "stockmarket:4": {
+   "dis": true,
+   "one": 0.5,
+   "retry": 1.0,
+   "pipe": 0.6666666666666666,
+   "cost": 3.2401288252487896,
+   "trials": [
+    1,
+    0,
+    1
+   ]
+  },
+  "stockmarket:5": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "usaspending:1": {
+   "dis": true,
+   "one": 0.0,
+   "retry": 0.0,
+   "pipe": 0.0,
+   "cost": 3.934080951324914,
+   "trials": [
+    0,
+    0,
+    0
+   ]
+  },
+  "usaspending:2": {
+   "dis": true,
+   "one": 0.0,
+   "retry": 1.0,
+   "pipe": 0.0,
+   "cost": 4.536219114805913,
+   "trials": [
+    0,
+    0,
+    0
+   ]
+  },
+  "usaspending:3": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "usaspending:4": {
+   "dis": true,
+   "one": 0.5,
+   "retry": 0.0,
+   "pipe": 0.3333333333333333,
+   "cost": 3.61081508741856,
+   "trials": [
+    0,
+    0,
+    1
+   ]
+  },
+  "usaspending:5": {
+   "dis": true,
+   "one": 0.0,
+   "retry": 0.0,
+   "pipe": 0.0,
+   "cost": 3.3599914489444043,
+   "trials": [
+    0,
+    0,
+    0
+   ]
+  },
+  "usaspending:6": {
+   "dis": true,
+   "one": 0.0,
+   "retry": 0.0,
+   "pipe": 0.0,
+   "cost": 3.540794329131728,
+   "trials": [
+    0,
+    0,
+    0
+   ]
+  },
+  "usaspending:7": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "usaspending:8": {
+   "dis": false,
+   "one": 0.0,
+   "retry": 0.0,
+   "pipe": 0.0,
+   "cost": 2.0
+  },
+  "usaspending:9": {
+   "dis": true,
+   "one": 0.0,
+   "retry": 0.0,
+   "pipe": 0.0,
+   "cost": 3.3989367121990397,
+   "trials": [
+    0,
+    0,
+    0
+   ]
+  },
+  "usaspending:10": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "yelp:1": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "yelp:2": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "yelp:3": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "yelp:4": {
+   "dis": true,
+   "one": 1.0,
+   "retry": 0.0,
+   "pipe": 1.0,
+   "cost": 3.3541395700097696,
+   "trials": [
+    1,
+    1,
+    1
+   ]
+  },
+  "yelp:5": {
+   "dis": false,
+   "one": 0.5,
+   "retry": 0.5,
+   "pipe": 0.5,
+   "cost": 2.0
+  },
+  "yelp:6": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  },
+  "yelp:7": {
+   "dis": false,
+   "one": 1.0,
+   "retry": 1.0,
+   "pipe": 1.0,
+   "cost": 2.0
+  }
+ }
+}

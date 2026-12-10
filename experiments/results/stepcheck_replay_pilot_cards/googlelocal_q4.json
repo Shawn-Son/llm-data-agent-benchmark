@@ -1,0 +1,73 @@
+{
+  "population": {
+    "text": "Google Maps reviews with rating of 4.5 or higher written during 2019, grouped by business and joined to business metadata via gmap_id, for the businesses with the most such reviews",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "review.rating is 4.5 or higher",
+    "review.time falls within calendar year 2019",
+    "reviews are joined to business_description on gmap_id to obtain business names"
+  ],
+  "date_field": {
+    "field": "review.time",
+    "alternatives": [
+      "business_description.hours"
+    ],
+    "reason": "The question says 'during 2019' applied to reviews received, so the period applies to the review timestamp; business_description has no review date.",
+    "columns": [
+      "review.time",
+      "business_description.hours"
+    ]
+  },
+  "window": {
+    "start": "2019-01-01",
+    "end": "2019-12-31",
+    "basis": "stated"
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "count",
+    "of": "review rows with rating >= 4.5 and time in 2019",
+    "per": [
+      "business gmap_id",
+      "business name"
+    ]
+  },
+  "denominator": null,
+  "rank": {
+    "by": "count of high-rating 2019 reviews per business",
+    "direction": "desc",
+    "limit": 3
+  },
+  "output": "The top 3 business names with their count of high-rating (>= 4.5) reviews in 2019.",
+  "forks": [
+    {
+      "field": "filters",
+      "options": [
+        "rating is exactly 4.5 or higher, treating ratings as decimals",
+        "rating is an integer 1-5 scale so only 5 qualifies"
+      ],
+      "chosen": "rating is 4.5 or higher",
+      "reason": "The question states the threshold as 4.5 or higher; the schema says int but the wording sets the cutoff at 4.5, so ratings of 5 are the only integer values meeting it."
+    },
+    {
+      "field": "aggregate.of",
+      "options": [
+        "count of reviews, one row per review",
+        "count of distinct reviewer names per business"
+      ],
+      "chosen": "count of reviews, one row per review",
+      "reason": "The question asks for the number of reviews with high ratings, not the number of distinct reviewers."
+    },
+    {
+      "field": "date_field",
+      "options": [
+        "review.time",
+        "business_description.hours"
+      ],
+      "chosen": "review.time",
+      "reason": "The question says 'during 2019' applied to reviews received, so the period applies to the review timestamp; business_description has no review date."
+    }
+  ],
+  "question": "Which 3 businesses received the highest number of reviews with ratings of 4.5 or higher during 2019? Include their names and the count of high-rating reviews."
+}

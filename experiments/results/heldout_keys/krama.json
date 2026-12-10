@@ -1,0 +1,19 @@
+{
+ "dataset": "krama",
+ "columns": 43,
+ "key_like": [
+  "beach_water_temperature.air_temp",
+  "beach_water_temperature.community_code",
+  "beach_water_temperature.water_temp",
+  "gacc_2025.GlobalID",
+  "gacc_2025.OBJECTID",
+  "usa_adm2.adm2_id",
+  "usa_adm2.adm2_src",
+  "usa_adm2.fid"
+ ],
+ "joins": [],
+ "mined": [],
+ "held_out": false,
+ "review_join_failures": [],
+ "seconds": 20.3
+}

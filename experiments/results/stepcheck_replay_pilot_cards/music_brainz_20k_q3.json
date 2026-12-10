@@ -1,0 +1,56 @@
+{
+  "population": {
+    "text": "Each distinct real-world song in the tracks database (duplicate track records merged by entity resolution) with its sales revenue summed across all stores and countries in the sales database.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "Revenue is summed across all five stores (iTunes, Spotify, Apple Music, Amazon Music, Google Play) and all five countries (USA, UK, Canada, Germany, France)"
+  ],
+  "date_field": {
+    "field": null,
+    "alternatives": [],
+    "reason": "",
+    "columns": []
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "basis": null
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "sum",
+    "of": "sales.revenue_usd, summed per song after entity resolution across duplicate tracks.track_id records",
+    "per": [
+      "song (resolved entity from tracks.title and tracks.artist, with album and year used to confirm matches)"
+    ]
+  },
+  "denominator": null,
+  "rank": {
+    "by": "total revenue_usd per song",
+    "direction": "desc",
+    "limit": 1
+  },
+  "output": "The title and artist of the single song with the highest total revenue_usd, along with that total.",
+  "forks": [
+    {
+      "field": "population",
+      "options": [
+        "Revenue per individual tracks.track_id record",
+        "Revenue per real-world song after merging duplicate track_id records"
+      ],
+      "chosen": "Revenue per real-world song after merging duplicate track_id records",
+      "reason": "The hint says different track_ids can represent the same real-world track and entity resolution is required to answer correctly; the question asks about a song."
+    },
+    {
+      "field": "population_unmatched",
+      "options": [
+        "Keep tracks with no sales records as zero-revenue songs",
+        "Drop tracks with no sales records"
+      ],
+      "chosen": "Drop tracks with no sales records",
+      "reason": "Songs with no sales cannot be the highest-revenue song, so the outcome is the same either way; the ranking only considers songs that have sales."
+    }
+  ],
+  "question": "Which song generated the highest total revenue in USD across all stores and countries?"
+}

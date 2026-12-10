@@ -1,0 +1,59 @@
+{
+  "population": {
+    "text": "Repositories whose declared languages include Swift, together with the non-binary .swift files in the contents table, each file identified by its ID in the files table, ranked by how often the file is copied.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "Repository declares Swift code in languages.language_description",
+    "File path ends in .swift",
+    "File is non-binary, as indicated by repo_data_description",
+    "Each file is uniquely determined by its ID in the files table"
+  ],
+  "date_field": {
+    "field": null,
+    "alternatives": [],
+    "reason": "",
+    "columns": []
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "basis": null
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "count",
+    "of": "number of copies of each non-binary .swift file (from repo_data_description)",
+    "per": [
+      "files.id"
+    ]
+  },
+  "denominator": null,
+  "rank": {
+    "by": "copy count of the non-binary .swift file",
+    "direction": "desc",
+    "limit": 1
+  },
+  "output": "The repository (repo_name) containing Swift code and the most frequently copied non-binary .swift file, identified by its file ID.",
+  "forks": [
+    {
+      "field": "population",
+      "options": [
+        "Repository that contains Swift code and the most copied file is taken independently across the whole dataset",
+        "The most copied .swift file must itself belong to a repository that declares Swift"
+      ],
+      "chosen": "The most copied .swift file must itself belong to a repository that declares Swift",
+      "reason": "The question says 'the repository that contains Swift code and the most frequently copied ... file', tying both to one repository"
+    },
+    {
+      "field": "aggregate.of",
+      "options": [
+        "Copy count taken from the repo_data_description copies value",
+        "Count of rows in contents or files sharing the same blob id"
+      ],
+      "chosen": "Copy count taken from the repo_data_description copies value",
+      "reason": "The hint states copies is a file attribute in repo_data_description, and the question asks for the most frequently copied file"
+    }
+  ],
+  "question": "Identify the repository that contains Swift code and the most frequently copied non-binary Swift (.swift) file in the dataset, ensuring that each file is uniquely determined by its ID in the files table."
+}

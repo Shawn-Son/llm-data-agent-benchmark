@@ -1,0 +1,58 @@
+{
+  "population": {
+    "text": "All businesses located in Indianapolis, Indiana, and the reviews written for them, with the average rating computed over those reviews.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "Business location is Indianapolis, Indiana (determined from the business description field)"
+  ],
+  "date_field": {
+    "field": null,
+    "alternatives": [],
+    "reason": "",
+    "columns": [
+      "review.date",
+      "tip.date",
+      "user.yelping_since"
+    ]
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "basis": null
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "mean",
+    "of": "review.rating for reviews whose business_ref matches an Indianapolis, Indiana business",
+    "per": []
+  },
+  "denominator": "all qualifying reviews of Indianapolis, Indiana businesses (one row per review)",
+  "rank": {
+    "by": null,
+    "direction": null,
+    "limit": null
+  },
+  "output": "A single number: the average review rating across all reviews of businesses located in Indianapolis, Indiana.",
+  "forks": [
+    {
+      "field": "aggregate.of",
+      "options": [
+        "Average over all reviews of Indianapolis businesses (review-weighted mean)",
+        "Average of per-business average ratings (business-weighted mean)"
+      ],
+      "chosen": "Average over all reviews of Indianapolis businesses (review-weighted mean)",
+      "reason": "The question asks for the average rating of all businesses, which is most naturally read as the mean over the rating values themselves; the other reading is possible but less direct."
+    },
+    {
+      "field": "population_unmatched",
+      "options": [
+        "drop: only businesses that have at least one review",
+        "keep: businesses without reviews counted with no rating"
+      ],
+      "chosen": "drop: only businesses that have at least one review",
+      "reason": "Businesses with no reviews contribute no rating to an average, so only matched businesses affect the result."
+    }
+  ],
+  "question": "What is the average rating of all businesses located in Indianapolis, Indiana?"
+}

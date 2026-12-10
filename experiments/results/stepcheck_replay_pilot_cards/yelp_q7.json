@@ -1,0 +1,68 @@
+{
+  "population": {
+    "text": "Reviews written by users whose Yelp registration date (user.yelping_since) falls in 2016, dated from 2016 onward, grouped by the business category of the reviewed business.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "The user registered on Yelp in 2016 (user.yelping_since in 2016).",
+    "The review was written since 2016 (review.date on or after 2016-01-01, with no stated end date).",
+    "Reviews link to businesses through review.business_ref matching business.business_id after replacing the businessref_ prefix with businessid_.",
+    "Business category is the grouping key; the schema description does not name a categories field, so it must be found in business.attributes or business.description."
+  ],
+  "date_field": {
+    "field": "review.date",
+    "alternatives": [
+      "user.yelping_since",
+      "tip.date",
+      "checkin.date"
+    ],
+    "reason": "\"registered on Yelp in 2016\" applies to user.yelping_since, while \"since 2016\" applies to the reviews, so review.date carries the period \"since 2016\".",
+    "columns": [
+      "review.date",
+      "user.yelping_since",
+      "tip.date",
+      "checkin.date"
+    ]
+  },
+  "window": {
+    "start": "2016-01-01",
+    "end": null,
+    "basis": "stated"
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "count",
+    "of": "reviews by qualifying users for each business category",
+    "per": [
+      "business category"
+    ]
+  },
+  "denominator": null,
+  "rank": {
+    "by": "count of reviews",
+    "direction": "desc",
+    "limit": 5
+  },
+  "output": "The top 5 business categories, each with its total review count from the qualifying users since 2016.",
+  "forks": [
+    {
+      "field": "window",
+      "options": [
+        "Reviews dated from 2016-01-01 onward with no end date",
+        "Reviews dated only within calendar year 2016"
+      ],
+      "chosen": "Reviews dated from 2016-01-01 onward with no end date",
+      "reason": "The question says \"since 2016\", which means from 2016 to the present, not only during 2016."
+    },
+    {
+      "field": "date_field",
+      "options": [
+        "review.date",
+        "user.yelping_since"
+      ],
+      "chosen": "review.date",
+      "reason": "\"since 2016\" describes the review period, while \"registered on Yelp in 2016\" describes the user's registration date."
+    }
+  ],
+  "question": "Among users who registered on Yelp in 2016, which 5 business categories have received the most total reviews from those users since 2016?"
+}

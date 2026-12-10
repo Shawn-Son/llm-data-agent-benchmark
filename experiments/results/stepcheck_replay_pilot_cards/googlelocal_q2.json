@@ -1,0 +1,61 @@
+{
+  "population": {
+    "text": "Businesses in business_database whose description indicates massage therapy, each with its average review rating computed from review_database reviews joined on gmap_id.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "Business description refers to massage therapy",
+    "Average rating of the business's reviews is at least 4.0"
+  ],
+  "date_field": {
+    "field": null,
+    "alternatives": [],
+    "reason": "",
+    "columns": [
+      "review.time",
+      "business_description.hours"
+    ]
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "basis": null
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "mean",
+    "of": "review.rating per business (gmap_id)",
+    "per": [
+      "business_description.gmap_id",
+      "business_description.name"
+    ]
+  },
+  "denominator": null,
+  "rank": {
+    "by": null,
+    "direction": null,
+    "limit": null
+  },
+  "output": "For each qualifying massage therapy business: business name and its average rating (rating >= 4.0).",
+  "forks": [
+    {
+      "field": "population",
+      "options": [
+        "Massage therapy identified by keyword in business name only",
+        "Massage therapy identified by keyword in the description field"
+      ],
+      "chosen": "Massage therapy identified by keyword in the description field",
+      "reason": "The hint says to use the description column to identify the business type."
+    },
+    {
+      "field": "population_unmatched",
+      "options": [
+        "Keep massage businesses with no reviews (average undefined, so excluded anyway)",
+        "Drop businesses without matching reviews"
+      ],
+      "chosen": "drop",
+      "reason": "An average rating can only exist for businesses that have reviews, so unmatched businesses cannot meet the 4.0 threshold."
+    }
+  ],
+  "question": "Which massage therapy businesses have an average rating of at least 4.0, and what are their respective average ratings?"
+}

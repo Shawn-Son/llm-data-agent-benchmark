@@ -1,0 +1,690 @@
+{
+ "pairs": 1517,
+ "mined": {
+  "rows": 1583,
+  "formats": [
+   {
+    "format": "CVE-#-#",
+    "rows": 1517,
+    "distinct": 1.0,
+    "digits_in_key": 0.568,
+    "score": 1.024
+   },
+   {
+    "format": "#",
+    "rows": 97,
+    "distinct": 0.732,
+    "digits_in_key": 0.258,
+    "score": 0.034
+   },
+   {
+    "format": "cve-#-#",
+    "rows": 41,
+    "distinct": 0.927,
+    "digits_in_key": 0.634,
+    "score": 0.027
+   },
+   {
+    "format": "#/#",
+    "rows": 54,
+    "distinct": 0.63,
+    "digits_in_key": 0.056,
+    "score": 0.012
+   },
+   {
+    "format": "#-#",
+    "rows": 322,
+    "distinct": 0.043,
+    "digits_in_key": 0.376,
+    "score": 0.008
+   },
+   {
+    "format": "IR-#-#",
+    "rows": 20,
+    "distinct": 0.95,
+    "digits_in_key": 0.1,
+    "score": 0.007
+   },
+   {
+    "format": "#/#/#",
+    "rows": 26,
+    "distinct": 0.885,
+    "digits_in_key": 0.0,
+    "score": 0.007
+   },
+   {
+    "format": "ed-#-#",
+    "rows": 23,
+    "distinct": 0.391,
+    "digits_in_key": 0.391,
+    "score": 0.005
+   }
+  ],
+  "chosen": "CVE-#-#"
+ },
+ "heldout": {
+  "train": 1061,
+  "test": 456,
+  "templates": 26,
+  "right": 390,
+  "none": 34,
+  "wrong": 28,
+  "several, right among them": 4
+ },
+ "heldout_misses": [
+  [
+   "CVE-2025-2747",
+   "blob-mhlom=>raw:dmf@z3ok.5IBG$20202}lgp~tag-hgdc",
+   []
+  ],
+  [
+   "CVE-2017-5030",
+   "doc-imlkk%raw:ikj#swap000-2017-50LE&60730]oka/tail-nbih",
+   [
+    "CVE-2017-0730"
+   ]
+  ],
+  [
+   "CVE-2013-4810",
+   "doc-lggmf--join:mio@swap000-201328?EDh-4810:joinmpj/seen-lcbe",
+   []
+  ],
+  [
+   "CVE-2022-35914",
+   "idx-ninki++raw:joc@rv2202-41946g#MF53:idnei::via=slot-hkme",
+   [
+    "CVE-2022-64914"
+   ]
+  ],
+  [
+   "CVE-2022-22587",
+   "join-bkeeg::key=id:jmg:b36y1k6AF!701nhffodg%trace-doho",
+   []
+  ],
+  [
+   "CVE-2013-0641",
+   "ref-pllgf=>ctx:mma::8ri~LCp1359.20.641)oeo::tag-kled",
+   []
+  ],
+  [
+   "CVE-2024-4879",
+   "ref-hcgee::ref=raw:cbdcve-2024-42gu&GL879}pcn=>tag-knla",
+   [
+    "CVE-2024-42879"
+   ]
+  ],
+  [
+   "CVE-2013-3900",
+   "feed-hoagj--join:cgm/swap000KC$800-2013-3900lkn$tag-nkkh",
+   []
+  ],
+  [
+   "CVE-2014-0130",
+   "idx-kfadb@key:jbl::z1nk.47z1@DE102:rawlco$cache-pblp",
+   []
+  ],
+  [
+   "CVE-2025-49113",
+   "scan-lhjli%{bmh~p2531.2JP~LMG0.49113>igm__edge-fhib",
+   []
+  ],
+  [
+   "CVE-2012-1723",
+   "xref-mgkhh::doc:cbm@2012-23%AG71723>phj%mark-eija",
+   [
+    "CVE-2012-71723"
+   ]
+  ],
+  [
+   "CVE-2023-20109",
+   "doc-omdej::raw:nbl|zh2s.IJG$043202:idldf|leaf-cnhi",
+   []
+  ],
+  [
+   "CVE-2021-35394",
+   "mirror-ppmga~~doc:lid::zsv521?MAHb.1202:iddeb=>note-mjph",
+   []
+  ],
+  [
+   "CVE-2017-5689",
+   "mongo-hlbij#(eje::p1763.2w1p#GGC0.5689:joinicc#slot-pefg",
+   []
+  ],
+  [
+   "CVE-2013-5223",
+   "scan-oalbo::pje@cve-2013-5~GAcy2223}pkh/src-dmfe",
+   [
+    "CVE-2013-52223"
+   ]
+  ],
+  [
+   "CVE-2022-41049",
+   "idx-dmehp--key:mkf|2002?PH922-41049:ctxllc::end=tail-kboh",
+   [
+    "CVE-2002-41049"
+   ]
+  ],
+  [
+   "CVE-2019-6693",
+   "blob-bnjge__(nje~p1900I$k6kH.20.6693jgg::end=cache-lfda",
+   [
+    "CVE-2014-6693"
+   ]
+  ],
+  [
+   "CVE-2013-3896",
+   "scan-flmhm%id:enl|z4k5.31008%GO02:idagn%trail-odgl",
+   []
+  ],
+  [
+   "CVE-2019-6340",
+   "feed-hjkpn__{cje::p19sty&LA35.20.6340:keynhm|edge-lakj",
+   [
+    "CVE-2014-6340"
+   ]
+  ],
+  [
+   "CVE-2018-14847",
+   "catalog-amkci::id:efk@2018-148423%LC37:docmoj::via=batch-fnll",
+   [
+    "CVE-2018-14837"
+   ]
+  ],
+  [
+   "CVE-2025-60710",
+   "catalog-aglkb--doc:enbfold2010-2241%AKE500607:keygbj::aux=frag-ookh",
+   [
+    "CVE-2010-500607"
+   ]
+  ],
+  [
+   "CVE-2019-15949",
+   "catalog-bhjhf/doc:dfd@b36y1k3ncj61#EAb1:joinoof=>tail-lnfd",
+   [
+    "CVE-2019-16237"
+   ]
+  ],
+  [
+   "CVE-2024-20481",
+   "nvd-clnml$slot:inj:k202400204C$8z4L81:ctxngm::aux=tag-mhph",
+   []
+  ],
+  [
+   "CVE-2017-12232",
+   "doc-kimoe|[afe|zazt.7OK&488102]lbg::via=cache-cidb",
+   []
+  ],
+  [
+   "CVE-2016-2386",
+   "idx-jlmmh++raw:flg|i2000106238BP$0616]kei::via=trail-akbg",
+   [
+    "CVE-2000-1062386"
+   ]
+  ],
+  [
+   "CVE-2025-24085",
+   "ref-cclfc::id=men::zk5NC@LNJa.5202:rawcfn#trail-klgl",
+   []
+  ],
+  [
+   "CVE-2024-11120",
+   "cpe-phjah~raw:pda:p2462.20.FH#43511120]afe::frag-okhj",
+   [
+    "CVE-2004-1120",
+    "CVE-2014-1120",
+    "CVE-2024-1120"
+   ]
+  ],
+  [
+   "CVE-2021-45382",
+   "doc-boekb~~doc:efb:yr22_n45COO$34399:docfap::sink-loni",
+   [
+    "CVE-2021-0028"
+   ]
+  ],
+  [
+   "CVE-2022-24816",
+   "join-mjnmm|raw:cio|k2022~OF89f0024816:joinmgi~tag-bhlo",
+   []
+  ],
+  [
+   "CVE-2026-20122",
+   "link-glnce++(aje#swap002-2026-JC79?E0122:slotmkj#frag-gjhb",
+   [
+    "CVE-2026-20122",
+    "CVE-2026-2122"
+   ]
+  ],
+  [
+   "CVE-2016-4657",
+   "blob-ehmcg::key=doc:clj#swap000-M!2irD2016-4657>khb::end=tail-omka",
+   []
+  ],
+  [
+   "CVE-2025-20393",
+   "mongo-chjoi--key:fjp~swap002-202NI33%J5-0393:keykdk#edge-dmcd",
+   [
+    "CVE-2025-20393",
+    "CVE-2025-2393"
+   ]
+  ],
+  [
+   "CVE-2025-21333",
+   "kev-hpdgm++slot:akl:k2025002133O$5y1F3]ghl$frag-olod",
+   []
+  ],
+  [
+   "CVE-2021-40539",
+   "row-mligh$gkm#rv1202-93504@KCz2hlpi~node-faig",
+   [
+    "CVE-2021-2539"
+   ]
+  ],
+  [
+   "CVE-2014-9163",
+   "catalog-pjmli++<lbo:ocrxZII5_93IA$533G5:keynoo~leaf-bcoh",
+   [
+    "CVE-2014-931163"
+   ]
+  ],
+  [
+   "CVE-2009-0556",
+   "join-bkmkh__raw:lno::p0971.20IN#234.556}kli#slot-ipjm",
+   []
+  ],
+  [
+   "CVE-2013-7331",
+   "scan-ifmne~ctx:kaj/ocrxZ1I4_9wo&LGI7S33]akk++tail-gkeo",
+   [
+    "CVE-2013-9331"
+   ]
+  ],
+  [
+   "CVE-2017-5070",
+   "nvd-aijcc++[ddl#2017::507938~AH0:slotpmn::via=trace-pnbh",
+   [
+    "CVE-2017-5079"
+   ]
+  ],
+  [
+   "CVE-2019-1579",
+   "catalog-ajhgo::ref=doc:nla|zPP!6632ry.9102:docdin/cache-ikod",
+   []
+  ],
+  [
+   "CVE-2016-4655",
+   "feed-ekcdn__id:dld~i20001064655IE13?J:docpfi::end=trace-mojh",
+   [
+    "CVE-2000-1064655"
+   ]
+  ]
+ ],
+ "templates": [
+  {
+   "support": 198,
+   "template": "'' [P0] '-' [P1]"
+  },
+  {
+   "support": 141,
+   "template": "'' [P0] [P1p7]"
+  },
+  {
+   "support": 101,
+   "template": "'' [P0] ':' [P1]"
+  },
+  {
+   "support": 93,
+   "template": "'' [P0] '_' [P1]"
+  },
+  {
+   "support": 62,
+   "template": "'sp' [P1[:2]] '_' [P0[-2:]] '_' [P1[2:]] '_' [P0[:-2]]"
+  },
+  {
+   "support": 57,
+   "template": "'hexmix' [hex(P1)] '_' [1*P0-1970]"
+  },
+  {
+   "support": 54,
+   "template": "'rv' [rev(P0)] '-' [rev(P1)]"
+  },
+  {
+   "support": 53,
+   "template": "'h' [hex(P0)] 'x' [hex(P1)]"
+  },
+  {
+   "support": 50,
+   "template": "'fold20' [P1[-2:]] '-' [1*P0-2000] [z5(P1[:-2])]"
+  },
+  {
+   "support": 47,
+   "template": "'win+' [1*P0-2010] '/' [3*P1+1]"
+  },
+  {
+   "support": 45,
+   "template": "'ri' [interleave(rev(P0), rev(P1p7))]"
+  },
+  {
+   "support": 45,
+   "template": "'b36y' [b36(P0)] 'n' [b36(P1)]"
+  },
+  {
+   "support": 45,
+   "template": "'n1' [P1p5] '_y' [1*P0-1900]"
+  },
+  {
+   "support": 45,
+   "template": "'yr' [1*P0-1999] '_n' [1*P1+17]"
+  },
+  {
+   "support": 44,
+   "template": "'ord' [1*P0-2000] '.' [P1p7]"
+  },
+  {
+   "support": 44,
+   "template": "'off20' [1*P0-1963] '.' [1*P1+7919]"
+  },
+  {
+   "support": 43,
+   "template": "'ocrx2' [1*P0-1899] '_' [1*P1+202]"
+  },
+  {
+   "support": 42,
+   "template": "'tri' [3*P0+2] '-' [5*P1+4]"
+  },
+  {
+   "support": 42,
+   "template": "'mx' [P0[:-2]] '-' [P1[:2]] '-' [1*P0-2000] '-' [P1[2:]]"
+  },
+  {
+   "support": 40,
+   "template": "'' [P0] '::' [P1]"
+  },
+  {
+   "support": 38,
+   "template": "'b36mix' [b36(P0-1990)] '_' [rev(P1p7)]"
+  },
+  {
+   "support": 35,
+   "template": "'i' [interleave(id(P0), id(P1p7))]"
+  },
+  {
+   "support": 34,
+   "template": "'swap00' [P1[:1]] '-' [P0] '-' [z4(P1[1:])]"
+  },
+  {
+   "support": 11,
+   "template": "'p' [P0[-2:]] [digits{1}] [P0[:-2]] '.' [P1]"
+  },
+  {
+   "support": 4,
+   "template": "'swap00' [P1[-1:]] '-' [P0] '-' [P1]"
+  },
+  {
+   "support": 4,
+   "template": "'p2' [P0[-1:]] [digits{1}] [P0[:-3]] '.' [P0[:-2]] '.' [P1]"
+  },
+  {
+   "support": 3,
+   "template": "'p' [1*P0-2000] '.' [P0[:-2]] '.' [P1]"
+  },
+  {
+   "support": 3,
+   "template": "'p' [1*P0-1995] '.' [P0[:-2]] '.' [P1]"
+  }
+ ],
+ "columns": {
+  "cves.cve_id": {
+   "keys": 75199,
+   "one": 69991,
+   "several": 460,
+   "none": 4748,
+   "distinct_cves": 65874,
+   "in_registry": null,
+   "cves_shared_by_keys": 3984,
+   "confirmed_in_sample": "1807/2000"
+  },
+  "kev_entries.cve_ref": {
+   "keys": 1583,
+   "one": 1476,
+   "several": 7,
+   "none": 100,
+   "distinct_cves": 1475,
+   "in_registry": 308,
+   "cves_shared_by_keys": 1,
+   "confirmed_in_sample": "1389/1476"
+  },
+  "cvss_metadata.cve_id": {
+   "keys": 68367,
+   "one": 63865,
+   "several": 193,
+   "none": 4309,
+   "distinct_cves": 62439,
+   "in_registry": 62439,
+   "cves_shared_by_keys": 1345,
+   "confirmed_in_sample": "1872/2000"
+  },
+  "cpe_matches.cve_id": {
+   "keys": 549689,
+   "one": 517552,
+   "several": 2490,
+   "none": 29647,
+   "distinct_cves": 60569,
+   "in_registry": 52917,
+   "cves_shared_by_keys": 29044,
+   "confirmed_in_sample": "0/2000"
+  }
+ },
+ "kev_vs_notes": {
+  "none": 96,
+  "right": 1329,
+  "other": 92
+ },
+ "calibration": [
+  {
+   "ratio": 1.0,
+   "recall": 0.8972,
+   "precision": 0.9478,
+   "f1": 0.9218
+  },
+  {
+   "ratio": 0.9,
+   "recall": 0.9024,
+   "precision": 0.8519,
+   "f1": 0.8764
+  },
+  {
+   "ratio": 0.75,
+   "recall": 0.911,
+   "precision": 0.8012,
+   "f1": 0.8526
+  },
+  {
+   "ratio": 0.6,
+   "recall": 0.9202,
+   "precision": 0.732,
+   "f1": 0.8154
+  },
+  {
+   "ratio": 0.5,
+   "recall": 0.9235,
+   "precision": 0.6878,
+   "f1": 0.7884
+  },
+  {
+   "ratio": 0.4,
+   "recall": 0.9281,
+   "precision": 0.6423,
+   "f1": 0.7592
+  },
+  {
+   "ratio": 0.3,
+   "recall": 0.9308,
+   "precision": 0.5874,
+   "f1": 0.7202
+  },
+  {
+   "ratio": 0.2,
+   "recall": 0.9328,
+   "precision": 0.5449,
+   "f1": 0.6879
+  },
+  {
+   "ratio": 0.1,
+   "recall": 0.9341,
+   "precision": 0.4948,
+   "f1": 0.6469
+  },
+  {
+   "ratio": 0.05,
+   "recall": 0.9347,
+   "precision": 0.4631,
+   "f1": 0.6193
+  },
+  {
+   "ratio": 0.0,
+   "recall": 0.9347,
+   "precision": 0.3981,
+   "f1": 0.5584
+  }
+ ],
+ "ratio": 1.0,
+ "answers": {
+  "kev_cves": 1579,
+  "kev_cves_in_cves": 284,
+  "kev_cves_in_cvss": 284,
+  "kev_cves_in_cpe": 326,
+  "q3": {
+   "answer": 1299,
+   "truth": 1262
+  },
+  "q9": {
+   "answer": 12,
+   "truth": 8
+  },
+  "q9_best_reading": {
+   "answer": 12,
+   "truth": 8
+  },
+  "q3_best_reading": {
+   "answer": 1299,
+   "truth": 1262
+  },
+  "q8": {
+   "answer": 51,
+   "truth": 58
+  },
+  "q1": {
+   "answer": 3,
+   "truth": 4
+  },
+  "flags": [
+   [
+    "v",
+    1757
+   ],
+   [
+    "true",
+    1749
+   ],
+   [
+    "1",
+    1720
+   ],
+   [
+    "t",
+    1702
+   ],
+   [
+    "vulnerable",
+    1684
+   ],
+   [
+    "yes",
+    1663
+   ],
+   [
+    "y",
+    1655
+   ],
+   [
+    "affected",
+    1647
+   ],
+   [
+    "safe",
+    939
+   ],
+   [
+    "f",
+    902
+   ],
+   [
+    "not_affected",
+    887
+   ],
+   [
+    "clean",
+    874
+   ],
+   [
+    "0",
+    866
+   ],
+   [
+    "n",
+    860
+   ],
+   [
+    "no",
+    840
+   ],
+   [
+    "false",
+    830
+   ]
+  ],
+  "vendors_of_kev_cves": [
+   [
+    "microsoft",
+    72
+   ],
+   [
+    "apple",
+    30
+   ],
+   [
+    "debian",
+    29
+   ],
+   [
+    "fedoraproject",
+    24
+   ],
+   [
+    "google",
+    23
+   ],
+   [
+    "cisco",
+    15
+   ],
+   [
+    "linux",
+    13
+   ],
+   [
+    "adobe",
+    10
+   ],
+   [
+    "netapp",
+    10
+   ],
+   [
+    "qualcomm",
+    9
+   ]
+  ]
+ }
+}

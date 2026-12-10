@@ -1,0 +1,59 @@
+{
+  "population": {
+    "text": "All stock market indices in the index_trade table that belong to the Asia region (inferred from their exchanges' geography), each evaluated by its average intraday volatility, computed as (High - Low) / Open per trading day and averaged over the period.",
+    "unmatched": "unknown"
+  },
+  "filters": [
+    "Index belongs to the Asia region (region inferred from the exchange in index_info; e.g., N225 for Tokyo, HSI for Hong Kong, 000001.SS for Shanghai)",
+    "Trading dates are since 2020 (on or after 2020-01-01, running to the latest available date in the data)"
+  ],
+  "date_field": {
+    "field": "index_trade.Date",
+    "alternatives": [],
+    "reason": "The period 'since 2020' applies to the trading date of each daily price row; no other date column exists.",
+    "columns": [
+      "index_trade.Date"
+    ]
+  },
+  "window": {
+    "start": "2020-01-01",
+    "end": null,
+    "basis": "stated"
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "mean",
+    "of": "daily intraday volatility (High - Low) / Open per row of index_trade",
+    "per": [
+      "index_trade.Index"
+    ]
+  },
+  "denominator": "number of trading days (rows) per index since 2020-01-01",
+  "rank": {
+    "by": "average intraday volatility per Asia-region index",
+    "direction": "desc",
+    "limit": 1
+  },
+  "output": "The Index symbol (and ideally its exchange name) with the highest average intraday volatility since 2020, plus that average value.",
+  "forks": [
+    {
+      "field": "window.end",
+      "options": [
+        "latest date available in the data",
+        "a fixed end date such as 2024-12-31"
+      ],
+      "chosen": "latest date available in the data",
+      "reason": "The question says 'since 2020' with no end bound, so no upper limit is stated."
+    },
+    {
+      "field": "population",
+      "options": [
+        "only the major national index per Asia exchange (e.g., N225, HSI, 000001.SS)",
+        "every Asia-region index symbol present in index_trade"
+      ],
+      "chosen": "every Asia-region index symbol present in index_trade",
+      "reason": "The question asks which stock index in the Asia region, without restricting to one index per exchange."
+    }
+  ],
+  "question": "Which stock index in the Asia region has exhibited the highest average intraday volatility since 2020?"
+}

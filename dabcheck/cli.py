@@ -4,6 +4,8 @@
   extract      code-first extraction with a parse-coverage report (LLM optional)
   verify-sql   verify a SQL query against a question with round-trip / synthetic execution / cohort cards
   fdj          FDJ join between two tables with an LLM labeller (requires an API key)
+  card         write the intent card of a question before the agent starts (requires an API key)
+  stepcheck    replay a finished trajectory against a card: the warnings the monitor would have sent
 """
 from __future__ import annotations
 import argparse, csv, json, sqlite3, sys
@@ -89,6 +91,26 @@ def cmd_fdj(args):
     return 0
 
 
+def cmd_card(args):
+    from .stepcheck import make_card, render_card, save_card
+    llm = _llm(args)
+    if llm is None: print('card needs an LLM (set ANTHROPIC_API_KEY or ~/.config/dab/anthropic_key)', file=sys.stderr); return 3
+    question = Path(args.question).read_text() if Path(args.question).exists() else args.question
+    context = '\n\n'.join(Path(f).read_text().strip() for f in args.description or [])
+    card = make_card(llm, question, context)
+    if args.output: save_card(card, args.output)
+    print(json.dumps(card, indent=2, ensure_ascii=False)); print(render_card(card), file=sys.stderr)
+    return 0
+
+
+def cmd_stepcheck(args):
+    from .stepcheck import load_card, load_steps, replay
+    llm = _llm(args) if args.llm else None
+    res = replay(load_steps(args.trajectory), load_card(args.card), llm, fork_notices=args.fork_notices)
+    print(json.dumps(res, indent=2))
+    return 0 if not res['warnings'] else 2
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog='dabcheck', description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest='cmd', required=True)
@@ -105,6 +127,12 @@ def main(argv=None):
     f = sub.add_parser('fdj'); f.add_argument('left'); f.add_argument('right'); f.add_argument('--predicate', required=True)
     f.add_argument('--recall', type=float, default=0.9); f.add_argument('--delta', type=float, default=0.1); f.add_argument('--k', type=int, default=400)
     f.add_argument('--min-pos', type=int, default=15); f.add_argument('--output'); f.set_defaults(fn=cmd_fdj)
+    c = sub.add_parser('card'); c.add_argument('--question', required=True, help='question text or a file')
+    c.add_argument('--description', action='append', help='database description file(s) the agent is given'); c.add_argument('--output')
+    c.set_defaults(fn=cmd_card)
+    s = sub.add_parser('stepcheck'); s.add_argument('trajectory', help='events.jsonl (Claude Code / Codex) or a DAB tool-call run (.json)')
+    s.add_argument('--card', required=True); s.add_argument('--fork-notices', action='store_true'); s.add_argument('--llm', action='store_true', help='add the LLM tier')
+    s.set_defaults(fn=cmd_stepcheck)
     args = p.parse_args(argv)
     return args.fn(args)
 

@@ -1,0 +1,11 @@
+DERIVED TABLES (database derived_db in db_config.yaml, SQLite file derived/derived.sqlite). They were computed from this dataset alone, before any question was read, by programs that were checked on the data. Each maps a value of a source column to what was read from it. They can be wrong where the program is: check what you use.
+- numeric__clinical_info__Patient_description__uuid: from clinical_database.clinical_info.Patient_description, the number written next to 'uuid'. Program: [digits] uuid(s) N. 4243 rows for 10761 distinct source values. Join on source_value = Patient_description.
+- numeric__clinical_info__Patient_description__case: from clinical_database.clinical_info.Patient_description, the number written next to 'case'. Program: [digits] case(s) N | N is a male case(s) | N is a female case(s). 1718 rows for 10761 distinct source values. Join on source_value = Patient_description.
+- numeric__clinical_info__Patient_description__entry: from clinical_database.clinical_info.Patient_description, the number written next to 'entry'. Program: [digits] entry(s) N. 826 rows for 10761 distinct source values. Join on source_value = Patient_description.
+- labels__clinical_info__Patient_description: from clinical_database.clinical_info.Patient_description, the labels listed in the text, one row per label. Program: segment=runs2-noloc, vocabulary pass=cs (7 labels). 22615 rows for 10761 distinct source values. Join on source_value = Patient_description.
+- flag__clinical_info__ethnicity: from clinical_database.clinical_info.ethnicity, whether the text states the flag (1) or its negation (0). Program: 'hispanic' -> True, 'non-/not /no hispanic' -> False. 2 rows for 4 distinct source values. Join on source_value = ethnicity.
+- key_canonical(source_column, form, source_value, key): key columns whose values are written in several ways, each read in a canonical form. Two columns join on equal key (filter each side on its source_column and form). Forms:
+    'the part after the last separator': Mutation_Data.ParticipantBarcode
+    'trimmed, without leading "#", lower case': clinical_info.patient_id
+  Joins this pairs better than the values as written (keys that pair; as written):
+    Mutation_Data.ParticipantBarcode = clinical_info.patient_id (9854; 0)

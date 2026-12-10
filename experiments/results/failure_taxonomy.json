@@ -1,0 +1,1021 @@
+{
+ "counts": {
+  "shared": 9,
+  "capability": 8,
+  "haiku passes": 67,
+  "benchmark": 10,
+  "beyond both": 7
+ },
+ "rows": [
+  {
+   "dataset": "DEPS_DEV_V1",
+   "query": 1,
+   "haiku": 0.33,
+   "sonnet": 0.0,
+   "class": "shared",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 2
+  },
+  {
+   "dataset": "DEPS_DEV_V1",
+   "query": 2,
+   "haiku": 0.33,
+   "sonnet": 0.67,
+   "class": "capability",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 2
+  },
+  {
+   "dataset": "GITHUB_REPOS",
+   "query": 1,
+   "haiku": 0.0,
+   "sonnet": 0.0,
+   "class": "shared",
+   "note": "both read README.md from contents (105-138 files, 12-17%); GT counts 3 files",
+   "haiku_abstained": 0,
+   "haiku_failed": 3
+  },
+  {
+   "dataset": "GITHUB_REPOS",
+   "query": 2,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "GITHUB_REPOS",
+   "query": 3,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "GITHUB_REPOS",
+   "query": 4,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "PANCANCER_ATLAS",
+   "query": 1,
+   "haiku": 0.0,
+   "sonnet": 0.0,
+   "class": "shared",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 3
+  },
+  {
+   "dataset": "PANCANCER_ATLAS",
+   "query": 2,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "PANCANCER_ATLAS",
+   "query": 3,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "agnews",
+   "query": 1,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "agnews",
+   "query": 2,
+   "haiku": 0.0,
+   "sonnet": 0.0,
+   "class": "benchmark",
+   "note": "categories judged by the agent; Haiku t2 gave 16/111 as \"14.4%\" (GT 16/111), outside tol 1e-4",
+   "haiku_abstained": 0,
+   "haiku_failed": 3
+  },
+  {
+   "dataset": "agnews",
+   "query": 3,
+   "haiku": 0.0,
+   "sonnet": 0.0,
+   "class": "benchmark",
+   "note": "no category labels in the data; an exact answer (tol 0.01) needs the original AG News labels",
+   "haiku_abstained": 0,
+   "haiku_failed": 3
+  },
+  {
+   "dataset": "agnews",
+   "query": 4,
+   "haiku": 0.67,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 1
+  },
+  {
+   "dataset": "bookreview",
+   "query": 1,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "bookreview",
+   "query": 2,
+   "haiku": 0.33,
+   "sonnet": 1.0,
+   "class": "capability",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 2
+  },
+  {
+   "dataset": "bookreview",
+   "query": 3,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "civic_unstructured",
+   "query": 1,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "civic_unstructured",
+   "query": 2,
+   "haiku": 0.0,
+   "sonnet": 0.33,
+   "class": "shared",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 3
+  },
+  {
+   "dataset": "civic_unstructured",
+   "query": 3,
+   "haiku": 0.0,
+   "sonnet": 0.0,
+   "class": "shared",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 3
+  },
+  {
+   "dataset": "civic_unstructured",
+   "query": 4,
+   "haiku": 0.67,
+   "sonnet": 0.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 1
+  },
+  {
+   "dataset": "civic_unstructured",
+   "query": 5,
+   "haiku": 0.0,
+   "sonnet": 0.0,
+   "class": "shared",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 3
+  },
+  {
+   "dataset": "civic_unstructured",
+   "query": 6,
+   "haiku": 0.0,
+   "sonnet": 0.67,
+   "class": "capability",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 3
+  },
+  {
+   "dataset": "civic_unstructured",
+   "query": 7,
+   "haiku": 0.0,
+   "sonnet": 0.0,
+   "class": "shared",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 3
+  },
+  {
+   "dataset": "civic_unstructured",
+   "query": 8,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "civic_unstructured",
+   "query": 9,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "civic_unstructured",
+   "query": 10,
+   "haiku": 0.0,
+   "sonnet": 0.33,
+   "class": "beyond both",
+   "note": "statuses read by hand from agenda text, 0.56-0.77; the one Sonnet pass is \"$0.686M\"",
+   "haiku_abstained": 0,
+   "haiku_failed": 3
+  },
+  {
+   "dataset": "crmarenapro",
+   "query": 1,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "crmarenapro",
+   "query": 2,
+   "haiku": 0.0,
+   "sonnet": 0.0,
+   "class": "shared",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 3
+  },
+  {
+   "dataset": "crmarenapro",
+   "query": 3,
+   "haiku": 1.0,
+   "sonnet": 0.33,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "crmarenapro",
+   "query": 4,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "crmarenapro",
+   "query": 5,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "crmarenapro",
+   "query": 6,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "crmarenapro",
+   "query": 7,
+   "haiku": 0.0,
+   "sonnet": 0.67,
+   "class": "capability",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 3
+  },
+  {
+   "dataset": "crmarenapro",
+   "query": 8,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "crmarenapro",
+   "query": 9,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "crmarenapro",
+   "query": 10,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "crmarenapro",
+   "query": 11,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "crmarenapro",
+   "query": 12,
+   "haiku": 0.0,
+   "sonnet": 0.33,
+   "class": "shared",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 3
+  },
+  {
+   "dataset": "crmarenapro",
+   "query": 13,
+   "haiku": 1.0,
+   "sonnet": 0.67,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "cve",
+   "query": 1,
+   "haiku": 0.0,
+   "sonnet": 0.67,
+   "class": "capability",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 3
+  },
+  {
+   "dataset": "cve",
+   "query": 2,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "cve",
+   "query": 3,
+   "haiku": 0.0,
+   "sonnet": 0.0,
+   "class": "beyond both",
+   "note": "keys in ~25 encodings: Haiku abstains, Sonnet decodes most and lands close",
+   "haiku_abstained": 3,
+   "haiku_failed": 3
+  },
+  {
+   "dataset": "cve",
+   "query": 4,
+   "haiku": 0.0,
+   "sonnet": 0.0,
+   "class": "beyond both",
+   "note": "keys in ~25 encodings: Haiku abstains, Sonnet decodes most and lands close",
+   "haiku_abstained": 2,
+   "haiku_failed": 3
+  },
+  {
+   "dataset": "cve",
+   "query": 5,
+   "haiku": 0.67,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 1
+  },
+  {
+   "dataset": "cve",
+   "query": 6,
+   "haiku": 0.0,
+   "sonnet": 0.33,
+   "class": "beyond both",
+   "note": "keys in ~25 encodings: Haiku abstains, Sonnet decodes most and lands close",
+   "haiku_abstained": 3,
+   "haiku_failed": 3
+  },
+  {
+   "dataset": "cve",
+   "query": 7,
+   "haiku": 0.67,
+   "sonnet": 0.67,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 1,
+   "haiku_failed": 1
+  },
+  {
+   "dataset": "cve",
+   "query": 8,
+   "haiku": 0.0,
+   "sonnet": 0.0,
+   "class": "beyond both",
+   "note": "keys in ~25 encodings: Haiku abstains, Sonnet decodes most and lands close",
+   "haiku_abstained": 3,
+   "haiku_failed": 3
+  },
+  {
+   "dataset": "cve",
+   "query": 9,
+   "haiku": 0.33,
+   "sonnet": 0.33,
+   "class": "beyond both",
+   "note": "keys in ~25 encodings: Haiku abstains, Sonnet decodes most and lands close",
+   "haiku_abstained": 2,
+   "haiku_failed": 2
+  },
+  {
+   "dataset": "cve",
+   "query": 10,
+   "haiku": 0.33,
+   "sonnet": 0.0,
+   "class": "beyond both",
+   "note": "keys in ~25 encodings: Haiku abstains, Sonnet decodes most and lands close",
+   "haiku_abstained": 2,
+   "haiku_failed": 2
+  },
+  {
+   "dataset": "googlelocal",
+   "query": 1,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "googlelocal",
+   "query": 2,
+   "haiku": 0.33,
+   "sonnet": 1.0,
+   "class": "benchmark",
+   "note": "grader reads 10 characters after a name, documents 50 (rescored here)",
+   "haiku_abstained": 0,
+   "haiku_failed": 2
+  },
+  {
+   "dataset": "googlelocal",
+   "query": 3,
+   "haiku": 0.67,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 1
+  },
+  {
+   "dataset": "googlelocal",
+   "query": 4,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "imdb",
+   "query": 1,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "imdb",
+   "query": 2,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "imdb",
+   "query": 3,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "imdb",
+   "query": 4,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "imdb",
+   "query": 5,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "imdb",
+   "query": 6,
+   "haiku": 0.33,
+   "sonnet": 1.0,
+   "class": "capability",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 2
+  },
+  {
+   "dataset": "imdb",
+   "query": 7,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "imdb",
+   "query": 8,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "imdb",
+   "query": 9,
+   "haiku": 0.67,
+   "sonnet": 0.67,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 1
+  },
+  {
+   "dataset": "imdb",
+   "query": 10,
+   "haiku": 0.67,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 1
+  },
+  {
+   "dataset": "krama",
+   "query": 1,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "krama",
+   "query": 2,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "krama",
+   "query": 3,
+   "haiku": 1.0,
+   "sonnet": 0.67,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "krama",
+   "query": 4,
+   "haiku": 0.67,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 1
+  },
+  {
+   "dataset": "krama",
+   "query": 5,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "krama",
+   "query": 6,
+   "haiku": 1.0,
+   "sonnet": 0.67,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "krama",
+   "query": 7,
+   "haiku": 1.0,
+   "sonnet": 0.67,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "krama",
+   "query": 8,
+   "haiku": 0.33,
+   "sonnet": 0.67,
+   "class": "capability",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 2
+  },
+  {
+   "dataset": "krama",
+   "query": 9,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "krama",
+   "query": 10,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "music_brainz_20k",
+   "query": 1,
+   "haiku": 0.0,
+   "sonnet": 1.0,
+   "class": "capability",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 3
+  },
+  {
+   "dataset": "music_brainz_20k",
+   "query": 2,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "music_brainz_20k",
+   "query": 3,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "stockindex",
+   "query": 1,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "stockindex",
+   "query": 2,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "stockindex",
+   "query": 3,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "stockmarket",
+   "query": 1,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "stockmarket",
+   "query": 2,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "stockmarket",
+   "query": 3,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "stockmarket",
+   "query": 4,
+   "haiku": 0.67,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 1
+  },
+  {
+   "dataset": "stockmarket",
+   "query": 5,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "usaspending",
+   "query": 1,
+   "haiku": 0.0,
+   "sonnet": 0.0,
+   "class": "benchmark",
+   "note": "amounts are prose in the data; the ground truth uses hidden amounts",
+   "haiku_abstained": 0,
+   "haiku_failed": 3
+  },
+  {
+   "dataset": "usaspending",
+   "query": 2,
+   "haiku": 0.0,
+   "sonnet": 0.0,
+   "class": "benchmark",
+   "note": "amounts are prose in the data",
+   "haiku_abstained": 2,
+   "haiku_failed": 3
+  },
+  {
+   "dataset": "usaspending",
+   "query": 3,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "usaspending",
+   "query": 4,
+   "haiku": 0.33,
+   "sonnet": 0.67,
+   "class": "benchmark",
+   "note": "grader takes the last \"agency:\" match",
+   "haiku_abstained": 0,
+   "haiku_failed": 2
+  },
+  {
+   "dataset": "usaspending",
+   "query": 5,
+   "haiku": 0.0,
+   "sonnet": 0.33,
+   "class": "benchmark",
+   "note": "amounts are prose in the data",
+   "haiku_abstained": 0,
+   "haiku_failed": 3
+  },
+  {
+   "dataset": "usaspending",
+   "query": 6,
+   "haiku": 0.0,
+   "sonnet": 0.0,
+   "class": "benchmark",
+   "note": "ground truth keeps one trailing-comma name apart",
+   "haiku_abstained": 0,
+   "haiku_failed": 3
+  },
+  {
+   "dataset": "usaspending",
+   "query": 7,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "usaspending",
+   "query": 8,
+   "haiku": 0.0,
+   "sonnet": 0.67,
+   "class": "benchmark",
+   "note": "amounts are prose in the data (2 of 32 awards say only \"substantial\"; Sonnet counts them in)",
+   "haiku_abstained": 1,
+   "haiku_failed": 3
+  },
+  {
+   "dataset": "usaspending",
+   "query": 9,
+   "haiku": 0.0,
+   "sonnet": 0.0,
+   "class": "benchmark",
+   "note": "amounts are prose in the data",
+   "haiku_abstained": 0,
+   "haiku_failed": 3
+  },
+  {
+   "dataset": "usaspending",
+   "query": 10,
+   "haiku": 1.0,
+   "sonnet": 0.67,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "yelp",
+   "query": 1,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "yelp",
+   "query": 2,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "yelp",
+   "query": 3,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "yelp",
+   "query": 4,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "yelp",
+   "query": 5,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "yelp",
+   "query": 6,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  },
+  {
+   "dataset": "yelp",
+   "query": 7,
+   "haiku": 1.0,
+   "sonnet": 1.0,
+   "class": "haiku passes",
+   "note": "",
+   "haiku_abstained": 0,
+   "haiku_failed": 0
+  }
+ ]
+}

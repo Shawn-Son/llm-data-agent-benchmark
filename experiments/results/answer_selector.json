@@ -1,0 +1,79 @@
+{
+ "k": 3,
+ "sessions": 434,
+ "groups": 222,
+ "summary": {
+  "selector": 0.6306,
+  "agreement vote": 0.6486,
+  "random (pass@1)": 0.6351,
+  "oracle (any of k)": 0.7117
+ },
+ "per_dataset": {
+  "DEPS_DEV_V1": {
+   "selector": 0.4,
+   "agreement vote": 0.325,
+   "random (pass@1)": 0.35,
+   "oracle (any of k)": 0.55
+  },
+  "GITHUB_REPOS": {
+   "selector": 0.391,
+   "agreement vote": 0.391,
+   "random (pass@1)": 0.391,
+   "oracle (any of k)": 0.391
+  },
+  "PANCANCER_ATLAS": {
+   "selector": 0.641,
+   "agreement vote": 0.641,
+   "random (pass@1)": 0.641,
+   "oracle (any of k)": 0.641
+  },
+  "bookreview": {
+   "selector": 0.833,
+   "agreement vote": 1.0,
+   "random (pass@1)": 0.889,
+   "oracle (any of k)": 1.0
+  },
+  "crmarenapro": {
+   "selector": 0.731,
+   "agreement vote": 0.769,
+   "random (pass@1)": 0.756,
+   "oracle (any of k)": 0.808
+  },
+  "googlelocal": {
+   "selector": 0.75,
+   "agreement vote": 0.75,
+   "random (pass@1)": 0.667,
+   "oracle (any of k)": 0.875
+  },
+  "imdb": {
+   "selector": 0.8,
+   "agreement vote": 0.95,
+   "random (pass@1)": 0.883,
+   "oracle (any of k)": 1.0
+  },
+  "krama": {
+   "selector": 0.8,
+   "agreement vote": 0.9,
+   "random (pass@1)": 0.867,
+   "oracle (any of k)": 0.95
+  },
+  "stockindex": {
+   "selector": 1.0,
+   "agreement vote": 1.0,
+   "random (pass@1)": 1.0,
+   "oracle (any of k)": 1.0
+  },
+  "usaspending": {
+   "selector": 0.4,
+   "agreement vote": 0.4,
+   "random (pass@1)": 0.383,
+   "oracle (any of k)": 0.45
+  },
+  "yelp": {
+   "selector": 1.0,
+   "agreement vote": 1.0,
+   "random (pass@1)": 1.0,
+   "oracle (any of k)": 1.0
+  }
+ }
+}

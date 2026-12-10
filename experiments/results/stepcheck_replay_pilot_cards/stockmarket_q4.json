@@ -1,0 +1,70 @@
+{
+  "population": {
+    "text": "Non-ETF stocks listed on the New York Stock Exchange in the stockinfo table, each evaluated on its daily price rows in stocktrade_database for 2017.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "ETF is not an ETF (non-ETF securities only)",
+    "Listing Exchange corresponds to the New York Stock Exchange (NYSE code N, per the hint; NYSE MKT and NYSE ARCA are not the NYSE)",
+    "Count of trading days with Close > Open is greater than the count of trading days with Close < Open within 2017"
+  ],
+  "date_field": {
+    "field": "stocktrade_database.Date",
+    "alternatives": [],
+    "reason": "The question's period 'in 2017' applies to the trading days on which up and down days are counted, which is the Date column of each price table.",
+    "columns": [
+      "stocktrade_database.Date"
+    ]
+  },
+  "window": {
+    "start": "2017-01-01",
+    "end": "2017-12-31",
+    "basis": "stated"
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "count",
+    "of": "trading days where Close > Open, compared with trading days where Close < Open, per stock",
+    "per": [
+      "Symbol"
+    ]
+  },
+  "denominator": null,
+  "rank": {
+    "by": "Company Description name, ranked by the count of up days minus down days or by the up-day majority among qualifying stocks (the question does not specify the ranking metric)",
+    "direction": null,
+    "limit": 5
+  },
+  "output": "The names (Company Description, not Symbol) of the top 5 qualifying NYSE non-ETF stocks.",
+  "forks": [
+    {
+      "field": "rank.by",
+      "options": [
+        "Ranked by the margin (up days minus down days)",
+        "Ranked by the up-day count alone",
+        "Ranked by the ratio of up days to down days"
+      ],
+      "chosen": "Ranked by the margin (up days minus down days)",
+      "reason": "The question asks for top 5 among stocks with more up days than down days but names no ranking metric; the margin is the most direct measure of that surplus."
+    },
+    {
+      "field": "filters",
+      "options": [
+        "NYSE means Listing Exchange code N only",
+        "NYSE means codes A, N and P (NYSE MKT, NYSE, NYSE ARCA)"
+      ],
+      "chosen": "NYSE means Listing Exchange code N only",
+      "reason": "The question says 'New York Stock Exchange (NYSE)', which matches the hint definition for code N."
+    },
+    {
+      "field": "rank.limit",
+      "options": [
+        "Top 5 by ranking metric",
+        "Top 5 with ties included"
+      ],
+      "chosen": "Top 5 by ranking metric",
+      "reason": "The question asks for the top 5 and does not mention ties."
+    }
+  ],
+  "question": "What are the names (not symbol) of the top 5 non-ETF stocks listed on the New York Stock Exchange (NYSE) that had more up days than down days in 2017? (Up days: closing price > opening price; Down days: closing price < opening price)"
+}

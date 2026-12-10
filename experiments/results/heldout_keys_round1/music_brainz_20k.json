@@ -1,0 +1,42 @@
+{
+ "dataset": "music_brainz_20k",
+ "columns": 15,
+ "key_like": [
+  "sales.sale_id",
+  "sales.track_id",
+  "sales.units_sold",
+  "tracks.source_track_id",
+  "tracks.track_id",
+  "tracks.year"
+ ],
+ "joins": [
+  {
+   "a": "sales.sale_id",
+   "b": "tracks.year",
+   "a_keys": 58049,
+   "b_keys": 378,
+   "raw_matches": 185,
+   "form_a": "as written",
+   "form_b": "as written",
+   "matches": 185,
+   "unmatched_a": 57864,
+   "unmatched_written_differently": 0.0
+  },
+  {
+   "a": "sales.track_id",
+   "b": "tracks.track_id",
+   "a_keys": 19375,
+   "b_keys": 19375,
+   "raw_matches": 19375,
+   "form_a": "as written",
+   "form_b": "as written",
+   "matches": 19375,
+   "unmatched_a": 0,
+   "unmatched_written_differently": 0.0
+  }
+ ],
+ "mined": [],
+ "held_out": true,
+ "review_join_failures": [],
+ "seconds": 2.4
+}

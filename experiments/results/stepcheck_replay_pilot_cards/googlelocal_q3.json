@@ -1,0 +1,62 @@
+{
+  "population": {
+    "text": "Businesses in business_database whose hours show them open after 6:00 PM on at least one weekday, with their reviews from review_database matched on gmap_id, ranked by average review rating.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "Business remains open after 6:00 PM on at least one weekday (Monday through Friday)",
+    "Business state indicates it is open (per the question's 'remain open' wording, interpreted against the state and hours fields)",
+    "Only businesses with matching reviews in review_database contribute to the average rating"
+  ],
+  "date_field": {
+    "field": null,
+    "alternatives": [],
+    "reason": "",
+    "columns": [
+      "review.time",
+      "business_description.hours"
+    ]
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "basis": null
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "mean",
+    "of": "review.rating per business (gmap_id)",
+    "per": [
+      "business_description.gmap_id",
+      "business_description.name"
+    ]
+  },
+  "denominator": null,
+  "rank": {
+    "by": "average review.rating per business",
+    "direction": "desc",
+    "limit": 5
+  },
+  "output": "Top 5 businesses with their names (business_description.name), operating hours (business_description.hours), and average ratings (mean of review.rating).",
+  "forks": [
+    {
+      "field": "filters",
+      "options": [
+        "Open after 6:00 PM means business state is open AND hours show closing time later than 18:00 on a weekday",
+        "Open after 6:00 PM is judged only from hours, ignoring the state field"
+      ],
+      "chosen": "Open after 6:00 PM means business state is open AND hours show closing time later than 18:00 on a weekday",
+      "reason": "The question says 'remain open', which points to the operating status as well as the hours."
+    },
+    {
+      "field": "population",
+      "options": [
+        "Average rating over all reviews of each business, with no time restriction on reviews",
+        "Average rating restricted to reviews in some period"
+      ],
+      "chosen": "Average rating over all reviews of each business, with no time restriction on reviews",
+      "reason": "The question states no period for the reviews."
+    }
+  ],
+  "question": "What are the top 5 businesses that remain open after 6:00 PM on at least one weekday, ranked by highest average rating? Include their names, operating hours, and average ratings."
+}

@@ -1,0 +1,950 @@
+{
+ "method 1 (card + probes)": {
+  "all": {
+   "n": 104,
+   "baseline": 0.6955128205128205,
+   "method": 0.7019230769230769,
+   "diff": 0.006410256410256411,
+   "lo": -0.038461538461538464,
+   "hi": 0.05128205128205129,
+   "up": 13,
+   "down": 12,
+   "p": 1.0
+  },
+  "cost_usd": 2.25,
+  "by_baseline": {
+   "baseline 3/3": {
+    "n": 62,
+    "baseline": 1.0,
+    "method": 0.956989247311828,
+    "diff": -0.043010752688172046,
+    "lo": -0.08602150537634409,
+    "hi": -0.010752688172043012,
+    "up": 0,
+    "down": 6,
+    "p": 0.03125
+   },
+   "baseline 1-2/3": {
+    "n": 18,
+    "baseline": 0.574074074074074,
+    "method": 0.5925925925925926,
+    "diff": 0.018518518518518535,
+    "lo": -0.12962962962962962,
+    "hi": 0.16666666666666669,
+    "up": 8,
+    "down": 6,
+    "p": 0.79052734375
+   },
+   "baseline 0/3": {
+    "n": 24,
+    "baseline": 0.0,
+    "method": 0.125,
+    "diff": 0.125,
+    "lo": 0.027777777777777776,
+    "hi": 0.25,
+    "up": 5,
+    "down": 0,
+    "p": 0.0625
+   }
+  },
+  "by_dataset": {
+   "archeology": {
+    "n": 12,
+    "baseline": 0.4444444444444444,
+    "method": 0.4166666666666667,
+    "diff": -0.027777777777777776,
+    "lo": -0.08333333333333333,
+    "hi": 0.0,
+    "up": 0,
+    "down": 1,
+    "p": 1.0
+   },
+   "astronomy": {
+    "n": 12,
+    "baseline": 0.6666666666666666,
+    "method": 0.75,
+    "diff": 0.08333333333333333,
+    "lo": 0.0,
+    "hi": 0.16666666666666666,
+    "up": 3,
+    "down": 0,
+    "p": 0.25
+   },
+   "biomedical": {
+    "n": 9,
+    "baseline": 0.7407407407407408,
+    "method": 0.7037037037037037,
+    "diff": -0.03703703703703704,
+    "lo": -0.18518518518518523,
+    "hi": 0.1111111111111111,
+    "up": 2,
+    "down": 3,
+    "p": 1.0
+   },
+   "environment": {
+    "n": 20,
+    "baseline": 0.7166666666666667,
+    "method": 0.7166666666666667,
+    "diff": 0.0,
+    "lo": -0.13333333333333333,
+    "hi": 0.15,
+    "up": 3,
+    "down": 4,
+    "p": 1.0
+   },
+   "legal": {
+    "n": 30,
+    "baseline": 0.7666666666666667,
+    "method": 0.7777777777777778,
+    "diff": 0.01111111111111111,
+    "lo": -0.044444444444444446,
+    "hi": 0.08888888888888888,
+    "up": 1,
+    "down": 2,
+    "p": 1.0
+   },
+   "wildfire": {
+    "n": 21,
+    "baseline": 0.7142857142857143,
+    "method": 0.7142857142857143,
+    "diff": 5.28677630773884e-18,
+    "lo": -0.12698412698412698,
+    "hi": 0.09523809523809526,
+    "up": 4,
+    "down": 2,
+    "p": 0.6875
+   }
+  },
+  "moved": [
+   {
+    "dataset": "archeology",
+    "query": 10,
+    "baseline": [
+     false,
+     true,
+     false
+    ],
+    "method": [
+     false,
+     false,
+     false
+    ]
+   },
+   {
+    "dataset": "astronomy",
+    "query": 5,
+    "baseline": [
+     true,
+     true,
+     false
+    ],
+    "method": [
+     true,
+     true,
+     true
+    ]
+   },
+   {
+    "dataset": "astronomy",
+    "query": 6,
+    "baseline": [
+     false,
+     false,
+     false
+    ],
+    "method": [
+     false,
+     false,
+     true
+    ]
+   },
+   {
+    "dataset": "astronomy",
+    "query": 10,
+    "baseline": [
+     false,
+     false,
+     true
+    ],
+    "method": [
+     true,
+     false,
+     true
+    ]
+   },
+   {
+    "dataset": "biomedical",
+    "query": 2,
+    "baseline": [
+     true,
+     true,
+     true
+    ],
+    "method": [
+     false,
+     true,
+     true
+    ]
+   },
+   {
+    "dataset": "biomedical",
+    "query": 4,
+    "baseline": [
+     true,
+     true,
+     true
+    ],
+    "method": [
+     true,
+     false,
+     true
+    ]
+   },
+   {
+    "dataset": "biomedical",
+    "query": 5,
+    "baseline": [
+     true,
+     false,
+     true
+    ],
+    "method": [
+     true,
+     false,
+     false
+    ]
+   },
+   {
+    "dataset": "biomedical",
+    "query": 7,
+    "baseline": [
+     false,
+     true,
+     true
+    ],
+    "method": [
+     true,
+     true,
+     true
+    ]
+   },
+   {
+    "dataset": "biomedical",
+    "query": 8,
+    "baseline": [
+     false,
+     false,
+     true
+    ],
+    "method": [
+     true,
+     false,
+     true
+    ]
+   },
+   {
+    "dataset": "environment",
+    "query": 3,
+    "baseline": [
+     false,
+     false,
+     false
+    ],
+    "method": [
+     false,
+     false,
+     true
+    ]
+   },
+   {
+    "dataset": "environment",
+    "query": 6,
+    "baseline": [
+     false,
+     true,
+     true
+    ],
+    "method": [
+     false,
+     false,
+     false
+    ]
+   },
+   {
+    "dataset": "environment",
+    "query": 9,
+    "baseline": [
+     true,
+     true,
+     true
+    ],
+    "method": [
+     false,
+     true,
+     true
+    ]
+   },
+   {
+    "dataset": "environment",
+    "query": 11,
+    "baseline": [
+     false,
+     true,
+     true
+    ],
+    "method": [
+     true,
+     true,
+     true
+    ]
+   },
+   {
+    "dataset": "environment",
+    "query": 17,
+    "baseline": [
+     true,
+     true,
+     true
+    ],
+    "method": [
+     false,
+     true,
+     true
+    ]
+   },
+   {
+    "dataset": "environment",
+    "query": 18,
+    "baseline": [
+     false,
+     false,
+     false
+    ],
+    "method": [
+     true,
+     true,
+     true
+    ]
+   },
+   {
+    "dataset": "environment",
+    "query": 20,
+    "baseline": [
+     false,
+     true,
+     false
+    ],
+    "method": [
+     false,
+     false,
+     false
+    ]
+   },
+   {
+    "dataset": "legal",
+    "query": 4,
+    "baseline": [
+     true,
+     true,
+     true
+    ],
+    "method": [
+     false,
+     true,
+     true
+    ]
+   },
+   {
+    "dataset": "legal",
+    "query": 19,
+    "baseline": [
+     false,
+     true,
+     true
+    ],
+    "method": [
+     true,
+     false,
+     false
+    ]
+   },
+   {
+    "dataset": "legal",
+    "query": 20,
+    "baseline": [
+     false,
+     false,
+     false
+    ],
+    "method": [
+     true,
+     true,
+     true
+    ]
+   },
+   {
+    "dataset": "wildfire",
+    "query": 6,
+    "baseline": [
+     true,
+     true,
+     true
+    ],
+    "method": [
+     false,
+     false,
+     false
+    ]
+   },
+   {
+    "dataset": "wildfire",
+    "query": 10,
+    "baseline": [
+     true,
+     false,
+     true
+    ],
+    "method": [
+     true,
+     true,
+     true
+    ]
+   },
+   {
+    "dataset": "wildfire",
+    "query": 14,
+    "baseline": [
+     true,
+     true,
+     false
+    ],
+    "method": [
+     true,
+     true,
+     true
+    ]
+   },
+   {
+    "dataset": "wildfire",
+    "query": 16,
+    "baseline": [
+     false,
+     true,
+     true
+    ],
+    "method": [
+     true,
+     true,
+     true
+    ]
+   },
+   {
+    "dataset": "wildfire",
+    "query": 17,
+    "baseline": [
+     false,
+     true,
+     true
+    ],
+    "method": [
+     true,
+     false,
+     false
+    ]
+   },
+   {
+    "dataset": "wildfire",
+    "query": 18,
+    "baseline": [
+     false,
+     false,
+     false
+    ],
+    "method": [
+     true,
+     false,
+     false
+    ]
+   }
+  ]
+ },
+ "method 2 (derived tables)": {
+  "all": {
+   "n": 104,
+   "baseline": 0.6955128205128205,
+   "method": 0.6698717948717949,
+   "diff": -0.025641025641025644,
+   "lo": -0.07051282051282051,
+   "hi": 0.01923076923076923,
+   "up": 10,
+   "down": 14,
+   "p": 0.5412561893463135
+  },
+  "cost_usd": 1.98,
+  "by_baseline": {
+   "baseline 3/3": {
+    "n": 62,
+    "baseline": 1.0,
+    "method": 0.9462365591397849,
+    "diff": -0.05376344086021506,
+    "lo": -0.09677419354838711,
+    "hi": -0.016129032258064516,
+    "up": 0,
+    "down": 7,
+    "p": 0.015625
+   },
+   "baseline 1-2/3": {
+    "n": 18,
+    "baseline": 0.574074074074074,
+    "method": 0.5,
+    "diff": -0.07407407407407406,
+    "lo": -0.24074074074074073,
+    "hi": 0.09259259259259262,
+    "up": 6,
+    "down": 7,
+    "p": 1.0
+   },
+   "baseline 0/3": {
+    "n": 24,
+    "baseline": 0.0,
+    "method": 0.08333333333333333,
+    "diff": 0.08333333333333333,
+    "lo": 0.013888888888888888,
+    "hi": 0.18055555555555555,
+    "up": 4,
+    "down": 0,
+    "p": 0.125
+   }
+  },
+  "by_table": {
+   "generic": {
+    "n": 71,
+    "baseline": 0.7323943661971831,
+    "method": 0.7183098591549296,
+    "diff": -0.014084507042253525,
+    "lo": -0.07042253521126761,
+    "hi": 0.04225352112676056,
+    "up": 9,
+    "down": 9,
+    "p": 1.0
+   },
+   "none": {
+    "n": 33,
+    "baseline": 0.6161616161616161,
+    "method": 0.5656565656565657,
+    "diff": -0.0505050505050505,
+    "lo": -0.1111111111111111,
+    "hi": 3.3643121958338078e-18,
+    "up": 1,
+    "down": 5,
+    "p": 0.21875
+   }
+  },
+  "by_dataset": {
+   "archeology": {
+    "n": 12,
+    "baseline": 0.4444444444444444,
+    "method": 0.4166666666666667,
+    "diff": -0.027777777777777776,
+    "lo": -0.08333333333333333,
+    "hi": 0.0,
+    "up": 0,
+    "down": 1,
+    "p": 1.0
+   },
+   "astronomy": {
+    "n": 12,
+    "baseline": 0.6666666666666666,
+    "method": 0.6666666666666666,
+    "diff": 0.0,
+    "lo": -0.11111111111111112,
+    "hi": 0.11111111111111112,
+    "up": 2,
+    "down": 2,
+    "p": 1.0
+   },
+   "biomedical": {
+    "n": 9,
+    "baseline": 0.7407407407407408,
+    "method": 0.6296296296296297,
+    "diff": -0.1111111111111111,
+    "lo": -0.29629629629629634,
+    "hi": 0.07407407407407408,
+    "up": 1,
+    "down": 3,
+    "p": 0.625
+   },
+   "environment": {
+    "n": 20,
+    "baseline": 0.7166666666666667,
+    "method": 0.75,
+    "diff": 0.03333333333333333,
+    "lo": -0.1,
+    "hi": 0.15,
+    "up": 5,
+    "down": 2,
+    "p": 0.453125
+   },
+   "legal": {
+    "n": 30,
+    "baseline": 0.7666666666666667,
+    "method": 0.7444444444444444,
+    "diff": -0.02222222222222223,
+    "lo": -0.08888888888888889,
+    "hi": 0.04444444444444444,
+    "up": 1,
+    "down": 2,
+    "p": 1.0
+   },
+   "wildfire": {
+    "n": 21,
+    "baseline": 0.7142857142857143,
+    "method": 0.6507936507936508,
+    "diff": -0.06349206349206349,
+    "lo": -0.15873015873015872,
+    "hi": 0.01587301587301588,
+    "up": 1,
+    "down": 4,
+    "p": 0.375
+   }
+  },
+  "moved": [
+   {
+    "dataset": "archeology",
+    "query": 10,
+    "baseline": [
+     false,
+     true,
+     false
+    ],
+    "method": [
+     false,
+     false,
+     false
+    ]
+   },
+   {
+    "dataset": "astronomy",
+    "query": 4,
+    "baseline": [
+     true,
+     true,
+     true
+    ],
+    "method": [
+     false,
+     true,
+     true
+    ]
+   },
+   {
+    "dataset": "astronomy",
+    "query": 5,
+    "baseline": [
+     true,
+     true,
+     false
+    ],
+    "method": [
+     true,
+     true,
+     true
+    ]
+   },
+   {
+    "dataset": "astronomy",
+    "query": 6,
+    "baseline": [
+     false,
+     false,
+     false
+    ],
+    "method": [
+     false,
+     false,
+     true
+    ]
+   },
+   {
+    "dataset": "astronomy",
+    "query": 10,
+    "baseline": [
+     false,
+     false,
+     true
+    ],
+    "method": [
+     false,
+     false,
+     false
+    ]
+   },
+   {
+    "dataset": "biomedical",
+    "query": 3,
+    "baseline": [
+     true,
+     true,
+     true
+    ],
+    "method": [
+     true,
+     false,
+     true
+    ]
+   },
+   {
+    "dataset": "biomedical",
+    "query": 4,
+    "baseline": [
+     true,
+     true,
+     true
+    ],
+    "method": [
+     true,
+     false,
+     true
+    ]
+   },
+   {
+    "dataset": "biomedical",
+    "query": 5,
+    "baseline": [
+     true,
+     false,
+     true
+    ],
+    "method": [
+     false,
+     false,
+     false
+    ]
+   },
+   {
+    "dataset": "biomedical",
+    "query": 7,
+    "baseline": [
+     false,
+     true,
+     true
+    ],
+    "method": [
+     true,
+     true,
+     true
+    ]
+   },
+   {
+    "dataset": "environment",
+    "query": 4,
+    "baseline": [
+     true,
+     true,
+     false
+    ],
+    "method": [
+     true,
+     true,
+     true
+    ]
+   },
+   {
+    "dataset": "environment",
+    "query": 6,
+    "baseline": [
+     false,
+     true,
+     true
+    ],
+    "method": [
+     true,
+     true,
+     true
+    ]
+   },
+   {
+    "dataset": "environment",
+    "query": 7,
+    "baseline": [
+     false,
+     false,
+     false
+    ],
+    "method": [
+     true,
+     false,
+     false
+    ]
+   },
+   {
+    "dataset": "environment",
+    "query": 11,
+    "baseline": [
+     false,
+     true,
+     true
+    ],
+    "method": [
+     false,
+     false,
+     false
+    ]
+   },
+   {
+    "dataset": "environment",
+    "query": 17,
+    "baseline": [
+     true,
+     true,
+     true
+    ],
+    "method": [
+     false,
+     true,
+     false
+    ]
+   },
+   {
+    "dataset": "environment",
+    "query": 18,
+    "baseline": [
+     false,
+     false,
+     false
+    ],
+    "method": [
+     true,
+     false,
+     true
+    ]
+   },
+   {
+    "dataset": "environment",
+    "query": 20,
+    "baseline": [
+     false,
+     true,
+     false
+    ],
+    "method": [
+     true,
+     true,
+     false
+    ]
+   },
+   {
+    "dataset": "legal",
+    "query": 4,
+    "baseline": [
+     true,
+     true,
+     true
+    ],
+    "method": [
+     false,
+     false,
+     true
+    ]
+   },
+   {
+    "dataset": "legal",
+    "query": 20,
+    "baseline": [
+     false,
+     false,
+     false
+    ],
+    "method": [
+     true,
+     false,
+     true
+    ]
+   },
+   {
+    "dataset": "legal",
+    "query": 26,
+    "baseline": [
+     true,
+     true,
+     true
+    ],
+    "method": [
+     true,
+     false,
+     false
+    ]
+   },
+   {
+    "dataset": "wildfire",
+    "query": 5,
+    "baseline": [
+     true,
+     true,
+     false
+    ],
+    "method": [
+     false,
+     true,
+     false
+    ]
+   },
+   {
+    "dataset": "wildfire",
+    "query": 6,
+    "baseline": [
+     true,
+     true,
+     true
+    ],
+    "method": [
+     true,
+     false,
+     true
+    ]
+   },
+   {
+    "dataset": "wildfire",
+    "query": 10,
+    "baseline": [
+     true,
+     false,
+     true
+    ],
+    "method": [
+     true,
+     false,
+     false
+    ]
+   },
+   {
+    "dataset": "wildfire",
+    "query": 14,
+    "baseline": [
+     true,
+     true,
+     false
+    ],
+    "method": [
+     true,
+     true,
+     true
+    ]
+   },
+   {
+    "dataset": "wildfire",
+    "query": 17,
+    "baseline": [
+     false,
+     true,
+     true
+    ],
+    "method": [
+     false,
+     false,
+     false
+    ]
+   }
+  ]
+ }
+}

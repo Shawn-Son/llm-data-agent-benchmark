@@ -1,0 +1,60 @@
+{
+  "population": {
+    "text": "GitHub repositories whose main language (the language with the most bytes in the languages table) is not Python, ranked by their number of commits in the commits table.",
+    "unmatched": "drop"
+  },
+  "filters": [
+    "Main language is not Python, determined by the language with the largest byte share in languages.language_description",
+    "Repository must have a main language determinable from the languages table (has a language record)"
+  ],
+  "date_field": {
+    "field": null,
+    "alternatives": [],
+    "reason": "",
+    "columns": [
+      "commits.author",
+      "commits.committer"
+    ]
+  },
+  "window": {
+    "start": null,
+    "end": null,
+    "basis": null
+  },
+  "as_of": null,
+  "aggregate": {
+    "func": "count",
+    "of": "commits.commit",
+    "per": [
+      "commits.repo_name"
+    ]
+  },
+  "denominator": null,
+  "rank": {
+    "by": "number of commits per repository",
+    "direction": "desc",
+    "limit": 5
+  },
+  "output": "The repo_name values of the top five non-Python-main-language repositories, ordered by commit count descending.",
+  "forks": [
+    {
+      "field": "population",
+      "options": [
+        "Repositories whose main language is not Python, including repositories with no language record in languages",
+        "Repositories with a language record whose main language is not Python"
+      ],
+      "chosen": "Repositories with a language record whose main language is not Python",
+      "reason": "The main language can only be determined from the languages table, so repositories without a record have no main language to compare."
+    },
+    {
+      "field": "rank.by",
+      "options": [
+        "Commit count from commits table grouped by repo_name",
+        "Commit count of distinct commit SHAs grouped by repo_name"
+      ],
+      "chosen": "Commit count from commits table grouped by repo_name",
+      "reason": "The question asks for the highest number of commits; each row in commits is one commit identified by commit SHA."
+    }
+  ],
+  "question": "List the repository names for the top five GitHub repositories whose main language is not Python, ordered by the highest number of commits."
+}

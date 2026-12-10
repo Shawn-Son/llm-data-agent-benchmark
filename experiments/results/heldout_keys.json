@@ -1,0 +1,2781 @@
+[
+ {
+  "dataset": "GITHUB_REPOS",
+  "columns": 31,
+  "key_like": [
+   "commits.commit",
+   "commits.parent",
+   "commits.tree",
+   "contents.id",
+   "files.id",
+   "repos.watch_count"
+  ],
+  "joins": [],
+  "mined": [
+   {
+    "column": "commits.commit",
+    "format": "r#",
+    "pairs": 144,
+    "pairs_written_differently": 144,
+    "templates": [],
+    "heldout_right": 0,
+    "heldout": 44
+   },
+   {
+    "column": "commits.parent",
+    "format": "r#",
+    "pairs": 144,
+    "pairs_written_differently": 144,
+    "templates": [],
+    "heldout_right": 0,
+    "heldout": 44
+   },
+   {
+    "column": "commits.tree",
+    "format": "r#",
+    "pairs": 144,
+    "pairs_written_differently": 144,
+    "templates": [],
+    "heldout_right": 0,
+    "heldout": 44
+   },
+   {
+    "column": "contents.id",
+    "format": "#.#.#",
+    "pairs": 156,
+    "pairs_written_differently": 156,
+    "templates": [],
+    "heldout_right": 0,
+    "heldout": 47
+   },
+   {
+    "column": "files.id",
+    "format": "#",
+    "pairs": 43,
+    "pairs_written_differently": 43,
+    "templates": [],
+    "heldout_right": 0,
+    "heldout": 13
+   }
+  ],
+  "held_out": true,
+  "review_join_failures": [
+   {
+    "query": "query1",
+    "run": "T0",
+    "sub_issues": [
+     "C4",
+     "J5"
+    ],
+    "narrative": "The README cohort was taken straight from contents.sample_path/sample_repo_name (133 rows, 115 non-Python) instead of a files-to-contents id join. The answer then reported 16/111, a figure computed nowhere in the trace (step 8 printed 17/115). How the ground truth reaches only 3 README files is not "
+   },
+   {
+    "query": "query1",
+    "run": "T1",
+    "sub_issues": [
+     "C4",
+     "J5"
+    ],
+    "narrative": "In step 8 the agent joined files (1,059 root README.md) to contents on id, got 'content nonnull 0', and then fell back to the contents sample (128 READMEs, 101 non-Python with language rows). The intended cohort that gives 3 files is not established by the trace; the files-to-contents id join (the h"
+   },
+   {
+    "query": "query1",
+    "run": "H1",
+    "sub_issues": [
+     "C4",
+     "J5"
+    ],
+    "narrative": "Same as T1: the files-to-contents id join on path='README.md' returned 0 rows (step 8), so the agent used contents.sample_repo_name joined to non-Python languages (101 files). It broadened copyright to include \u00a9. The 3-file ground-truth cohort cannot be reconstructed from the trace."
+   }
+  ],
+  "seconds": 24.3
+ },
+ {
+  "dataset": "PANCANCER_ATLAS",
+  "columns": 119,
+  "key_like": [
+   "Mutation_Data.HGVSc",
+   "Mutation_Data.HGVSp_Short",
+   "Mutation_Data.Hugo_Symbol",
+   "Mutation_Data.Normal_AliquotBarcode",
+   "Mutation_Data.Normal_SampleBarcode",
+   "Mutation_Data.ParticipantBarcode",
+   "Mutation_Data.Tumor_AliquotBarcode",
+   "Mutation_Data.Tumor_SampleBarcode",
+   "RNASeq_Expression.AliquotBarcode",
+   "RNASeq_Expression.Entrez",
+   "RNASeq_Expression.ParticipantBarcode",
+   "RNASeq_Expression.SampleBarcode",
+   "RNASeq_Expression.Symbol",
+   "clinical_info.icd_10",
+   "clinical_info.icd_o_3_histology",
+   "clinical_info.icd_o_3_site",
+   "clinical_info.patient_id"
+  ],
+  "joins": [
+   {
+    "a": "Mutation_Data.ParticipantBarcode",
+    "b": "clinical_info.patient_id",
+    "a_keys": 10063,
+    "b_keys": 10761,
+    "raw_matches": 0,
+    "form_a": "the part after the last separator",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 9854,
+    "unmatched_a": 209,
+    "unmatched_written_differently": 0.0
+   }
+  ],
+  "mined": [
+   {
+    "column": "Mutation_Data.Normal_AliquotBarcode",
+    "format": "#",
+    "pairs": 150,
+    "pairs_written_differently": 150,
+    "templates": [],
+    "heldout_right": 0,
+    "heldout": 45
+   },
+   {
+    "column": "Mutation_Data.Tumor_AliquotBarcode",
+    "format": "#",
+    "pairs": 150,
+    "pairs_written_differently": 150,
+    "templates": [],
+    "heldout_right": 0,
+    "heldout": 45
+   },
+   {
+    "column": "RNASeq_Expression.AliquotBarcode",
+    "format": "KIAA#",
+    "pairs": 41,
+    "pairs_written_differently": 41,
+    "templates": [],
+    "heldout_right": 0,
+    "heldout": 13
+   },
+   {
+    "column": "RNASeq_Expression.Entrez",
+    "format": "LOC#",
+    "pairs": 146,
+    "pairs_written_differently": 146,
+    "templates": [
+     "'' [P0[:-1]] [P0[-1:]]"
+    ],
+    "heldout_right": 44,
+    "heldout": 44
+   }
+  ],
+  "held_out": true,
+  "review_join_failures": [],
+  "seconds": 14.2
+ },
+ {
+  "dataset": "PATENTS",
+  "columns": 0,
+  "key_like": [],
+  "joins": [],
+  "mined": [],
+  "held_out": true,
+  "review_join_failures": [],
+  "seconds": 0.0
+ },
+ {
+  "dataset": "agnews",
+  "columns": 9,
+  "key_like": [
+   "article_metadata.article_id",
+   "article_metadata.author_id",
+   "articles.article_id",
+   "authors.author_id"
+  ],
+  "joins": [
+   {
+    "a": "article_metadata.article_id",
+    "b": "articles.article_id",
+    "a_keys": 127600,
+    "b_keys": 127600,
+    "raw_matches": 127600,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 127600,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "article_metadata.author_id",
+    "b": "articles.article_id",
+    "a_keys": 994,
+    "b_keys": 127600,
+    "raw_matches": 994,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 994,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "article_metadata.author_id",
+    "b": "authors.author_id",
+    "a_keys": 994,
+    "b_keys": 994,
+    "raw_matches": 994,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 994,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   }
+  ],
+  "mined": [],
+  "held_out": true,
+  "review_join_failures": [],
+  "seconds": 3.8
+ },
+ {
+  "dataset": "bookreview",
+  "columns": 18,
+  "key_like": [
+   "books_info.book_id",
+   "books_info.rating_number",
+   "books_info.subtitle",
+   "review.purchase_id"
+  ],
+  "joins": [],
+  "mined": [],
+  "held_out": true,
+  "review_join_failures": [],
+  "seconds": 0.4
+ },
+ {
+  "dataset": "civic_unstructured",
+  "columns": 7,
+  "key_like": [
+   "Funding.amount",
+   "Funding.fid"
+  ],
+  "joins": [],
+  "mined": [],
+  "held_out": true,
+  "review_join_failures": [],
+  "seconds": 0.1
+ },
+ {
+  "dataset": "crmarenapro",
+  "columns": 185,
+  "key_like": [
+   "Account.Id",
+   "Account.Phone",
+   "Case.AccountId",
+   "Case.ContactId",
+   "Case.Id",
+   "Case.OrderItemId__c",
+   "Case.OwnerId",
+   "CaseHistory__c.CaseId__c",
+   "CaseHistory__c.Id",
+   "Contact.AccountId",
+   "Contact.Id",
+   "Contract.AccountId",
+   "Contract.Id",
+   "EmailMessage.Id",
+   "EmailMessage.RelatedToId",
+   "EmailMessage.ToIds",
+   "Event.Id",
+   "Event.OwnerId",
+   "Event.WhatId",
+   "Knowledge__kav.Id",
+   "Knowledge__kav.UrlName",
+   "Lead.ConvertedAccountId",
+   "Lead.ConvertedContactId",
+   "Lead.Id",
+   "Lead.OwnerId",
+   "Lead.Phone",
+   "LiveChatTranscript.AccountId",
+   "LiveChatTranscript.CaseId",
+   "LiveChatTranscript.Id",
+   "LiveChatTranscript.LiveChatVisitorId",
+   "LiveChatTranscript.OwnerId",
+   "Opportunity.AccountId",
+   "Opportunity.ContactId",
+   "Opportunity.ContractID__c",
+   "Opportunity.Id",
+   "Opportunity.OwnerId",
+   "OpportunityLineItem.Id",
+   "OpportunityLineItem.OpportunityId",
+   "Order.AccountId",
+   "Order.Id",
+   "Order.OwnerId",
+   "OrderItem.Id",
+   "OrderItem.OrderId",
+   "PricebookEntry.Id",
+   "PricebookEntry.Product2Id",
+   "Product2.Id",
+   "ProductCategoryProduct.Id",
+   "ProductCategoryProduct.ProductId",
+   "Quote.AccountId",
+   "Quote.ContactId",
+   "Quote.Id",
+   "Quote.OpportunityId",
+   "QuoteLineItem.Id",
+   "QuoteLineItem.OpportunityLineItemId",
+   "QuoteLineItem.QuoteId",
+   "Task.Id",
+   "Task.OwnerId",
+   "Task.WhatId",
+   "User.Id",
+   "User.Phone",
+   "User.Username",
+   "UserTerritory2Association.Id",
+   "UserTerritory2Association.UserId",
+   "VoiceCallTranscript__c.Id",
+   "VoiceCallTranscript__c.LeadId__c",
+   "VoiceCallTranscript__c.OpportunityId__c"
+  ],
+  "joins": [
+   {
+    "a": "Account.Id",
+    "b": "Case.AccountId",
+    "a_keys": 101,
+    "b_keys": 78,
+    "raw_matches": 43,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 54,
+    "unmatched_a": 47,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Account.Id",
+    "b": "Contact.AccountId",
+    "a_keys": 101,
+    "b_keys": 188,
+    "raw_matches": 98,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 101,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Account.Id",
+    "b": "Contract.AccountId",
+    "a_keys": 101,
+    "b_keys": 91,
+    "raw_matches": 46,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 72,
+    "unmatched_a": 29,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Account.Id",
+    "b": "Lead.ConvertedAccountId",
+    "a_keys": 101,
+    "b_keys": 101,
+    "raw_matches": 72,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 101,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Account.Id",
+    "b": "LiveChatTranscript.AccountId",
+    "a_keys": 101,
+    "b_keys": 49,
+    "raw_matches": 24,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 43,
+    "unmatched_a": 58,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Account.Id",
+    "b": "Opportunity.AccountId",
+    "a_keys": 101,
+    "b_keys": 196,
+    "raw_matches": 99,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 101,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Account.Id",
+    "b": "Order.AccountId",
+    "a_keys": 101,
+    "b_keys": 99,
+    "raw_matches": 57,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 72,
+    "unmatched_a": 29,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Account.Id",
+    "b": "Quote.AccountId",
+    "a_keys": 101,
+    "b_keys": 185,
+    "raw_matches": 97,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 101,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Case.AccountId",
+    "b": "Contact.AccountId",
+    "a_keys": 78,
+    "b_keys": 188,
+    "raw_matches": 75,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 75,
+    "unmatched_a": 3,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Case.AccountId",
+    "b": "Contract.AccountId",
+    "a_keys": 78,
+    "b_keys": 91,
+    "raw_matches": 58,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 58,
+    "unmatched_a": 20,
+    "unmatched_written_differently": 0.2
+   },
+   {
+    "a": "Case.AccountId",
+    "b": "Lead.ConvertedAccountId",
+    "a_keys": 78,
+    "b_keys": 101,
+    "raw_matches": 50,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 54,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Case.AccountId",
+    "b": "LiveChatTranscript.AccountId",
+    "a_keys": 78,
+    "b_keys": 49,
+    "raw_matches": 44,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 44,
+    "unmatched_a": 34,
+    "unmatched_written_differently": 0.118
+   },
+   {
+    "a": "Case.AccountId",
+    "b": "Opportunity.AccountId",
+    "a_keys": 78,
+    "b_keys": 196,
+    "raw_matches": 77,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 77,
+    "unmatched_a": 1,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Case.AccountId",
+    "b": "Order.AccountId",
+    "a_keys": 78,
+    "b_keys": 99,
+    "raw_matches": 63,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 63,
+    "unmatched_a": 15,
+    "unmatched_written_differently": 0.067
+   },
+   {
+    "a": "Case.AccountId",
+    "b": "Quote.AccountId",
+    "a_keys": 78,
+    "b_keys": 185,
+    "raw_matches": 74,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 74,
+    "unmatched_a": 4,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Case.ContactId",
+    "b": "Contact.Id",
+    "a_keys": 104,
+    "b_keys": 886,
+    "raw_matches": 62,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 72,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Case.ContactId",
+    "b": "EmailMessage.ToIds",
+    "a_keys": 104,
+    "b_keys": 720,
+    "raw_matches": 0,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "letters and digits only, lower case",
+    "matches": 72,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Case.ContactId",
+    "b": "Lead.ConvertedContactId",
+    "a_keys": 104,
+    "b_keys": 885,
+    "raw_matches": 69,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 72,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Case.ContactId",
+    "b": "Opportunity.ContactId",
+    "a_keys": 104,
+    "b_keys": 806,
+    "raw_matches": 85,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 85,
+    "unmatched_a": 19,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Case.ContactId",
+    "b": "Quote.ContactId",
+    "a_keys": 104,
+    "b_keys": 550,
+    "raw_matches": 77,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 77,
+    "unmatched_a": 27,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Case.Id",
+    "b": "CaseHistory__c.CaseId__c",
+    "a_keys": 153,
+    "b_keys": 153,
+    "raw_matches": 109,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 153,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Case.Id",
+    "b": "EmailMessage.RelatedToId",
+    "a_keys": 153,
+    "b_keys": 1119,
+    "raw_matches": 68,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 95,
+    "unmatched_a": 58,
+    "unmatched_written_differently": 0.034
+   },
+   {
+    "a": "Case.Id",
+    "b": "LiveChatTranscript.CaseId",
+    "a_keys": 153,
+    "b_keys": 58,
+    "raw_matches": 38,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 58,
+    "unmatched_a": 95,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Case.OrderItemId__c",
+    "b": "OrderItem.Id",
+    "a_keys": 109,
+    "b_keys": 689,
+    "raw_matches": 76,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 109,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Case.OwnerId",
+    "b": "EmailMessage.ToIds",
+    "a_keys": 99,
+    "b_keys": 720,
+    "raw_matches": 0,
+    "form_a": "the part after the last separator",
+    "form_b": "letters and digits only, lower case",
+    "matches": 58,
+    "unmatched_a": 41,
+    "unmatched_written_differently": 0.805,
+    "decoder_templates": [],
+    "decoded_unmatched": 0,
+    "matches_after": 58,
+    "decoded_examples": []
+   },
+   {
+    "a": "Case.OwnerId",
+    "b": "LiveChatTranscript.OwnerId",
+    "a_keys": 99,
+    "b_keys": 46,
+    "raw_matches": 38,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 38,
+    "unmatched_a": 61,
+    "unmatched_written_differently": 0.033
+   },
+   {
+    "a": "Case.OwnerId",
+    "b": "User.Id",
+    "a_keys": 99,
+    "b_keys": 212,
+    "raw_matches": 54,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 77,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "CaseHistory__c.CaseId__c",
+    "b": "LiveChatTranscript.CaseId",
+    "a_keys": 153,
+    "b_keys": 58,
+    "raw_matches": 45,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 58,
+    "unmatched_a": 95,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Contact.AccountId",
+    "b": "Contract.AccountId",
+    "a_keys": 188,
+    "b_keys": 91,
+    "raw_matches": 87,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 87,
+    "unmatched_a": 101,
+    "unmatched_written_differently": 0.02
+   },
+   {
+    "a": "Contact.AccountId",
+    "b": "LiveChatTranscript.AccountId",
+    "a_keys": 188,
+    "b_keys": 49,
+    "raw_matches": 46,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 46,
+    "unmatched_a": 142,
+    "unmatched_written_differently": 0.063
+   },
+   {
+    "a": "Contact.AccountId",
+    "b": "Order.AccountId",
+    "a_keys": 188,
+    "b_keys": 99,
+    "raw_matches": 94,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 94,
+    "unmatched_a": 94,
+    "unmatched_written_differently": 0.021
+   },
+   {
+    "a": "Contact.Id",
+    "b": "EmailMessage.ToIds",
+    "a_keys": 886,
+    "b_keys": 720,
+    "raw_matches": 0,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "letters and digits only, lower case",
+    "matches": 563,
+    "unmatched_a": 323,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Contact.Id",
+    "b": "Lead.ConvertedContactId",
+    "a_keys": 886,
+    "b_keys": 885,
+    "raw_matches": 692,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 885,
+    "unmatched_a": 1,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Contact.Id",
+    "b": "Opportunity.ContactId",
+    "a_keys": 886,
+    "b_keys": 806,
+    "raw_matches": 473,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 631,
+    "unmatched_a": 255,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Contact.Id",
+    "b": "Quote.ContactId",
+    "a_keys": 886,
+    "b_keys": 550,
+    "raw_matches": 342,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 461,
+    "unmatched_a": 425,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Contract.AccountId",
+    "b": "Lead.ConvertedAccountId",
+    "a_keys": 91,
+    "b_keys": 101,
+    "raw_matches": 61,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 72,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Contract.AccountId",
+    "b": "LiveChatTranscript.AccountId",
+    "a_keys": 91,
+    "b_keys": 49,
+    "raw_matches": 42,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 42,
+    "unmatched_a": 49,
+    "unmatched_written_differently": 0.02
+   },
+   {
+    "a": "Contract.AccountId",
+    "b": "Opportunity.AccountId",
+    "a_keys": 91,
+    "b_keys": 196,
+    "raw_matches": 90,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 90,
+    "unmatched_a": 1,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Contract.AccountId",
+    "b": "Order.AccountId",
+    "a_keys": 91,
+    "b_keys": 99,
+    "raw_matches": 72,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 72,
+    "unmatched_a": 19,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Contract.AccountId",
+    "b": "Quote.AccountId",
+    "a_keys": 91,
+    "b_keys": 185,
+    "raw_matches": 89,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 89,
+    "unmatched_a": 2,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Contract.Id",
+    "b": "Opportunity.ContractID__c",
+    "a_keys": 163,
+    "b_keys": 163,
+    "raw_matches": 122,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 163,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "EmailMessage.RelatedToId",
+    "b": "Opportunity.Id",
+    "a_keys": 1119,
+    "b_keys": 1170,
+    "raw_matches": 761,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 1024,
+    "unmatched_a": 95,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "EmailMessage.RelatedToId",
+    "b": "Quote.OpportunityId",
+    "a_keys": 1119,
+    "b_keys": 704,
+    "raw_matches": 453,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 624,
+    "unmatched_a": 495,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "EmailMessage.ToIds",
+    "b": "Event.OwnerId",
+    "a_keys": 720,
+    "b_keys": 45,
+    "raw_matches": 0,
+    "form_a": "letters and digits only, lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 39,
+    "unmatched_a": 681,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "EmailMessage.ToIds",
+    "b": "Lead.ConvertedContactId",
+    "a_keys": 720,
+    "b_keys": 885,
+    "raw_matches": 0,
+    "form_a": "letters and digits only, lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 562,
+    "unmatched_a": 158,
+    "unmatched_written_differently": 0.127
+   },
+   {
+    "a": "EmailMessage.ToIds",
+    "b": "LiveChatTranscript.OwnerId",
+    "a_keys": 720,
+    "b_keys": 46,
+    "raw_matches": 0,
+    "form_a": "letters and digits only, lower case",
+    "form_b": "the part after the last separator",
+    "matches": 25,
+    "unmatched_a": 695,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "EmailMessage.ToIds",
+    "b": "Opportunity.ContactId",
+    "a_keys": 720,
+    "b_keys": 806,
+    "raw_matches": 0,
+    "form_a": "letters and digits only, lower case",
+    "form_b": "the part after the last separator",
+    "matches": 486,
+    "unmatched_a": 234,
+    "unmatched_written_differently": 0.085
+   },
+   {
+    "a": "EmailMessage.ToIds",
+    "b": "Order.OwnerId",
+    "a_keys": 720,
+    "b_keys": 101,
+    "raw_matches": 0,
+    "form_a": "letters and digits only, lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 78,
+    "unmatched_a": 642,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "EmailMessage.ToIds",
+    "b": "Quote.ContactId",
+    "a_keys": 720,
+    "b_keys": 550,
+    "raw_matches": 0,
+    "form_a": "letters and digits only, lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 416,
+    "unmatched_a": 304,
+    "unmatched_written_differently": 0.066
+   },
+   {
+    "a": "EmailMessage.ToIds",
+    "b": "User.Id",
+    "a_keys": 720,
+    "b_keys": 212,
+    "raw_matches": 0,
+    "form_a": "letters and digits only, lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 157,
+    "unmatched_a": 563,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "EmailMessage.ToIds",
+    "b": "UserTerritory2Association.UserId",
+    "a_keys": 720,
+    "b_keys": 115,
+    "raw_matches": 0,
+    "form_a": "letters and digits only, lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 90,
+    "unmatched_a": 630,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Event.OwnerId",
+    "b": "Lead.OwnerId",
+    "a_keys": 45,
+    "b_keys": 174,
+    "raw_matches": 43,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 43,
+    "unmatched_a": 2,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Event.OwnerId",
+    "b": "Opportunity.OwnerId",
+    "a_keys": 45,
+    "b_keys": 170,
+    "raw_matches": 43,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 43,
+    "unmatched_a": 2,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Event.OwnerId",
+    "b": "Order.OwnerId",
+    "a_keys": 45,
+    "b_keys": 101,
+    "raw_matches": 32,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 32,
+    "unmatched_a": 13,
+    "unmatched_written_differently": 0.308,
+    "decoder_templates": [],
+    "decoded_unmatched": 0,
+    "matches_after": 32,
+    "decoded_examples": []
+   },
+   {
+    "a": "Event.OwnerId",
+    "b": "Task.OwnerId",
+    "a_keys": 45,
+    "b_keys": 180,
+    "raw_matches": 45,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 45,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Event.OwnerId",
+    "b": "User.Id",
+    "a_keys": 45,
+    "b_keys": 212,
+    "raw_matches": 30,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 39,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Event.OwnerId",
+    "b": "UserTerritory2Association.UserId",
+    "a_keys": 45,
+    "b_keys": 115,
+    "raw_matches": 38,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 38,
+    "unmatched_a": 7,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Event.WhatId",
+    "b": "Opportunity.Id",
+    "a_keys": 31,
+    "b_keys": 1170,
+    "raw_matches": 18,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 23,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Event.WhatId",
+    "b": "OpportunityLineItem.OpportunityId",
+    "a_keys": 31,
+    "b_keys": 1975,
+    "raw_matches": 25,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 25,
+    "unmatched_a": 6,
+    "unmatched_written_differently": 0.167
+   },
+   {
+    "a": "Event.WhatId",
+    "b": "Quote.OpportunityId",
+    "a_keys": 31,
+    "b_keys": 704,
+    "raw_matches": 16,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 22,
+    "unmatched_a": 2,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Event.WhatId",
+    "b": "Task.WhatId",
+    "a_keys": 31,
+    "b_keys": 1698,
+    "raw_matches": 30,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 30,
+    "unmatched_a": 1,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Event.WhatId",
+    "b": "VoiceCallTranscript__c.OpportunityId__c",
+    "a_keys": 31,
+    "b_keys": 1170,
+    "raw_matches": 19,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 23,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Lead.ConvertedAccountId",
+    "b": "LiveChatTranscript.AccountId",
+    "a_keys": 101,
+    "b_keys": 49,
+    "raw_matches": 34,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 43,
+    "unmatched_a": 58,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Lead.ConvertedAccountId",
+    "b": "Order.AccountId",
+    "a_keys": 101,
+    "b_keys": 99,
+    "raw_matches": 62,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 72,
+    "unmatched_a": 29,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Lead.ConvertedContactId",
+    "b": "Opportunity.ContactId",
+    "a_keys": 885,
+    "b_keys": 806,
+    "raw_matches": 541,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 630,
+    "unmatched_a": 255,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Lead.ConvertedContactId",
+    "b": "Quote.ContactId",
+    "a_keys": 885,
+    "b_keys": 550,
+    "raw_matches": 387,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 460,
+    "unmatched_a": 425,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Lead.Id",
+    "b": "VoiceCallTranscript__c.LeadId__c",
+    "a_keys": 1465,
+    "b_keys": 579,
+    "raw_matches": 430,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 579,
+    "unmatched_a": 886,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Lead.OwnerId",
+    "b": "Order.OwnerId",
+    "a_keys": 174,
+    "b_keys": 101,
+    "raw_matches": 99,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 99,
+    "unmatched_a": 75,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Lead.OwnerId",
+    "b": "User.Id",
+    "a_keys": 174,
+    "b_keys": 212,
+    "raw_matches": 85,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 90,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Lead.OwnerId",
+    "b": "UserTerritory2Association.UserId",
+    "a_keys": 174,
+    "b_keys": 115,
+    "raw_matches": 111,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 111,
+    "unmatched_a": 63,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "LiveChatTranscript.AccountId",
+    "b": "Opportunity.AccountId",
+    "a_keys": 49,
+    "b_keys": 196,
+    "raw_matches": 48,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 48,
+    "unmatched_a": 1,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "LiveChatTranscript.AccountId",
+    "b": "Order.AccountId",
+    "a_keys": 49,
+    "b_keys": 99,
+    "raw_matches": 36,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "the part after the last separator",
+    "matches": 39,
+    "unmatched_a": 4,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "LiveChatTranscript.AccountId",
+    "b": "Quote.AccountId",
+    "a_keys": 49,
+    "b_keys": 185,
+    "raw_matches": 46,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 46,
+    "unmatched_a": 3,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "LiveChatTranscript.OwnerId",
+    "b": "User.Id",
+    "a_keys": 46,
+    "b_keys": 212,
+    "raw_matches": 29,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 41,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Opportunity.AccountId",
+    "b": "Order.AccountId",
+    "a_keys": 196,
+    "b_keys": 99,
+    "raw_matches": 98,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 98,
+    "unmatched_a": 98,
+    "unmatched_written_differently": 0.01
+   },
+   {
+    "a": "Opportunity.ContactId",
+    "b": "Quote.ContactId",
+    "a_keys": 806,
+    "b_keys": 550,
+    "raw_matches": 439,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 439,
+    "unmatched_a": 367,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Opportunity.Id",
+    "b": "OpportunityLineItem.OpportunityId",
+    "a_keys": 1170,
+    "b_keys": 1975,
+    "raw_matches": 1074,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 1170,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Opportunity.Id",
+    "b": "Quote.OpportunityId",
+    "a_keys": 1170,
+    "b_keys": 704,
+    "raw_matches": 424,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 704,
+    "unmatched_a": 466,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Opportunity.Id",
+    "b": "Task.WhatId",
+    "a_keys": 1170,
+    "b_keys": 1698,
+    "raw_matches": 926,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 1072,
+    "unmatched_a": 98,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Opportunity.Id",
+    "b": "VoiceCallTranscript__c.OpportunityId__c",
+    "a_keys": 1170,
+    "b_keys": 1170,
+    "raw_matches": 876,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 1170,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Opportunity.OwnerId",
+    "b": "Order.OwnerId",
+    "a_keys": 170,
+    "b_keys": 101,
+    "raw_matches": 97,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 97,
+    "unmatched_a": 73,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Opportunity.OwnerId",
+    "b": "User.Id",
+    "a_keys": 170,
+    "b_keys": 212,
+    "raw_matches": 88,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 90,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Opportunity.OwnerId",
+    "b": "UserTerritory2Association.UserId",
+    "a_keys": 170,
+    "b_keys": 115,
+    "raw_matches": 110,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 110,
+    "unmatched_a": 60,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "OpportunityLineItem.Id",
+    "b": "QuoteLineItem.OpportunityLineItemId",
+    "a_keys": 4926,
+    "b_keys": 2966,
+    "raw_matches": 2238,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 2966,
+    "unmatched_a": 1960,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "OpportunityLineItem.OpportunityId",
+    "b": "Quote.OpportunityId",
+    "a_keys": 1975,
+    "b_keys": 704,
+    "raw_matches": 636,
+    "form_a": "the part after the last separator",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 696,
+    "unmatched_a": 1279,
+    "unmatched_written_differently": 0.64
+   },
+   {
+    "a": "Order.AccountId",
+    "b": "Quote.AccountId",
+    "a_keys": 99,
+    "b_keys": 185,
+    "raw_matches": 97,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 97,
+    "unmatched_a": 2,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Order.Id",
+    "b": "OrderItem.OrderId",
+    "a_keys": 163,
+    "b_keys": 274,
+    "raw_matches": 152,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 163,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Order.OwnerId",
+    "b": "Task.OwnerId",
+    "a_keys": 101,
+    "b_keys": 180,
+    "raw_matches": 101,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 101,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Order.OwnerId",
+    "b": "User.Id",
+    "a_keys": 101,
+    "b_keys": 212,
+    "raw_matches": 71,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 78,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Order.OwnerId",
+    "b": "UserTerritory2Association.UserId",
+    "a_keys": 101,
+    "b_keys": 115,
+    "raw_matches": 76,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 76,
+    "unmatched_a": 25,
+    "unmatched_written_differently": 0.08
+   },
+   {
+    "a": "PricebookEntry.Product2Id",
+    "b": "Product2.Id",
+    "a_keys": 50,
+    "b_keys": 51,
+    "raw_matches": 30,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 50,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "PricebookEntry.Product2Id",
+    "b": "ProductCategoryProduct.ProductId",
+    "a_keys": 50,
+    "b_keys": 50,
+    "raw_matches": 42,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 50,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Product2.Id",
+    "b": "ProductCategoryProduct.ProductId",
+    "a_keys": 51,
+    "b_keys": 50,
+    "raw_matches": 36,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 50,
+    "unmatched_a": 1,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Quote.Id",
+    "b": "QuoteLineItem.QuoteId",
+    "a_keys": 704,
+    "b_keys": 1159,
+    "raw_matches": 645,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 704,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Quote.OpportunityId",
+    "b": "Task.WhatId",
+    "a_keys": 704,
+    "b_keys": 1698,
+    "raw_matches": 552,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "the part after the last separator",
+    "matches": 606,
+    "unmatched_a": 98,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Quote.OpportunityId",
+    "b": "VoiceCallTranscript__c.OpportunityId__c",
+    "a_keys": 704,
+    "b_keys": 1170,
+    "raw_matches": 513,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 704,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Task.OwnerId",
+    "b": "User.Id",
+    "a_keys": 180,
+    "b_keys": 212,
+    "raw_matches": 90,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 90,
+    "unmatched_a": 90,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "Task.OwnerId",
+    "b": "UserTerritory2Association.UserId",
+    "a_keys": 180,
+    "b_keys": 115,
+    "raw_matches": 115,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 115,
+    "unmatched_a": 65,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "User.Id",
+    "b": "UserTerritory2Association.UserId",
+    "a_keys": 212,
+    "b_keys": 115,
+    "raw_matches": 72,
+    "form_a": "trimmed, without leading \"#\", lower case",
+    "form_b": "trimmed, without leading \"#\", lower case",
+    "matches": 90,
+    "unmatched_a": 122,
+    "unmatched_written_differently": 0.0
+   }
+  ],
+  "mined": [],
+  "held_out": true,
+  "review_join_failures": [
+   {
+    "query": "query13",
+    "run": "T0",
+    "sub_issues": [
+     "J5"
+    ],
+    "narrative": "At step 5 T0 already had the correct ranking: orders dated in the window on accounts with a contract signed in the window, grouped by Order.OwnerId, gave NIXCIA4 = 46,919. At step 7 it re-attributed the same order totals to the owner of the contract's Opportunity. The 46,919 order then counts for NE"
+   }
+  ],
+  "seconds": 13.6
+ },
+ {
+  "dataset": "googlelocal",
+  "columns": 12,
+  "key_like": [
+   "business_description.gmap_id",
+   "review.time"
+  ],
+  "joins": [],
+  "mined": [],
+  "held_out": true,
+  "review_join_failures": [],
+  "seconds": 0.2
+ },
+ {
+  "dataset": "imdb",
+  "columns": 108,
+  "key_like": [
+   "aka_name.id",
+   "aka_name.md5sum",
+   "aka_name.name_pcode_cf",
+   "aka_name.name_pcode_nf",
+   "aka_name.person_id",
+   "aka_name.surname_pcode",
+   "aka_title.episode_nr",
+   "aka_title.episode_of_id",
+   "aka_title.id",
+   "aka_title.md5sum",
+   "aka_title.movie_id",
+   "aka_title.phonetic_code",
+   "aka_title.production_year",
+   "cast_info.id",
+   "cast_info.movie_id",
+   "cast_info.nr_order",
+   "cast_info.person_id",
+   "cast_info.person_role_id",
+   "char_name.id",
+   "char_name.md5sum",
+   "char_name.name_pcode_nf",
+   "char_name.surname_pcode",
+   "company_name.id",
+   "company_name.md5sum",
+   "company_name.name_pcode_nf",
+   "company_name.name_pcode_sf",
+   "complete_cast.id",
+   "complete_cast.movie_id",
+   "info_type.id",
+   "keyword.id",
+   "keyword.phonetic_code",
+   "movie_companies.company_id",
+   "movie_companies.id",
+   "movie_companies.movie_id",
+   "movie_companies.note",
+   "movie_info.id",
+   "movie_info.info_type_id",
+   "movie_info.movie_id",
+   "movie_info_idx.id",
+   "movie_info_idx.info",
+   "movie_info_idx.movie_id",
+   "movie_keyword.id",
+   "movie_keyword.keyword_id",
+   "movie_keyword.movie_id",
+   "movie_link.id",
+   "movie_link.linked_movie_id",
+   "movie_link.movie_id",
+   "name.id",
+   "name.md5sum",
+   "name.name_pcode_cf",
+   "name.name_pcode_nf",
+   "name.surname_pcode",
+   "person_info.id",
+   "person_info.person_id",
+   "title.episode_nr",
+   "title.episode_of_id",
+   "title.id",
+   "title.md5sum",
+   "title.phonetic_code",
+   "title.production_year",
+   "title.series_years"
+  ],
+  "joins": [
+   {
+    "a": "aka_name.person_id",
+    "b": "person_info.person_id",
+    "a_keys": 200000,
+    "b_keys": 200000,
+    "raw_matches": 58697,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 58697,
+    "unmatched_a": 141303,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "aka_title.episode_nr",
+    "b": "movie_info_idx.info",
+    "a_keys": 162,
+    "b_keys": 146245,
+    "raw_matches": 162,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 162,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "aka_title.episode_of_id",
+    "b": "movie_info_idx.info",
+    "a_keys": 754,
+    "b_keys": 146245,
+    "raw_matches": 263,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 263,
+    "unmatched_a": 491,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "aka_title.movie_id",
+    "b": "complete_cast.movie_id",
+    "a_keys": 200000,
+    "b_keys": 93514,
+    "raw_matches": 32604,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 32604,
+    "unmatched_a": 167396,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "aka_title.movie_id",
+    "b": "movie_link.linked_movie_id",
+    "a_keys": 200000,
+    "b_keys": 16169,
+    "raw_matches": 6671,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 6671,
+    "unmatched_a": 193329,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "aka_title.production_year",
+    "b": "movie_info_idx.info",
+    "a_keys": 128,
+    "b_keys": 146245,
+    "raw_matches": 125,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 125,
+    "unmatched_a": 3,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "cast_info.movie_id",
+    "b": "movie_link.linked_movie_id",
+    "a_keys": 200000,
+    "b_keys": 16169,
+    "raw_matches": 3404,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 3404,
+    "unmatched_a": 196596,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "cast_info.nr_order",
+    "b": "movie_info_idx.info",
+    "a_keys": 1094,
+    "b_keys": 146245,
+    "raw_matches": 875,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 875,
+    "unmatched_a": 219,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "cast_info.person_id",
+    "b": "person_info.id",
+    "a_keys": 200000,
+    "b_keys": 200000,
+    "raw_matches": 0,
+    "form_a": "the digits as an integer",
+    "form_b": "as written",
+    "matches": 79781,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "cast_info.person_role_id",
+    "b": "person_info.id",
+    "a_keys": 199999,
+    "b_keys": 200000,
+    "raw_matches": 199998,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 199998,
+    "unmatched_a": 1,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "company_name.id",
+    "b": "movie_companies.company_id",
+    "a_keys": 200000,
+    "b_keys": 200000,
+    "raw_matches": 0,
+    "form_a": "the part after the last separator",
+    "form_b": "as written",
+    "matches": 199998,
+    "unmatched_a": 2,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "complete_cast.movie_id",
+    "b": "movie_info_idx.movie_id",
+    "a_keys": 93514,
+    "b_keys": 200000,
+    "raw_matches": 23671,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 23671,
+    "unmatched_a": 69843,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "complete_cast.movie_id",
+    "b": "movie_keyword.movie_id",
+    "a_keys": 93514,
+    "b_keys": 200000,
+    "raw_matches": 20163,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 20163,
+    "unmatched_a": 73351,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "complete_cast.movie_id",
+    "b": "movie_link.linked_movie_id",
+    "a_keys": 93514,
+    "b_keys": 16169,
+    "raw_matches": 5439,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 5439,
+    "unmatched_a": 88075,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "info_type.id",
+    "b": "movie_info.info_type_id",
+    "a_keys": 113,
+    "b_keys": 1129,
+    "raw_matches": 0,
+    "form_a": "the digits as an integer",
+    "form_b": "the part after the last separator",
+    "matches": 71,
+    "unmatched_a": 42,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "info_type.id",
+    "b": "movie_info_idx.info",
+    "a_keys": 113,
+    "b_keys": 146245,
+    "raw_matches": 0,
+    "form_a": "the digits as an integer",
+    "form_b": "as written",
+    "matches": 113,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "keyword.id",
+    "b": "movie_keyword.keyword_id",
+    "a_keys": 134170,
+    "b_keys": 200000,
+    "raw_matches": 0,
+    "form_a": "the part after the last separator",
+    "form_b": "the digits as an integer",
+    "matches": 54593,
+    "unmatched_a": 79577,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "movie_companies.company_id",
+    "b": "movie_link.movie_id",
+    "a_keys": 200000,
+    "b_keys": 6411,
+    "raw_matches": 6411,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 6411,
+    "unmatched_a": 193589,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "movie_companies.id",
+    "b": "movie_link.movie_id",
+    "a_keys": 200000,
+    "b_keys": 6411,
+    "raw_matches": 0,
+    "form_a": "the part after the last separator",
+    "form_b": "as written",
+    "matches": 6411,
+    "unmatched_a": 193589,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "movie_companies.movie_id",
+    "b": "movie_info_idx.movie_id",
+    "a_keys": 200000,
+    "b_keys": 200000,
+    "raw_matches": 77854,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 77854,
+    "unmatched_a": 122146,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "movie_companies.movie_id",
+    "b": "movie_keyword.movie_id",
+    "a_keys": 200000,
+    "b_keys": 200000,
+    "raw_matches": 50619,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 50619,
+    "unmatched_a": 149381,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "movie_companies.movie_id",
+    "b": "movie_link.linked_movie_id",
+    "a_keys": 200000,
+    "b_keys": 16169,
+    "raw_matches": 3314,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 3314,
+    "unmatched_a": 196686,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "movie_companies.movie_id",
+    "b": "movie_link.movie_id",
+    "a_keys": 200000,
+    "b_keys": 6411,
+    "raw_matches": 3334,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 3334,
+    "unmatched_a": 196666,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "movie_info.movie_id",
+    "b": "movie_info_idx.movie_id",
+    "a_keys": 200000,
+    "b_keys": 200000,
+    "raw_matches": 52922,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 52922,
+    "unmatched_a": 147078,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "movie_info_idx.id",
+    "b": "movie_link.movie_id",
+    "a_keys": 200000,
+    "b_keys": 6411,
+    "raw_matches": 6411,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 6411,
+    "unmatched_a": 193589,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "movie_info_idx.info",
+    "b": "movie_link.id",
+    "a_keys": 146245,
+    "b_keys": 29997,
+    "raw_matches": 8712,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 8712,
+    "unmatched_a": 137533,
+    "unmatched_written_differently": 0.951,
+    "decoder_templates": [
+     "'' [P0[:-1]] [P0[-1:]]"
+    ],
+    "decoded_unmatched": 3039,
+    "matches_after": 11751,
+    "decoded_examples": [
+     [
+      "........18",
+      "18"
+     ],
+     [
+      "........27",
+      "27"
+     ],
+     [
+      "........28",
+      "28"
+     ],
+     [
+      "........36",
+      "36"
+     ],
+     [
+      "........46",
+      "46"
+     ]
+    ]
+   },
+   {
+    "a": "movie_info_idx.info",
+    "b": "title.episode_nr",
+    "a_keys": 146245,
+    "b_keys": 14906,
+    "raw_matches": 7279,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 7279,
+    "unmatched_a": 138966,
+    "unmatched_written_differently": 0.941,
+    "decoder_templates": [
+     "'' [P0[:-1]] [P0[-1:]]"
+    ],
+    "decoded_unmatched": 2516,
+    "matches_after": 9795,
+    "decoded_examples": [
+     [
+      "........18",
+      "18"
+     ],
+     [
+      "........27",
+      "27"
+     ],
+     [
+      "........28",
+      "28"
+     ],
+     [
+      "........36",
+      "36"
+     ],
+     [
+      "........46",
+      "46"
+     ]
+    ]
+   },
+   {
+    "a": "movie_info_idx.info",
+    "b": "title.production_year",
+    "a_keys": 146245,
+    "b_keys": 132,
+    "raw_matches": 129,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 129,
+    "unmatched_a": 146116,
+    "unmatched_written_differently": 0.895,
+    "decoder_templates": [
+     "'' [P0[:-1]] [P0[-1:]]"
+    ],
+    "decoded_unmatched": 6,
+    "matches_after": 135,
+    "decoded_examples": [
+     [
+      "......2006",
+      "2006"
+     ],
+     [
+      "......2007",
+      "2007"
+     ],
+     [
+      "......2015",
+      "2015"
+     ],
+     [
+      "...2.0.0.5",
+      "2005"
+     ],
+     [
+      "...2.0.0.6",
+      "2006"
+     ]
+    ]
+   },
+   {
+    "a": "movie_info_idx.movie_id",
+    "b": "movie_keyword.movie_id",
+    "a_keys": 200000,
+    "b_keys": 200000,
+    "raw_matches": 77449,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 77449,
+    "unmatched_a": 122551,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "movie_info_idx.movie_id",
+    "b": "movie_link.linked_movie_id",
+    "a_keys": 200000,
+    "b_keys": 16169,
+    "raw_matches": 6264,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 6264,
+    "unmatched_a": 193736,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "movie_info_idx.movie_id",
+    "b": "movie_link.movie_id",
+    "a_keys": 200000,
+    "b_keys": 6411,
+    "raw_matches": 4066,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 4066,
+    "unmatched_a": 195934,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "movie_keyword.id",
+    "b": "movie_link.movie_id",
+    "a_keys": 200000,
+    "b_keys": 6411,
+    "raw_matches": 6411,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 6411,
+    "unmatched_a": 193589,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "movie_keyword.movie_id",
+    "b": "movie_link.linked_movie_id",
+    "a_keys": 200000,
+    "b_keys": 16169,
+    "raw_matches": 5574,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 5574,
+    "unmatched_a": 194426,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "movie_keyword.movie_id",
+    "b": "movie_link.movie_id",
+    "a_keys": 200000,
+    "b_keys": 6411,
+    "raw_matches": 2703,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 2703,
+    "unmatched_a": 197297,
+    "unmatched_written_differently": 0.0
+   }
+  ],
+  "mined": [
+   {
+    "column": "aka_name.md5sum",
+    "format": "I#",
+    "pairs": 43,
+    "pairs_written_differently": 43,
+    "templates": [],
+    "heldout_right": 0,
+    "heldout": 13
+   },
+   {
+    "column": "aka_name.name_pcode_cf",
+    "format": "W#",
+    "pairs": 52,
+    "pairs_written_differently": 52,
+    "templates": [
+     "'A' [P0[-3:]] [P0[:-3]]",
+     "'A' [P0[-2:]] [P0[:-2]]",
+     "'A' [P0[-1:]] [digits{2}] [P0[:-3]]",
+     "'A' [P0[-2:]] [digits{1}] [P0[:-3]]"
+    ],
+    "heldout_right": 1,
+    "heldout": 16
+   },
+   {
+    "column": "aka_name.name_pcode_nf",
+    "format": "P#",
+    "pairs": 57,
+    "pairs_written_differently": 57,
+    "templates": [
+     "'' [P0[:-3]] [digits{2}] [P0[-1:]]",
+     "'' [P0[-1:]] [digits{2}] [P0[:-3]]"
+    ],
+    "heldout_right": 0,
+    "heldout": 18
+   },
+   {
+    "column": "aka_title.md5sum",
+    "format": "E#",
+    "pairs": 98,
+    "pairs_written_differently": 98,
+    "templates": [],
+    "heldout_right": 0,
+    "heldout": 30
+   },
+   {
+    "column": "aka_title.production_year",
+    "format": "#",
+    "pairs": 52,
+    "pairs_written_differently": 38
+   },
+   {
+    "column": "char_name.md5sum",
+    "format": "L#",
+    "pairs": 163,
+    "pairs_written_differently": 163,
+    "templates": [],
+    "heldout_right": 0,
+    "heldout": 49
+   },
+   {
+    "column": "company_name.md5sum",
+    "format": "_#",
+    "pairs": 4074,
+    "pairs_written_differently": 4074,
+    "templates": [],
+    "heldout_right": 0,
+    "heldout": 1223
+   },
+   {
+    "column": "company_name.name_pcode_nf",
+    "format": "O#",
+    "pairs": 72,
+    "pairs_written_differently": 5
+   },
+   {
+    "column": "company_name.name_pcode_sf",
+    "format": "O#",
+    "pairs": 67,
+    "pairs_written_differently": 0
+   },
+   {
+    "column": "title.md5sum",
+    "format": "##.#",
+    "pairs": 288,
+    "pairs_written_differently": 288,
+    "templates": [],
+    "heldout_right": 0,
+    "heldout": 87
+   }
+  ],
+  "held_out": true,
+  "review_join_failures": [
+   {
+    "query": "query6",
+    "run": "H1",
+    "sub_issues": [
+     "J1"
+    ],
+    "narrative": "H1 joined keyword to movie_keyword by comparing digit strings without casting to integer. Leading zeros remained ('kwd.7084' -> '7084' vs 'Kw0000...' forms), so most computer-animation tags did not match. Only 40 tagged titles and 2 qualifying films survived (step 18: 2 rows). Shrek 2 and Hoodwinked"
+   },
+   {
+    "query": "query9",
+    "run": "T1",
+    "sub_issues": [
+     "C1",
+     "S3",
+     "J1"
+    ],
+    "narrative": "T1 looked for the writing-credit labels in role_type, found only 'writer', and used role_id=4 without a cast_info.note filter. Its row set contains The Lincoln Lawyer ('101188'). It also rebuilt title IDs as 'tt'+zfill(width) for widths 1-10 only (step 28), which misses IDs with longer zero padding "
+   },
+   {
+    "query": "query10",
+    "run": "H1",
+    "sub_issues": [
+     "J1"
+    ],
+    "narrative": "H1 compared keyword IDs as digit strings without removing leading zeros. keyword.id 'kwd..2905' -> '2905' but movie_keyword.keyword_id like 'Kw00002083' -> '00002083', so most keyword links failed. Only 119 movies passed the keyword + completeness filters (H2 found 937). The cast-member minimum happ"
+   }
+  ],
+  "seconds": 589.0
+ },
+ {
+  "dataset": "music_brainz_20k",
+  "columns": 15,
+  "key_like": [
+   "sales.sale_id",
+   "sales.track_id",
+   "sales.units_sold",
+   "tracks.source_track_id",
+   "tracks.track_id",
+   "tracks.year"
+  ],
+  "joins": [
+   {
+    "a": "sales.track_id",
+    "b": "tracks.track_id",
+    "a_keys": 19375,
+    "b_keys": 19375,
+    "raw_matches": 19375,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 19375,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   }
+  ],
+  "mined": [],
+  "held_out": true,
+  "review_join_failures": [],
+  "seconds": 1.9
+ },
+ {
+  "dataset": "stockindex",
+  "columns": 10,
+  "key_like": [
+   "index_trade.Date"
+  ],
+  "joins": [],
+  "mined": [],
+  "held_out": true,
+  "review_join_failures": [],
+  "seconds": 1.2
+ },
+ {
+  "dataset": "stockmarket",
+  "columns": 31,
+  "key_like": [
+   "AAAU.Volume",
+   "AADR.Volume",
+   "AAME.Volume"
+  ],
+  "joins": [],
+  "mined": [],
+  "held_out": true,
+  "review_join_failures": [],
+  "seconds": 81.9
+ },
+ {
+  "dataset": "DEPS_DEV_V1",
+  "columns": 27,
+  "key_like": [
+   "packageinfo.Version",
+   "packageinfo.VersionInfo",
+   "project_packageversion.Version"
+  ],
+  "joins": [],
+  "mined": [],
+  "held_out": false,
+  "review_join_failures": [],
+  "seconds": 21.5
+ },
+ {
+  "dataset": "cve",
+  "columns": 34,
+  "key_like": [
+   "cpe_matches.criteria",
+   "cpe_version_details.criteria",
+   "cpe_version_details.version_end_exc",
+   "cpe_version_details.version_end_inc",
+   "cpe_version_details.version_start_inc",
+   "cpe_version_details.version_text",
+   "cvss_metadata.score_text",
+   "vendor_aliases.alias"
+  ],
+  "joins": [
+   {
+    "a": "cpe_matches.criteria",
+    "b": "cpe_version_details.criteria",
+    "a_keys": 127663,
+    "b_keys": 127663,
+    "raw_matches": 127663,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 127663,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   }
+  ],
+  "mined": [],
+  "held_out": false,
+  "review_join_failures": [
+   {
+    "query": "query1",
+    "run": "T1",
+    "sub_issues": [
+     "C1",
+     "J1"
+    ],
+    "narrative": "The 'Apache product' condition belongs to the CPE side, but T1 picked candidates from KEV rows whose vendor resolves to apache (step 6). It then checked CPE only for the hand-typed products superset/activemq/rocketmq (step 9). CVE-2023-44487 is listed under KEV vendor 'ietf' but has vulnerable ASF T"
+   },
+   {
+    "query": "query1",
+    "run": "H1",
+    "sub_issues": [
+     "J1"
+    ],
+    "narrative": "H1 tried int() over the whole 'b36y1k\u2026' token instead of the year/number sub-fields. It concluded the base-36 fragments were filler (step 60), even though the hints name base encodings. As a result the Superset (b36) and RocketMQ (reversed b36mix) CPE keys were never linked to 27524/33246. H1 also d"
+   },
+   {
+    "query": "query1",
+    "run": "H2",
+    "sub_issues": [
+     "J1"
+    ],
+    "narrative": "H2 decoded the b36, hexmix, sp and b36mix CPE families and confirmed the RocketMQ CPE row for CVE-2023-33246 (step 92). It then could not find that CVE's vulns_db row under its plain, reversed, b36 and hex tests (steps 97-104), and excluded it rather than assuming the row uses another encoding famil"
+   },
+   {
+    "query": "query2",
+    "run": "T1",
+    "sub_issues": [
+     "J1",
+     "C2"
+    ],
+    "narrative": "T1 matched each KEV CVE to cvss_metadata by a min-window digit subsequence over OCR-mapped keys and took the tightest window. That 'matched' 202 of 317 CVEs, even though vulns_db only covers CVEs published in 2023-2024. Many matches are spurious (e.g. accellion CVE-2021-27101 matched to a 'swap\u20262023"
+   },
+   {
+    "query": "query3",
+    "run": "T0",
+    "sub_issues": [
+     "X1",
+     "J1"
+    ],
+    "narrative": "T0 used fuzzy LCS matching of KEV IDs to vulns keys (step 8). It saw that vulns_db publications span only 2023-2024 and counted KEV entries with non-2023/2024 CVE years: 1258 (step 10). It then checked a single sample match (step 14) and answered 1,238. That number appears in no printed output, so h"
+   },
+   {
+    "query": "query3",
+    "run": "T1",
+    "sub_issues": [
+     "J1"
+    ],
+    "narrative": "T1 called a KEV CVE 'present' if any vulns key containing its year had the CVE number as a digit subsequence, forward or reversed (step 20). Over long digit streams this matches almost any number: hit counts reach the thousands per CVE. Only 35 CVEs had zero hits, so T1 answered 35. T1 never measure"
+   },
+   {
+    "query": "query3",
+    "run": "H2",
+    "sub_issues": [
+     "X1",
+     "J1"
+    ],
+    "narrative": "H2 calibrated digit-subsequence matchers on the KEV keys (recall ~16-29%, high fake-ID hit rate) and found none precise enough. It refused to give a count. It never tried the publication-window shortcut that H1 and T0 used."
+   },
+   {
+    "query": "query4",
+    "run": "T0",
+    "sub_issues": [
+     "X1",
+     "J1"
+    ],
+    "narrative": "T0's literal-year regex matcher linked only 9 then 84 KEV CVEs to scores, and 41 to both CVSS and CPE (step 15). No vendor reached the \u226510 threshold: google 7, cisco 5. The final answer 'd-link' is supported by none of the printed computations. d-link appears only in an early loose vendor tally with"
+   },
+   {
+    "query": "query4",
+    "run": "T1",
+    "sub_issues": [
+     "X1",
+     "J1"
+    ],
+    "narrative": "T1 matched noisy keys to KEV CVEs by a shared last-4-digit window and kept only unique candidates. Its first attempts crashed with the same TypeError four times (steps 17-21). The final table (step 22) has no 'atlassian' row and puts ivanti at 5 CVEs, 0 high. The vendors meeting \u226510 there are oracle"
+   },
+   {
+    "query": "query4",
+    "run": "H1",
+    "sub_issues": [
+     "J1"
+    ],
+    "narrative": "H1's matchers recovered only ~10-20% of KEV IDs. It answered from the strict contiguous subset, where only microsoft had \u226510 qualifying CVEs (14 CVEs, 1 high), so the \u226510 threshold just selected the largest vendor. A looser matcher put palo alto networks and ivanti ahead, but H1 rejected that matche"
+   },
+   {
+    "query": "query4",
+    "run": "H2",
+    "sub_issues": [
+     "X1",
+     "J1"
+    ],
+    "narrative": "H2 catalogued the encoding families (rv, off, b36, hexmix, \u2026). Its digit-run candidate generator covered only 26 KEV keys, and after 21 tool calls H2 stopped without naming a vendor."
+   },
+   {
+    "query": "query5",
+    "run": "T0",
+    "sub_issues": [
+     "E3",
+     "C1",
+     "J1"
+    ],
+    "narrative": "T0 took KEV-side Tomcat entries (products_csv 'Tomcat') as the cohort. That excludes CVE-2023-44487, whose KEV vendor is ietf but whose CPE rows are ASF Tomcat 11.0.0. T0 then tied three 'rv4202-\u2026' keys to the 2025 path-equivalence CVE with no decoding evidence. Those rows have version_text '*', so "
+   },
+   {
+    "query": "query5",
+    "run": "T1",
+    "sub_issues": [
+     "E3",
+     "C1",
+     "J1"
+    ],
+    "narrative": "Like T0, T1 started from KEV Apache/Tomcat entries (step 6) and searched Tomcat CPE keys for those 5 CVE numbers by fuzzy digit similarity (step 15). It settled on the rv4202-733/776/973 keys (step 17), whose version_text is '*'. It reported their range bounds as 6 'versions'. The KEV-vendor cohort "
+   },
+   {
+    "query": "query6",
+    "run": "T0",
+    "sub_issues": [
+     "J5",
+     "S1"
+    ],
+    "narrative": "T0 correctly found 2,682 documents with Spanish but no English descriptions. It then linked them to KEV by IDF-weighted word overlap between the Spanish text and KEV vendor/product/name fields, instead of decoding the CVE key. At threshold 70 this gives '105 entries 59' (step 15), close to the repor"
+   },
+   {
+    "query": "query6",
+    "run": "T1",
+    "sub_issues": [
+     "J5",
+     "J4"
+    ],
+    "narrative": "T1 linked no-English documents to KEV through shared reference URLs and text similarity rather than decoded CVE keys (steps 15, 21-22). Generic advisory URLs (e.g. one JetBrains or vendor bulletin page) map one document to several KEV rows and vice versa, which inflates the count. The final 75 is no"
+   },
+   {
+    "query": "query6",
+    "run": "H1",
+    "sub_issues": [
+     "J1",
+     "J5"
+    ],
+    "narrative": "H1 could not decode the Mongo keys (proximity recall 224/1517) and fell back on unique shared URLs plus reading the Spanish text by eye. That yields 8 verified CVEs, which H1 explicitly labelled a lower bound. Recall is limited by the URL-overlap route (~234 KEV rows overlap at all)."
+   },
+   {
+    "query": "query6",
+    "run": "H2",
+    "sub_issues": [
+     "J1",
+     "J5"
+    ],
+    "narrative": "H2 combined CVE IDs in references, shared URLs and product-name matches with manual review. It then removed CVEs that had an English document under another key, and ended with 10, flagged as a lower bound. With no key decoder, some qualifying Spanish-only documents were never linked."
+   },
+   {
+    "query": "query7",
+    "run": "H1",
+    "sub_issues": [
+     "J1"
+    ],
+    "narrative": "H1 matched each vulnerable CPE row to KEV CVEs of the same vendor and product by a digit-subsequence span with up to 12 gap digits, plus reversed variants. On KEV self-tests this matcher had ~80% precision and ~44% recall. False hits scale with the number of rows per product, so high-volume products"
+   },
+   {
+    "query": "query8",
+    "run": "T0",
+    "sub_issues": [
+     "J1",
+     "E2"
+    ],
+    "narrative": "T0 matched KEV IDs to noisy CPE and cvss keys by digit subsequence over the full digit stream, which is very permissive. Its vendor parse split_part(criteria,':',4) only handles the cpe:2.3 criteria format. Its printed intermediate result is 'intersection 136 answer direct 111' (step 10). The final "
+   },
+   {
+    "query": "query8",
+    "run": "T1",
+    "sub_issues": [
+     "J1"
+    ],
+    "narrative": "For every KEV CVE (not only Microsoft ones), T1 took the nearest Microsoft-vulnerable CPE key and the nearest cvss key by edit distance \u22642 on OCR-normalized digits, indexed on the CVE number. It counted those with score \u22657. Loose approximate matching attached non-Microsoft KEV CVEs (e.g. CVE-2024-27"
+   },
+   {
+    "query": "query8",
+    "run": "H1",
+    "sub_issues": [
+     "J1"
+    ],
+    "narrative": "H1 learned several year transforms (off=+37, tri\u22483Y+2, rv) but its matcher reached only ~29% recall and ~85% precision. It intersected three noisy matches (Microsoft CPE 255, vulns 665, CVSS\u22657 455) to get 162 and called it a lower bound. The true answer is lower (58), so the 'lower bound' framing wa"
+   },
+   {
+    "query": "query8",
+    "run": "H2",
+    "sub_issues": [
+     "X1",
+     "J1"
+    ],
+    "narrative": "H2 decoded hexmix (number in hex, year-1970) and sp reordering families, but recall stayed ~35% while false matches exploded. It declined to give a count."
+   },
+   {
+    "query": "query9",
+    "run": "T0",
+    "sub_issues": [
+     "J1"
+    ],
+    "narrative": "T0 correctly used (published,last_modified,vuln_status) groups with differing attack vectors as the duplicate-CVE proxy, giving 3,382 conflict groups. Its span-ratio sweep showed exactly 8 KEV CVEs at strict cutoffs 1.0 and 1.1 (step 20: '1 8 8 / 1.1 8 8'). It then used the looser ratio 1.2 and allo"
+   },
+   {
+    "query": "query9",
+    "run": "T1",
+    "sub_issues": [
+     "J1"
+    ],
+    "narrative": "Requiring every row of a timestamp group to contain the KEV CVE digits as a raw subsequence gave 'COMMON 8 distinct CVEs 8' (step 11), which matches the truth. T1 then explored looser variants: year-indexed matching (300), and OCR-mapped matching that only needs one row to match raw (step 18: 26 gro"
+   },
+   {
+    "query": "query9",
+    "run": "H2",
+    "sub_issues": [
+     "J1",
+     "E2"
+    ],
+    "narrative": "H2 grouped rows by a decoded CVE ID from a regex (4-digit year, \u226412 non-digits, 4-5 digit number). That regex misses reversed, base-encoded, dotted and split families, so most duplicate pairs never formed a group, and only 2 KEV CVEs surfaced. It did not use the shared-timestamp grouping that expose"
+   },
+   {
+    "query": "query10",
+    "run": "T0",
+    "sub_issues": [
+     "X1",
+     "J1"
+    ],
+    "narrative": "T0's literal-match script printed 'products 5' at step 25: exchange server, configuration manager, word, windows and OMI. That value equals the expected answer. T0 then tried local-alignment fuzzy matching (steps 23, 26, 30), deleted its scripts, and answered 14. No printed output supports 14, so T0"
+   },
+   {
+    "query": "query10",
+    "run": "T1",
+    "sub_issues": [
+     "J1"
+    ],
+    "narrative": "For each Microsoft KEV CVE, T1 took the cvss row with the longest common digit run among all rows containing the CVE number, with no minimum quality. Even weak matches with a common-run length of 4-5 counted (e.g. CVE-2019-1253 matched to 'ri302~\u202650125300', CVE-2025-24989 to a 'cve-2022-24\u2026' key). P"
+   },
+   {
+    "query": "query10",
+    "run": "H1",
+    "sub_issues": [
+     "J1",
+     "E2"
+    ],
+    "narrative": "H1 tightened its year+number regex to remove decoy collisions, which left only CVE-2023-23397 and CVE-2018-8589 at \u22659.0. Encodings such as tri/off/202E-style OCR years (e.g. the 'tri604\u2026-21529' and '202E$\u202643468' keys terra found for Exchange and Configuration Manager) fall outside the strict rule. T"
+   },
+   {
+    "query": "query10",
+    "run": "H2",
+    "sub_issues": [
+     "J1"
+    ],
+    "narrative": "H2 used OCR-normalized matching that requires a contiguous number with the year as an earlier subsequence. That admits false matches: it measured a ~1% fake-number false-positive rate per target over many candidate rows. The rule produced 17 products, and H2 itself reported that the answer swings fr"
+   }
+  ],
+  "seconds": 9.4
+ },
+ {
+  "dataset": "krama",
+  "columns": 43,
+  "key_like": [
+   "beach_water_temperature.air_temp",
+   "beach_water_temperature.community_code",
+   "beach_water_temperature.water_temp",
+   "gacc_2025.GlobalID",
+   "gacc_2025.OBJECTID",
+   "usa_adm2.adm2_id",
+   "usa_adm2.adm2_src",
+   "usa_adm2.fid"
+  ],
+  "joins": [],
+  "mined": [],
+  "held_out": false,
+  "review_join_failures": [],
+  "seconds": 20.3
+ },
+ {
+  "dataset": "usaspending",
+  "columns": 28,
+  "key_like": [
+   "agencies.n_contracts",
+   "agencies.total_amount_text",
+   "contract_amounts.award_id",
+   "contract_documents.award_id",
+   "contracts.award_id",
+   "contracts.generated_internal_id",
+   "contracts.naics_code",
+   "contracts.psc_code",
+   "contracts.recipient_uei",
+   "naics_sectors.code",
+   "naics_sectors.sector",
+   "recipients.total_amount_text",
+   "recipients.uei"
+  ],
+  "joins": [
+   {
+    "a": "contract_amounts.award_id",
+    "b": "contract_documents.award_id",
+    "a_keys": 9921,
+    "b_keys": 9921,
+    "raw_matches": 9921,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 9921,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "contract_amounts.award_id",
+    "b": "contracts.award_id",
+    "a_keys": 9921,
+    "b_keys": 9921,
+    "raw_matches": 9921,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 9921,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "contract_documents.award_id",
+    "b": "contracts.award_id",
+    "a_keys": 9921,
+    "b_keys": 9921,
+    "raw_matches": 9921,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 9921,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "contracts.recipient_uei",
+    "b": "recipients.uei",
+    "a_keys": 3317,
+    "b_keys": 3317,
+    "raw_matches": 3317,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 3317,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   }
+  ],
+  "mined": [
+   {
+    "column": "contracts.generated_internal_id",
+    "format": "P-#",
+    "pairs": 255,
+    "pairs_written_differently": 255,
+    "templates": [],
+    "heldout_right": 0,
+    "heldout": 77
+   }
+  ],
+  "held_out": false,
+  "review_join_failures": [],
+  "seconds": 3.9
+ },
+ {
+  "dataset": "yelp",
+  "columns": 31,
+  "key_like": [
+   "business.business_id",
+   "checkin.business_id",
+   "review.business_ref",
+   "review.date",
+   "review.review_id",
+   "review.user_id",
+   "tip.date",
+   "tip.user_id",
+   "user.cool",
+   "user.funny",
+   "user.review_count",
+   "user.useful",
+   "user.user_id",
+   "user.yelping_since"
+  ],
+  "joins": [
+   {
+    "a": "business.business_id",
+    "b": "checkin.business_id",
+    "a_keys": 100,
+    "b_keys": 90,
+    "raw_matches": 90,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 90,
+    "unmatched_a": 10,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "business.business_id",
+    "b": "review.business_ref",
+    "a_keys": 100,
+    "b_keys": 100,
+    "raw_matches": 0,
+    "form_a": "the part after the last separator",
+    "form_b": "the part after the last separator",
+    "matches": 100,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "checkin.business_id",
+    "b": "review.business_ref",
+    "a_keys": 90,
+    "b_keys": 100,
+    "raw_matches": 0,
+    "form_a": "the part after the last separator",
+    "form_b": "the part after the last separator",
+    "matches": 90,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "review.user_id",
+    "b": "user.user_id",
+    "a_keys": 1518,
+    "b_keys": 1999,
+    "raw_matches": 1518,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 1518,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   },
+   {
+    "a": "tip.user_id",
+    "b": "user.user_id",
+    "a_keys": 546,
+    "b_keys": 1999,
+    "raw_matches": 546,
+    "form_a": "as written",
+    "form_b": "as written",
+    "matches": 546,
+    "unmatched_a": 0,
+    "unmatched_written_differently": 0.0
+   }
+  ],
+  "mined": [],
+  "held_out": false,
+  "review_join_failures": [],
+  "seconds": 2.1
+ }
+]

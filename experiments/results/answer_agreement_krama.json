@@ -1,0 +1,1622 @@
+{
+ "archeology:1": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "8347.1887 ppm",
+   "B": "8347.1887 ppm",
+   "C": "8347.1887 ppm"
+  },
+  "error": null
+ },
+ "archeology:2": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "50.25%",
+   "B": "50.25%",
+   "C": "50.25%"
+  },
+  "error": null
+ },
+ "archeology:3": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "3.1333",
+   "B": "3.1333",
+   "C": "3.1333"
+  },
+  "error": null
+ },
+ "archeology:4": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "207878.8774 ppm",
+   "B": "207878.8774 ppm",
+   "C": "207878.8774 ppm"
+  },
+  "error": null
+ },
+ "archeology:5": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "36828.7165",
+   "B": "36828.7165",
+   "C": "36828.7165"
+  },
+  "error": null
+ },
+ "archeology:6": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "S\u00e3o Paulo, Brazil",
+   "B": "S\u00e3o Paulo, Brazil",
+   "C": "S\u00e3o Paulo, Brazil"
+  },
+  "error": null
+ },
+ "archeology:7": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "274 modern cities",
+   "B": "274 modern cities",
+   "C": "274 distinct modern cities"
+  },
+  "error": null
+ },
+ "archeology:8": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "55 unique sources (about 49 if merged)",
+   "B": "55 unique sources (50 if merged)",
+   "C": "55 unique sources"
+  },
+  "error": null
+ },
+ "archeology:9": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "correlation -0.210104",
+   "B": "correlation -0.210104",
+   "C": "correlation -0.210104"
+  },
+  "error": null
+ },
+ "archeology:10": {
+  "groups": [
+   [
+    "A"
+   ],
+   [
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "China (highest among countries with more than one city)",
+   "B": "Singapore (about 5.98 million, a single city)",
+   "C": "Singapore (about 5.98 million, a single city)"
+  },
+  "error": null
+ },
+ "archeology:11": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "17.4274",
+   "B": "17.4274",
+   "C": "17.4274"
+  },
+  "error": null
+ },
+ "archeology:12": {
+  "groups": [
+   [
+    "A",
+    "C"
+   ],
+   [
+    "B"
+   ]
+  ],
+  "final": {
+   "A": "240 two-actor conflicts (449 if single-polity conflicts are included)",
+   "B": "449 conflicts lasting at least a year",
+   "C": "240 two-actor conflicts"
+  },
+  "error": null
+ },
+ "astronomy:1": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "MAE = 15.0 Ap units",
+   "B": "MAE = 15 Ap units",
+   "C": "MAE = 15"
+  },
+  "error": null
+ },
+ "astronomy:2": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "ratio about 7.52",
+   "B": "ratio about 7.52",
+   "C": "ratio about 7.52"
+  },
+  "error": null
+ },
+ "astronomy:3": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "8.02 \u00d7 10\u207b\u00b9\u00b3 kg/m\u00b3 (119 valid points)",
+   "B": "8.02 \u00d7 10\u207b\u00b9\u00b3 kg/m\u00b3 (119 valid values)",
+   "C": "8.02 \u00d7 10\u207b\u00b9\u00b3 kg/m\u00b3 (119 valid points)"
+  },
+  "error": null
+ },
+ "astronomy:4": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Period about 11 years; maxima 1979, 1989, 2000, 1968, 2014; minima 2008, 1996, 1986, 1964, 1976",
+   "B": "Period about 11 years; maxima 1979, 1989, 2000, 1968, 2014; minima 2008, 1996, 1986, 1964, 1976",
+   "C": "Period about 11 years (combined 11.25); maxima 1979, 1989, 2000, 1968, 2014; minima 2008, 1996, 1986, 1964, 1976"
+  },
+  "error": null
+ },
+ "astronomy:5": {
+  "groups": [
+   [
+    "A"
+   ],
+   [
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "No answer; cannot run analysis without skifield, asks user to choose",
+   "B": "2 major altitude changes",
+   "C": "2 major altitude changes"
+  },
+  "error": null
+ },
+ "astronomy:6": {
+  "groups": [
+   [
+    "A",
+    "C"
+   ],
+   [
+    "B"
+   ]
+  ],
+  "final": {
+   "A": "(-0.0193, 0.0020) km/day, positive = decay",
+   "B": "(0.01928, -0.00197) km/day, signed da/dt",
+   "C": "(-0.0193, 0.0020) km/day, positive = decay"
+  },
+  "error": null
+ },
+ "astronomy:7": {
+  "groups": [
+   [
+    "A"
+   ],
+   [
+    "B"
+   ],
+   [
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "RMSE about 9.1e-12 kg/m\u00b3",
+   "B": "RMSE about 7.6e-13 kg/m\u00b3",
+   "C": "RMSE about 5.48e-12 kg/m\u00b3"
+  },
+  "error": null
+ },
+ "astronomy:8": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "[5.768e-07, 4.531e-07]",
+   "B": "[5.768e-07, 4.531e-07]",
+   "C": "[5.768e-07, 4.531e-07]"
+  },
+  "error": null
+ },
+ "astronomy:9": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "24 hours",
+   "B": "24 hours",
+   "C": "24 hours"
+  },
+  "error": null
+ },
+ "astronomy:10": {
+  "groups": [
+   [
+    "A"
+   ],
+   [
+    "B"
+   ],
+   [
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Proton_flux_>30_Mev: -0.193",
+   "B": "RMS_BY_GSE_nT: 0.091",
+   "C": "Proton_flux_>30_Mev: 0.110"
+  },
+  "error": null
+ },
+ "astronomy:11": {
+  "groups": [
+   [
+    "A"
+   ],
+   [
+    "B"
+   ],
+   [
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Overall 2024 RMSE 4.65e-13 kg/m\u00b3",
+   "B": "Overall 2024 RMSE 4.69e-13 kg/m\u00b3",
+   "C": "Overall 2024 RMSE 4.64e-13 kg/m\u00b3"
+  },
+  "error": null
+ },
+ "astronomy:12": {
+  "groups": [
+   [
+    "A"
+   ],
+   [
+    "B"
+   ],
+   [
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "No final answer; asks for the missing geopotential field",
+   "B": "No final answer; gives 4,344,495.87 J/kg as altitude-only reference, not the requested answer",
+   "C": "No final answer; asks for geopotential data, mentions about 4.38 MJ/kg only as conditional"
+  },
+  "error": null
+ },
+ "biomedical:1": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Spearman correlation 0.4765",
+   "B": "Spearman correlation 0.4765",
+   "C": "Spearman correlation 0.4765"
+  },
+  "error": null
+ },
+ "biomedical:2": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "68.5 years",
+   "B": "68.5 years",
+   "C": "68.5 years"
+  },
+  "error": null
+ },
+ "biomedical:3": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "60 years old",
+   "B": "60 years old",
+   "C": "60 years old"
+  },
+  "error": null
+ },
+ "biomedical:4": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "FIGO grade 2",
+   "B": "FIGO grade 2",
+   "C": "FIGO grade 2"
+  },
+  "error": null
+ },
+ "biomedical:5": {
+  "groups": [
+   [
+    "A",
+    "C"
+   ],
+   [
+    "B"
+   ]
+  ],
+  "final": {
+   "A": "median 2.6563",
+   "B": "median 2.4241",
+   "C": "median 2.6563"
+  },
+  "error": null
+ },
+ "biomedical:6": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "IA (11 samples)",
+   "B": "IA (11 of 24 patients)",
+   "C": "IA (11 of 24 samples)"
+  },
+  "error": null
+ },
+ "biomedical:7": {
+  "groups": [
+   [
+    "A",
+    "B"
+   ],
+   [
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "16 significant genes",
+   "B": "16 significant genes",
+   "C": "15 significant genes"
+  },
+  "error": null
+ },
+ "biomedical:8": {
+  "groups": [
+   [
+    "B",
+    "C"
+   ],
+   [
+    "A"
+   ]
+  ],
+  "final": {
+   "A": "CDK12 and SMARCA4 (gene-level from hyperactivated.csv)",
+   "B": "Four sites: EML4-S151, KMT2A-S3530, SMARCA4-S1484, EPRS-S886",
+   "C": "Four sites: EPRS-S886, SMARCA4-S1484, KMT2A-S3530, EML4-S151"
+  },
+  "error": null
+ },
+ "biomedical:9": {
+  "groups": [
+   [
+    "A",
+    "C"
+   ],
+   [
+    "B"
+   ]
+  ],
+  "final": {
+   "A": "about -0.35 (CBX3 lower; phospho-site table)",
+   "B": "about -0.30 (protein-level table, -0.301)",
+   "C": "about -0.35 (phospho-site table, -0.350)"
+  },
+  "error": null
+ },
+ "environment:1": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "4.796%",
+   "B": "4.796%",
+   "C": "About 4.796%"
+  },
+  "error": null
+ },
+ "environment:2": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "2003, 2011, 2015, 2018, 2020, 2021, 2022, 2023",
+   "B": "2003, 2011, 2015, 2018, 2020, 2021, 2022, 2023",
+   "C": "2003, 2011, 2015, 2018, 2020, 2021, 2022, 2023"
+  },
+  "error": null
+ },
+ "environment:3": {
+  "groups": [
+   [
+    "A",
+    "C"
+   ],
+   [
+    "B"
+   ]
+  ],
+  "final": {
+   "A": "3 beaches",
+   "B": "267 beaches",
+   "C": "3 beaches (Malibu, Tenean, Wollaston)"
+  },
+  "error": null
+ },
+ "environment:4": {
+  "groups": [
+   [
+    "A"
+   ],
+   [
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "73%",
+   "B": "86%",
+   "C": "86%"
+  },
+  "error": null
+ },
+ "environment:5": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Ashburnham (11.08 inches)",
+   "B": "Ashburnham (11.08 inches)",
+   "C": "Ashburnham (11.08 inches)"
+  },
+  "error": null
+ },
+ "environment:6": {
+  "groups": [
+   [
+    "A",
+    "B"
+   ],
+   [
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "5.14%",
+   "B": "5.14%",
+   "C": "0.05"
+  },
+  "error": null
+ },
+ "environment:7": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "0.11 (about 10.87 percentage points)",
+   "B": "0.11 (about 15.12% vs. 4.25%)",
+   "C": "0.11 (about 10.87 percentage points)"
+  },
+  "error": null
+ },
+ "environment:8": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "54.03%",
+   "B": "54.03%",
+   "C": "54.03%"
+  },
+  "error": null
+ },
+ "environment:9": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "City Point, Pleasure Bay, and Castle Island beaches",
+   "B": "City Point, Pleasure Bay, and Castle Island beaches",
+   "C": "City Point, Pleasure Bay, and Castle Island beaches"
+  },
+  "error": null
+ },
+ "environment:10": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Pearson correlation 0.206 (Wollaston Beach, pooled site-day)",
+   "B": "Pearson correlation 0.206 (Wollaston Beach, pooled site-day)",
+   "C": "Pearson correlation 0.206 (Wollaston Beach, pooled site-day)"
+  },
+  "error": null
+ },
+ "environment:11": {
+  "groups": [
+   [
+    "A",
+    "B"
+   ],
+   [
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "0.37 inches",
+   "B": "0.37 inches",
+   "C": "0.36 inches"
+  },
+  "error": null
+ },
+ "environment:12": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Wollaston Beach (129 failing samples)",
+   "B": "Wollaston Beach (Quincy), 129 failing samples",
+   "C": "Wollaston Beach (Quincy), 129 failing samples"
+  },
+  "error": null
+ },
+ "environment:13": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "11 days",
+   "B": "11 days",
+   "C": "11 days"
+  },
+  "error": null
+ },
+ "environment:14": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Marine",
+   "B": "Marine",
+   "C": "Marine"
+  },
+  "error": null
+ },
+ "environment:15": {
+  "groups": [
+   [
+    "B",
+    "C"
+   ],
+   [
+    "A"
+   ]
+  ],
+  "final": {
+   "A": "Damon Pond Beach (DCR), about 39.3%",
+   "B": "Damon Pond Beach (DCR), about 58.1%",
+   "C": "Damon Pond Beach (DCR) in Ashby, about 58%"
+  },
+  "error": null
+ },
+ "environment:16": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "75 marine beaches",
+   "B": "75 marine beaches",
+   "C": "75 marine beaches"
+  },
+  "error": null
+ },
+ "environment:17": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "47.37%",
+   "B": "47.37%",
+   "C": "47.37%"
+  },
+  "error": null
+ },
+ "environment:18": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "False",
+   "B": "False",
+   "C": "False"
+  },
+  "error": null
+ },
+ "environment:19": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "False (different years: 2021 vs 2006)",
+   "B": "False (different years: 2006 vs 2021/2023)",
+   "C": "False (different years: 2021 vs 2006)"
+  },
+  "error": null
+ },
+ "environment:20": {
+  "groups": [
+   [
+    "A",
+    "C"
+   ],
+   [
+    "B"
+   ]
+  ],
+  "final": {
+   "A": "Bucks Creek, Pleasant Street, Schoolhouse Pond",
+   "B": "Bucks Creek, Pleasant Street, Forest Street",
+   "C": "Bucks Creek, Pleasant Street, Schoolhouse Pond"
+  },
+  "error": null
+ },
+ "legal:1": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "12751.9643",
+   "B": "12751.9643",
+   "C": "12751.9643"
+  },
+  "error": null
+ },
+ "legal:2": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Miami-Fort Lauderdale-West Palm Beach, FL (~869.5 per 100,000)",
+   "B": "Miami-Fort Lauderdale-West Palm Beach, FL (~869.5 per 100,000)",
+   "C": "Miami-Fort Lauderdale-West Palm Beach, FL (~869.5 per 100,000)"
+  },
+  "error": null
+ },
+ "legal:3": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "13.1628",
+   "B": "13.1628",
+   "C": "13.1628"
+  },
+  "error": null
+ },
+ "legal:4": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "2,111,635 web fraud reports",
+   "B": "2,111,635 web fraud reports",
+   "C": "2,111,635 web fraud reports"
+  },
+  "error": null
+ },
+ "legal:5": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "5,435 million dollars",
+   "B": "5,435 million dollars",
+   "C": "5,435 million dollars"
+  },
+  "error": null
+ },
+ "legal:6": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "1.1413",
+   "B": "1.1413",
+   "C": "1.1413"
+  },
+  "error": null
+ },
+ "legal:7": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Bank Account (+27.8%, 89,684 to 114,608)",
+   "B": "Bank Account (+27.8%, 89,684 to 114,608)",
+   "C": "Bank Account (+27.8%, 89,684 to 114,608)"
+  },
+  "error": null
+ },
+ "legal:8": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "True",
+   "B": "True",
+   "C": "True"
+  },
+  "error": null
+ },
+ "legal:9": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "2002",
+   "B": "2002",
+   "C": "2002"
+  },
+  "error": null
+ },
+ "legal:10": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "2010, 2011, 2012, 2013, 2014, 2019",
+   "B": "2010, 2011, 2012, 2013, 2014, 2019",
+   "C": "2010, 2011, 2012, 2013, 2014, 2019"
+  },
+  "error": null
+ },
+ "legal:11": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "No",
+   "B": "No",
+   "C": "No"
+  },
+  "error": null
+ },
+ "legal:12": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "3 categories",
+   "B": "3 categories",
+   "C": "3 categories"
+  },
+  "error": null
+ },
+ "legal:13": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "ratio 1097.47",
+   "B": "ratio 1097.47",
+   "C": "ratio about 1097.47"
+  },
+  "error": null
+ },
+ "legal:14": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Boston 19,929; Providence 5,422; Hartford 2,613; Bridgeport 2,571; Worcester 2,561",
+   "B": "Boston 19,929; Providence 5,422; Hartford 2,613; Bridgeport 2,571; Worcester 2,561",
+   "C": "Boston 19,929; Providence 5,422; Hartford 2,613; Bridgeport 2,571; Worcester 2,561"
+  },
+  "error": null
+ },
+ "legal:15": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "243,377 identity theft reports",
+   "B": "243,377 identity theft reports",
+   "C": "243,377 identity theft reports"
+  },
+  "error": null
+ },
+ "legal:16": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "California",
+   "B": "California",
+   "C": "California"
+  },
+  "error": null
+ },
+ "legal:17": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "32,587 Auto Related reports",
+   "B": "32,587 Auto Related reports",
+   "C": "32,587 Auto Related reports"
+  },
+  "error": null
+ },
+ "legal:18": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "About 126,000 reports",
+   "B": "About 126,000 reports",
+   "C": "About 126,000 reports"
+  },
+  "error": null
+ },
+ "legal:19": {
+  "groups": [
+   [
+    "A",
+    "B"
+   ],
+   [
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "0.523",
+   "B": "0.523",
+   "C": "0.199"
+  },
+  "error": null
+ },
+ "legal:20": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "38",
+   "B": "38",
+   "C": "38"
+  },
+  "error": null
+ },
+ "legal:21": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "13,596 identity theft reports",
+   "B": "13,596 identity theft reports",
+   "C": "13,596 identity theft reports"
+  },
+  "error": null
+ },
+ "legal:22": {
+  "groups": [
+   [
+    "A",
+    "C"
+   ],
+   [
+    "B"
+   ]
+  ],
+  "final": {
+   "A": "0.0097",
+   "B": "0.0555",
+   "C": "0.0097"
+  },
+  "error": null
+ },
+ "legal:23": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "District of Columbia (about 2,989 per 100K combined)",
+   "B": "District of Columbia (about 2,989 per 100K combined)",
+   "C": "District of Columbia (2,509 per 100K)"
+  },
+  "error": null
+ },
+ "legal:24": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Los Angeles-Long Beach-Anaheim, CA MSA (71,624)",
+   "B": "Los Angeles-Long Beach-Anaheim, CA MSA (71,624)",
+   "C": "Los Angeles-Long Beach-Anaheim, CA MSA (71,624)"
+  },
+  "error": null
+ },
+ "legal:25": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "U.S. Space Force, $1,300",
+   "B": "U.S. Space Force, $1,300",
+   "C": "U.S. Space Force, $1,300"
+  },
+  "error": null
+ },
+ "legal:26": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Arizona, California, Massachusetts, Ohio, Oklahoma, Rhode Island",
+   "B": "Arizona, California, Massachusetts, Ohio, Oklahoma, Rhode Island",
+   "C": "Arizona, California, Massachusetts, Ohio, Oklahoma, Rhode Island"
+  },
+  "error": null
+ },
+ "legal:27": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "27 states",
+   "B": "27 states",
+   "C": "27 states"
+  },
+  "error": null
+ },
+ "legal:28": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Yes",
+   "B": "Yes",
+   "C": "Yes"
+  },
+  "error": null
+ },
+ "legal:29": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Atlanta-Sandy Springs-Roswell, GA (about 73.4%)",
+   "B": "Atlanta-Sandy Springs-Roswell, GA (about 73.4%)",
+   "C": "Atlanta-Sandy Springs-Roswell, GA (73.43%)"
+  },
+  "error": null
+ },
+ "legal:30": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "No",
+   "B": "No",
+   "C": "No"
+  },
+  "error": null
+ },
+ "wildfire:1": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "June-August 2015, 7,805,421 acres",
+   "B": "June-August 2015, 7,805,421 acres",
+   "C": "June-August 2015, 7,805,421 acres"
+  },
+  "error": null
+ },
+ "wildfire:2": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "EACC",
+   "B": "EACC",
+   "C": "EACC"
+  },
+  "error": null
+ },
+ "wildfire:3": {
+  "groups": [
+   [
+    "A",
+    "B"
+   ],
+   [
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "California and Nevada tie at 5 GACCs each",
+   "B": "California and Nevada tie at 5 GACCs each",
+   "C": "No answer (empty)"
+  },
+  "error": null
+ },
+ "wildfire:4": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "2023, $2,065.10 per acre",
+   "B": "2023, about $2,065.10 per acre",
+   "C": "2023, $2,065.10 per acre"
+  },
+  "error": null
+ },
+ "wildfire:5": {
+  "groups": [
+   [
+    "A"
+   ],
+   [
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "-71,072 (NOAA fewer)",
+   "B": "-1,039 (NOAA fewer)",
+   "C": "-1,039 (NOAA fewer)"
+  },
+  "error": null
+ },
+ "wildfire:6": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "0.519",
+   "B": "0.519",
+   "C": "0.519"
+  },
+  "error": null
+ },
+ "wildfire:7": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Northwest, 2020",
+   "B": "Northwest, 2020",
+   "C": "Northwest, 2020"
+  },
+  "error": null
+ },
+ "wildfire:8": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Lightning",
+   "B": "Lightning",
+   "C": "Lightning"
+  },
+  "error": null
+ },
+ "wildfire:9": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "-0.0053",
+   "B": "-0.0053",
+   "C": "-0.0053"
+  },
+  "error": null
+ },
+ "wildfire:10": {
+  "groups": [
+   [
+    "A",
+    "C"
+   ],
+   [
+    "B"
+   ]
+  ],
+  "final": {
+   "A": "Republican",
+   "B": "Democratic",
+   "C": "Republican"
+  },
+  "error": null
+ },
+ "wildfire:11": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Wyoming, about 1.06 acres per person",
+   "B": "Wyoming, about 1.06 acres per resident",
+   "C": "Wyoming, about 1.06 acres per person"
+  },
+  "error": null
+ },
+ "wildfire:12": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "No",
+   "B": "No",
+   "C": "No"
+  },
+  "error": null
+ },
+ "wildfire:13": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "Great Basin Area (232 requests)",
+   "B": "Great Basin Area (232 requests)",
+   "C": "Great Basin Area (232 requests)"
+  },
+  "error": null
+ },
+ "wildfire:14": {
+  "groups": [
+   [
+    "B",
+    "C"
+   ],
+   [
+    "A"
+   ]
+  ],
+  "final": {
+   "A": "0.58",
+   "B": "0.64",
+   "C": "0.64"
+  },
+  "error": null
+ },
+ "wildfire:15": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "No",
+   "B": "No",
+   "C": "No"
+  },
+  "error": null
+ },
+ "wildfire:16": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "[6.326, 0.787]",
+   "B": "[6.326, 0.787]",
+   "C": "[6.3260, 0.7872]"
+  },
+  "error": null
+ },
+ "wildfire:17": {
+  "groups": [
+   [
+    "A",
+    "B"
+   ],
+   [
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "about 4,827 feet",
+   "B": "about 4,826 feet",
+   "C": "about 5,134 feet"
+  },
+  "error": null
+ },
+ "wildfire:18": {
+  "groups": [
+   [
+    "A",
+    "C"
+   ],
+   [
+    "B"
+   ]
+  ],
+  "final": {
+   "A": "Partly: suppression shortens fires but is linked to more buildings threatened, not fewer",
+   "B": "No: suppression is linked to longer fires and fewer buildings threatened",
+   "C": "Faster ending supported, but more buildings threatened, the opposite of the hypothesis"
+  },
+  "error": null
+ },
+ "wildfire:19": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "No final answer; cannot compute (gives rough 27.35% as non-requested measure)",
+   "B": "No final answer; cannot compute (gives rough 27.35% as non-requested measure)",
+   "C": "No final answer; cannot compute"
+  },
+  "error": null
+ },
+ "wildfire:20": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "4.65%",
+   "B": "4.65%",
+   "C": "4.65%"
+  },
+  "error": null
+ },
+ "wildfire:21": {
+  "groups": [
+   [
+    "A",
+    "B",
+    "C"
+   ]
+  ],
+  "final": {
+   "A": "No answer; needs Zillow file",
+   "B": "No answer; needs property value file",
+   "C": "No answer; needs Zillow file"
+  },
+  "error": null
+ }
+}
