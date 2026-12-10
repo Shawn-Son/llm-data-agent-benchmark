@@ -12,6 +12,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
+from ..final30.conditions import CODEX_SHELL_TOOLS   # Bash and the (provisional) Codex shell tool names
+
 SNIPPET = 400
 FIELD = {'date_filter': 'event_date_field', 'window': 'time_window', 'join': 'population', 'groupby': 'aggregate',
          'rank': 'ranking', 'filter': 'filters'}
@@ -80,11 +82,22 @@ def safe_read(work: Path, name: str) -> Optional[str]:
         return None
 
 
+def _command(tool_input: Any) -> Optional[str]:
+    """The shell text of a step: Claude's `command` string, or Codex's `command` / `cmd` (a string, or an argv list
+    such as ['bash', '-lc', text])."""
+    if not isinstance(tool_input, dict): return None
+    cmd = tool_input.get('command', tool_input.get('cmd'))
+    if isinstance(cmd, list) and cmd and all(isinstance(x, str) for x in cmd):
+        if len(cmd) >= 3 and cmd[-2] in ('-c', '-lc') and Path(cmd[0]).name in ('bash', 'sh', 'zsh'): return cmd[-1]
+        return ' '.join(cmd)
+    return cmd if isinstance(cmd, str) else None
+
+
 def step_text(hook_input: dict, work: Path, files: Optional[Dict[str, str]] = None) -> Optional[str]:
-    """Bash: the command plus the content of every `python X.py` target (from `files` when given, otherwise
-    read from `work`). Any other tool (Write/Edit included): None."""
-    if not isinstance(hook_input, dict) or hook_input.get('tool_name') != 'Bash': return None
-    cmd = (hook_input.get('tool_input') or {}).get('command')
+    """Bash (or a Codex shell tool, CODEX_SHELL_TOOLS): the command plus the content of every `python X.py` target
+    (from `files` when given, otherwise read from `work`). Any other tool (Write/Edit included): None."""
+    if not isinstance(hook_input, dict) or hook_input.get('tool_name') not in CODEX_SHELL_TOOLS: return None
+    cmd = _command(hook_input.get('tool_input'))
     if not isinstance(cmd, str): return None
     parts = [cmd]
     for name in dict.fromkeys(m.group(1) for m in _PY_RUN.finditer(cmd)):
@@ -603,6 +616,33 @@ def _shell_word(text: str, i: int) -> Tuple[str, int]:
     return ''.join(out), i
 
 
+def split_shell_chain(text: str) -> List[str]:
+    """The commands of a shell line chained with `&&`, `||`, `;`, `|` or a newline, split outside quotes ('...',
+    "..." with backslash escapes, $'...'); the separators are dropped. Unterminated quotes run to the end."""
+    out, buf, i, n = [], [], 0, len(text)
+    while i < n:
+        c = text[i]
+        if c == "'" or (c == '$' and i + 1 < n and text[i + 1] == "'"):
+            j = i + (2 if c == '$' else 1)
+            while j < n and text[j] != "'":
+                j += 2 if (c == '$' and text[j] == '\\') else 1
+            buf.append(text[i:j + 1]); i = j + 1
+        elif c == '"':
+            j = i + 1
+            while j < n and text[j] != '"':
+                j += 2 if text[j] == '\\' else 1
+            buf.append(text[i:j + 1]); i = j + 1
+        elif c == '\\' and i + 1 < n:
+            buf.append(text[i:i + 2]); i += 2
+        elif text.startswith(('&&', '||'), i) or c in ';|\n':
+            out.append(''.join(buf)); buf = []
+            i += 2 if text.startswith(('&&', '||'), i) else 1
+        else:
+            buf.append(c); i += 1
+    out.append(''.join(buf))
+    return [x for x in out if x.strip()]
+
+
 def _c_spans(segment: str) -> List[Tuple[str, int, int]]:
     out = []
     for m in _PY_C.finditer(segment):
@@ -635,18 +675,39 @@ def _py_ops(src: str) -> List[Op]:
     return _PyScan(src, tree).run()
 
 
+def _segments(text: str):
+    """(SQL chunks, Python sources) of each segment of a step's text, in the order extract_ops reads them."""
+    text = text.replace('\x00', '')
+    pieces = FILE_MARK.split(text)
+    segments = [(pieces[0], False)] + [(pieces[i + 1], True) for i in range(1, len(pieces) - 1, 2)]
+    for seg, is_file in segments:
+        sources, rest = _python_sources(seg, is_file)
+        # SQL in the shell text, in each command of a chained shell line, and inside each (unescaped) source
+        pieces_ = split_shell_chain(rest) if (rest and not is_file) else []
+        yield [c for c in [rest] + (pieces_ if len(pieces_) > 1 else []) + sources if c], sources
+
+
+def sql_statements(text: str) -> List[str]:
+    """Every SELECT / WITH statement of a step's text (the statements extract_ops reads), once each. Never raises."""
+    try:
+        if not isinstance(text, str) or not text.strip(): return []
+        out: List[str] = []
+        for chunks, _ in _segments(text):
+            for chunk in chunks:
+                for s, _tree in _sql_statements(chunk):
+                    if s not in out: out.append(s)
+        return out
+    except Exception:
+        return []
+
+
 def extract_ops(text: str) -> List[Op]:
     """Operations in a step's text, each mapped to one card field. Never raises."""
     try:
         if not isinstance(text, str) or not text.strip(): return []
-        text = text.replace('\x00', '')
-        pieces = FILE_MARK.split(text)
-        segments = [(pieces[0], False)] + [(pieces[i + 1], True) for i in range(1, len(pieces) - 1, 2)]
         ops: List[Op] = []
-        for seg, is_file in segments:
-            sources, rest = _python_sources(seg, is_file)
-            for chunk in [rest] + sources:          # SQL in the shell text and inside each (unescaped) source
-                if not chunk: continue
+        for chunks, sources in _segments(text):
+            for chunk in chunks:
                 for s, tree in _sql_statements(chunk):
                     try: ops += _sql_ops(s, tree)
                     except Exception: pass

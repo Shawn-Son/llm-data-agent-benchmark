@@ -1,0 +1,8 @@
+{"type": "thread.started", "thread_id": "019e0000-0000-7000-8000-000000000001"}
+{"type": "item.completed", "item": {"id": "item_0", "type": "error", "message": "Running without hook trust: --dangerously-bypass-hook-trust is set; hooks are not verified."}}
+{"type": "item.completed", "item": {"id": "item_1", "type": "error", "message": "Hooks from this project run without review because hook trust is bypassed."}}
+{"type": "turn.started"}
+{"type": "item.completed", "item": {"id": "item_3", "type": "command_execution", "command": "/bin/zsh -lc \"python3 - <<'PY'\nimport sqlite3\ncon=sqlite3.connect('sales.db')\nprint(con.execute(\\\"SELECT SUM(amount) FROM sales WHERE region = 'EU' AND year = 2023\\\").fetchall())\nPY\"", "aggregated_output": "[(42,)]\n", "exit_code": 0, "status": "completed"}}
+{"type": "item.completed", "item": {"id": "item_4", "type": "command_execution", "command": "/bin/zsh -lc 'ls'", "aggregated_output": "sales.db\n", "exit_code": 0, "status": "completed"}}
+{"type": "item.completed", "item": {"id": "item_9", "type": "agent_message", "text": "The total is 42."}}
+{"type": "turn.completed", "usage": {"input_tokens": 1000, "cached_input_tokens": 600, "output_tokens": 80, "reasoning_output_tokens": 20}}

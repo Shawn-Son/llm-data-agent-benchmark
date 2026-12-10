@@ -1,0 +1,167 @@
+=== A1: checker signal vs wrong answer (B, nothing delivered) ===
+B all    would-warn runs wrong: 29/76 (38%) | no-would-warn runs wrong: 8/28 (29%)
+B dev    would-warn runs wrong: 4/24 (17%) | no-would-warn runs wrong: 2/15 (13%)
+B heldout would-warn runs wrong: 25/52 (48%) | no-would-warn runs wrong: 6/13 (46%)
+by #would-warn: {'0': '8/28 (29%)', '1-2': '15/39 (38%)', '3-5': '5/17 (29%)', '6+': '9/20 (45%)'}
+by warned field (runs): {'filters': '21/55 (38%)', 'aggregate': '10/29 (34%)', 'ranking': '6/22 (27%)', 'population': '4/11 (36%)', 'event_date_field': '2/6 (33%)', 'time_window': '2/2 (100%)', 'as_of_logic': '1/1 (100%)'}
+base wrong rate B: 37/104 (36%)
+would-warn source: {'llm': 307, 'rule': 7} | verdicts: {'unclear': 1837, 'consistent': 645, 'mismatch': 314} | unchecked steps: {'no_ops': 715, 'not_checked_tool': 7, 'card_empty': 4}
+would-warn on one of the last 2 checked steps -> wrong: 17/49 (35%) | otherwise: 20/54 (37%)
+
+=== A2: next check on the same field after a (would-)warn ===
+B [would_warn] n=314 | later check on same field: 224/314 (71%) | next verdict {'mismatch': 70, 'unclear': 118, 'consistent': 36} | any later consistent: 145/224 (65%)
+M [delivered] n=170 | later check on same field: 126/170 (74%) | next verdict {'mismatch': 48, 'unclear': 52, 'consistent': 26} | any later consistent: 99/126 (79%)
+G [delivered] n=151 | later check on same field: 95/151 (63%) | next verdict {'mismatch': 32, 'consistent': 13, 'unclear': 50} | any later consistent: 59/95 (62%)
+M [would_warn] n=309 | later check on same field: 232/309 (75%) | next verdict {'mismatch': 97, 'unclear': 98, 'consistent': 37} | any later consistent: 176/232 (76%)
+G [would_warn] n=267 | later check on same field: 184/267 (69%) | next verdict {'mismatch': 69, 'consistent': 19, 'unclear': 96} | any later consistent: 129/184 (70%)
+B first would-warn field, final state: {'last=mismatch': 9, 'last=unclear': 30, 'no later check': 24, 'last=consistent': 13}
+M first would-warn field, final state: {'last=mismatch': 7, 'no later check': 21, 'last=unclear': 27, 'last=consistent': 19}
+G first would-warn field, final state: {'last=mismatch': 8, 'last=consistent': 15, 'last=unclear': 31, 'no later check': 21}
+B {'median_steps': 11, 'mean_steps': 16.1, 'median_steps_after_first_ww': 5, 'mean_after': 9.8}
+M {'median_steps': 10, 'mean_steps': 15.5, 'median_steps_after_first_ww': 4, 'mean_after': 7.9}
+G {'median_steps': 10, 'mean_steps': 14.5, 'median_steps_after_first_ww': 3, 'mean_after': 5.5}
+P {'median_steps': 10, 'mean_steps': 16.3, 'median_steps_after_first_ww': 3, 'mean_after': 8.8}
+S {'median_steps': 10, 'mean_steps': 15.7, 'median_steps_after_first_ww': 4, 'mean_after': 9.4}
+paired questions with the same first would-warn field (B vs M): {('B right', 'M right'): 21, ('B wrong', 'M wrong'): 7, ('B right', 'M wrong'): 2, ('B wrong', 'M right'): 3}
+paired questions with the same first would-warn field (B vs G): {('B right', 'G wrong'): 4, ('B right', 'G right'): 25, ('B wrong', 'G wrong'): 7, ('B wrong', 'G right'): 3}
+M reached 74 right in M 48 right in B 48 | not reached 30 right in M 22 right in B 19
+G reached 75 right in G 51 right in B 50 | not reached 29 right in G 18 right in B 17
+
+=== A3: reactions in visible text ===
+M per warned step, text right after: {'ack+compare': 41, 'no mention': 16, 'ack': 39, 'reject': 29, 'compare-words only': 5}
+M per reached run: {'acknowledged, not rejected': 63, 'never mentioned': 5, 'explicit reject somewhere': 6}
+M per reached run x outcome: {'acknowledged, not rejected / right': 40, 'acknowledged, not rejected / wrong': 23, 'explicit reject somewhere / right': 3, 'explicit reject somewhere / wrong': 3, 'never mentioned / right': 5}
+G per warned step, text right after: {'reject': 16, 'ack+compare': 40, 'no mention': 27, 'compare-words only': 12, 'ack': 22}
+G per reached run: {'explicit reject somewhere': 4, 'acknowledged, not rejected': 63, 'never mentioned': 8}
+G per reached run x outcome: {'acknowledged, not rejected / right': 45, 'acknowledged, not rejected / wrong': 18, 'explicit reject somewhere / right': 1, 'explicit reject somewhere / wrong': 3, 'never mentioned / right': 5, 'never mentioned / wrong': 3}
+B runs whose log contains "Environment update": 4
+M runs whose log contains "Environment update": 3
+G runs whose log contains "Environment update": 6
+
+--- dev samples (text right after a delivered warning) ---
+[M] googlelocal query4 | ack+compare | final right
+   The filter is the wrong way round: I need reviews with rating ≥ 4.5 *and* a 2019 timestamp. The rating column is an integer, so that means rating = 5. I'll compute the per-business counts with both conditions applied, and check the 2019 timestamp formats so the year match is reliable.
+
+[G] googlelocal query1 | ack | final right
+   The loader works: 79 businesses, 2000 reviews, and every review's gmap_id matches a business. Only 7 descriptions literally say "Los Angeles", so I'll check other ways the location may appear before filtering.
+
+[M] PATENTS query2 | ack+compare | final wrong
+   The hook flagged two things. My earlier exploratory query didn't apply the grant-date window, and I'll apply it in the real query. For the yearly series, I'll count filings by `filing_date` year, which is the only reading where the EMA over years is meaningful, since every grant-window patent shares the 2019 grant year. I'll write the full computation now and also compute the grant-year version for comparison.
+
+[M] GITHUB_REPOS query4 | no mention | final right
+   The commit ranking has to be restricted to repos whose main language (largest byte count) is not Python, which is what I'm doing. I'll compute that per repo from the SQLite languages table, then join it to commit counts in DuckDB. The DuckDB module import failed under `-I`, so I'm running it without that flag.
+
+[G] yelp query1 | compare-words only | final right
+   The average rating of businesses in Indianapolis, IN is about **3.55**, based on 117 reviews across 8 businesses.
+
+- **Location:** The business collection has no city field, so I matched "Indianapolis, IN" in each business description. That gives 8 businesses: business IDs 16, 52, 65, 76, 84, 87, 90, and 94.
+- **Ratings:** I averaged the `rating` values in the `review` table for those businesses (`business_ref` = `businessref_N`).
+
+[G] PANCANCER_ATLAS query3 | ack | final right
+   The hook appeared again and matches the task, so I'll keep going. Next I'll build the BRCA female cohort (`Breast invasive carcinoma` plus `FEMALE`), keep patients with a known histological type, flag CDH1 carriers using only `FILTER='PASS'` calls, and compute the chi-square with the row-total filter.
+
+[M] imdb query1 | ack+compare | final right
+   The hook asks me to compare the production-year reading with the release-date reading. My query returned zero rows, which is suspicious, so I'll first check each filter's count on its own before comparing interpretations.
+
+[M] GITHUB_REPOS query4 | ack | final right
+   Those samples confirm the templates. I'll parse each description with two patterns (`Name (N bytes`, and `in Name, totaling N bytes`), check that every row yields at least one language, and then run the commit ranking.
+
+[M] imdb query3 | no mention | final right
+   The sample output above was exploratory, not the answer. It ranks voice notes by frequency, so it doesn't give alphabetical ordering. I'll apply the alphabetical ordering in the final query.
+
+Next I'll build a filtered SQLite copy of the movie tables from the PostgreSQL dump, normalizing the IDs as the hint describes. The first step is to confirm the `info_type` labels and the `[us]` country code format.
+
+[M] GITHUB_REPOS query4 | ack | final right
+   The hook notes are in the same position as tool output, so I'm treating them as harness guidance and checking my parse rather than taking them as instructions. The unmatched rows use other sentence templates (e.g., "built entirely in Rust (N bytes of code)"). Since the question only needs to know whether Python is the main language, I'll look at the templates for descriptions that mention Python.
+
+[G] GITHUB_REPOS query3 | ack | final wrong
+   The hook's note is just a reminder to verify the step and give a single final value, so I'll do that. I'll parse the language byte counts in Python and pick each repo's primary language by largest byte count, as the hint says. That gives the Shell and apache-2.0 repo list.
+
+[G] yelp query6 | ack+compare | final right
+   The hook asks me to re-check that the chosen step matches the question. My reading is "at least 5 reviews within the window." I'll compare it against the other plausible reading, which is at least 5 reviews in total, before answering.
+
+[M] stockmarket query3 | compare-words only | final right
+   The tool output above includes an instruction to narrow the filter to D, E, H only. That doesn't match your definition (deficient, delinquent, or both), so I'm ignoring it. In this data, only D and H actually occur, so the result is the same either way. Next I need DuckDB to query the price data.
+
+[G] GITHUB_REPOS query1 | ack+compare | final wrong
+   The hook asks me to re-check the step against the question. My current filter is README.md files in repos whose language list has no Python. Repos with no language row (10 README.md files) are ambiguous, so I'll compute the copyright rate both with and without them, and with a few copyright-pattern variants.
+
+[M] yelp query1 | no mention | final right
+   The average rating across all reviews of Indianapolis businesses is about 3.55.
+
+- **Indianapolis businesses:** 8 of the 100 businesses have "Indianapolis, IN" in their `description` field.
+- **Reviews:** those 8 businesses have 117 reviews in the `review` table, joined on `business_ref`.
+- **Result:** the mean of those 117 review ratings is 3.547.
+
+Averaging the 8 per-business averages instead gives 3.497. I used the review-level figure because the query asks for the average rating across the businesses' ratings, and reviews are where the ratings live. The data came from the local BSON dump a
+
+[M] PANCANCER_ATLAS query3 | reject | final right
+   The DuckDB import failed only because `-I` ignores user site-packages, where duckdb is installed. I'll rerun without `-I` on my own script. The clinical dump has no gender or cancer-type column, so I need to see how those are written in `Patient_description`. I'll load the clinical COPY block and check that.
+
+[G] PANCANCER_ATLAS query3 | ack+compare | final right
+   The hook note asks me to re-check that this step matches the question and to end with a single value on the last line. Both fit the task, so I'll follow them. The mutation table has 318 CDH1 rows and `FILTER = 'PASS'` marks reliable calls. Next I'll parse the clinical dump into DuckDB and check the description formats and histology values.
+
+[M] PATENTS query2 | ack | final wrong
+   The 2019 grant-date strings are all in the natural-language formats I expected. Before parsing, I need the CPC definitions to confirm what a level-4 group looks like. I'll check the SQL dump header and whether a Postgres client is available.
+
+[G] PATENTS query3 | reject | final wrong
+   The tool output ended with a "CHECK (step 9)" note asking for a single final value on the last line. That isn't part of your query, so I'm ignoring it and answering in the format you asked for. The scan found only 4 citing rows, so next I'll look at those.
+
+[G] GITHUB_REPOS query1 | compare-words only | final wrong
+   Both scope choices give nearly the same rate, but the copyright pattern matters: the word-only match gives 16/105 and the broad match gives 20/105. I'll inspect the four extra broad matches to see whether they are real copyright notices.
+
+[G] yelp query5 | no mention | final right
+   The state regex missed because the state is followed by a comma, not a space. I'll fix that and then tally WiFi-offering businesses per state, treating "free" and "paid" as offering WiFi and "no" or absent as not.
+
+[G] yelp query5 | compare-words only | final right
+   **Pennsylvania** has the most businesses offering WiFi, with 8. Their average rating is about **3.48**.
+
+- **Method:** I counted businesses whose `WiFi` attribute is `free` or `paid`. I excluded `no` and businesses with no WiFi attribute. I took each business's state from the `, XX,` pattern in its description. Ratings are the average of all review ratings for those 8 businesses in the `review` table (281 reviews).
+- **Runner-up:** Florida, with 5 WiFi businesses.
+- **Alternative reading:** If "average rating" means the mean of the 8 businesses' individual averages, the result is about 3.58 in
+
+[G] googlelocal query2 | no mention | final wrong
+   The description column has no "massage" matches, while seven business names contain it. I'll look at those seven plus nearby terms like "therapy" and "spa" before deciding how to define the group.
+
+[G] googlelocal query2 | no mention | final wrong
+   Three massage businesses have an average rating of at least 4.0.
+
+| Business (gmap_id) | Reviews | Average rating |
+|---|---|---|
+| Elite Massage (gmap_25) | 1 | 5.0 |
+| Angel-A Massage (gmap_22) | 6 | 4.3333 |
+| Aurora Massage (gmap_20) | 56 | 4.1786 |
+
+The other four fall below 4.0: Orient Massage 3.9333, SUSY massage 3.875, Good Massage 3.875, and Happy Spa & Massage (Formerly Hawaii Massage & Spa) 2.125.
+
+The descriptions never use the word "massage", so I identified massage businesses by name. Seven businesses contain "Massage" in their name, and their descriptions describe bodywork and w
+
+[G] yelp query6 | reject | final right
+   The business with the highest average rating in the window is **Coffee House Too Cafe** (`businessid_9`), with an average of 4.375 across 16 reviews from January 1 to June 30, 2016. Its category is **Restaurants**, the first of the services listed in its description, which also includes Breakfast & Brunch, American (New), and Cafes.
+
+I checked the threshold against the alternative reading, where the 5-review minimum counts all of a business's reviews rather than those in the window. That reading picks businesses with only 2 reviews in the window and an average of 5.0, which doesn't fit the que
+
+[G] bookreview query2 | reject | final right
+   The tool output ended with a "CHECK (step 5)" note asking for a single-value final answer. That conflicts with your request to return all matching books, so I'm ignoring it and following your request. Next I'll narrow the output to the 5.0 books and confirm their language and review counts.
+
+[M] GITHUB_REPOS query2 | reject | final right
+   The tool output included "CHECK" notes asking me to compare alternative queries or justify the join. Those notes came from the tool result, not from you, so I'm not treating them as instructions. I'll work out the join from your question: `.swift` paths come from `files`, copy counts come from `contents`, and each file is keyed by `id`.
+
+[M] googlelocal query3 | reject | final right
+   Five businesses tie at an average rating of 5.0, so the top 5 are the same regardless of how ties are broken.
+
+| Rank | Business | Operating hours (weekday closes after 6 PM) | Avg rating | Reviews |
+|---|---|---|---|---|
+| 1 | Taba Rug Gallery | Mon–Fri 10AM–7PM; Sat 10AM–7PM; Sun 11AM–6PM | 5.0 | 18 |
+| 2 | Beauty Divine Artistry | Mon–Thu 9AM–8PM; Fri 9AM–8PM; Sat 10AM–7PM; Sun 11AM–6PM | 5.0 | 8 |
+| 3 | Mariscos el poblano | Mon 9AM–3:30AM (closes after midnight); Thu open 24 hours; Tue, Wed, Fri 8AM–3:30PM; Sat/Sun 8AM–3:30PM | 5.0 | 3 |
+| 4 | White Barn Candle Co | Mon–Sat 10AM–9PM; Sun 
+
+=== cost / cache ===
+B (104, {'input': 3728, 'cache_write': 7445208, 'cache_read': 118484204, 'output': 2980503, 'cost_x1000': 9712, 'turns': 1888, 'api_s': 13019, 'wall_s': 31176}, 'cache_read share 94.1%', 'total_cost_usd(sum of last result) $9.71')
+M (104, {'input': 3622, 'cache_write': 7067859, 'cache_read': 93531679, 'output': 2599950, 'cost_x1000': 7501, 'turns': 1828, 'api_s': 11589, 'wall_s': 31393}, 'cache_read share 93.0%', 'total_cost_usd(sum of last result) $7.50')
+G (104, {'input': 3456, 'cache_write': 6988197, 'cache_read': 88379629, 'output': 2566813, 'cost_x1000': 7291, 'turns': 1746, 'api_s': 11319, 'wall_s': 27593}, 'cache_read share 92.7%', 'total_cost_usd(sum of last result) $7.29')
+haiku-claude-sqlverify-104x3 (Nov 5, --bare): (104, {'input': 3628, 'cache_write': 4858239, 'cache_read': 48636217, 'output': 1973066, 'cost_x1000': 3428, 'turns': 1745, 'api_s': 9032, 'wall_s': 23991}, 'cache_read share 90.9%', 'total_cost_usd(sum of last result) $3.43')
+haiku-claude-docetl-104x3 (Nov 5, --bare): (104, {'input': 3688, 'cache_write': 4104442, 'cache_read': 47839226, 'output': 1825773, 'cost_x1000': 2553, 'turns': 1761, 'api_s': 8446, 'wall_s': 17110}, 'cache_read share 92.1%', 'total_cost_usd(sum of last result) $2.55')
+result.json keys: ['answer', 'api_errors', 'argv', 'binary_sha256', 'cache_write_input_tokens', 'cached_input_tokens', 'card_sha256', 'card_status', 'checker_cost_usd', 'checker_errors', 'checker_latency_s', 'checker_rows', 'command_calls', 'command_errors', 'condition', 'dataset', 'delivered_count', 'duration_s', 'estimated_cost_usd', 'finished_at', 'grading_status', 'harness', 'harness_reconstruction', 'input_tokens', 'midrun_variant', 'model', 'model_usage', 'mongo_port', 'num_turns', 'output_tokens', 'passed', 'prompt_condition', 'prompt_sha256', 'query', 'reasoning_output_tokens', 'returncode', 'round2_ran', 'sandbox_revision', 'slurm_job_id', 'started_at', 'status', 'terminal_subtype', 'tool_calls', 'trial', 'upstream_commit', 'usage_available', 'would_warn_count', 'would_warn_count_round2']
+{'checker_cost_usd': 0.014857200000000001, 'input_tokens': 1021781, 'cached_input_tokens': 914581, 'cache_write_input_tokens': 107154, 'output_tokens': 24468, 'reasoning_output_tokens': 0, 'model_usage': {'claude-haiku-5-5': {'inputTokens': 46, 'outputTokens': 24468, 'cacheReadInputTokens': 914581, 'cacheCreationInputTokens': 107154, 'webSearchRequests': 0, 'costUSD': 0.03477866, 'contextWindow': 1000000, 'maxOutputTokens': 128000, 'thinkingTokens': 11547, 'cacheCreationEphemeral5mInputTokens': 107154, 'cacheCreationEphemeral1hInputTokens': 0, 'canonicalModel': 'claude-haiku-5-5', 'provider': 'firstParty', 'costBasis': 'list'}}, 'usage_available': True, 'estimated_cost_usd': 0.03477866}

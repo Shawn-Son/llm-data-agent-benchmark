@@ -25,6 +25,9 @@ from run import prompt, official_grade, stats, all_tasks, write, digest, PIN   #
 from report import generate
 
 CONDITIONS = ('B', 'M', 'G', 'P', 'S')
+CHECKER = int(os.environ.get('MIDRUN_CHECKER', '1'))   # 2: checker v2, the task prompt footer and separate output directories
+assert CHECKER in (1, 2), CHECKER
+TAG_PREFIX = {1: 'haiku-claude-midrun-', 2: 'haiku-claude-midrun2-'}
 VARIANTS = ('bare', 'simple', 'plain', 'a2', 'sp')   # bare: reference only (phase E); a2: --bare dropped, no reproduction flags
 RUN_VARIANTS = ('simple', 'plain', 'a2', 'sp')
 # sp: plain + the minimal-mode system prompt and tool set that --bare produced (phase E found that
@@ -81,8 +84,9 @@ def condition_map():
     return m
 
 
-def tag(c): return 'haiku-claude-midrun-' + code(c)
-def out_dir(c, n, pilot=False): return N.METHOD_ARTIFACTS / f'{tag(c)}-{"pilot" if pilot else "104x3"}' / f'trial{n}'
+def tag(c, checker=None): return TAG_PREFIX[checker or CHECKER] + code(c)
+def out_dir(c, n, pilot=False, checker=None):
+    return N.METHOD_ARTIFACTS / f'{tag(c, checker)}-{"pilot" if pilot else "104x3"}' / f'trial{n}'
 def equiv_root(): return N.METHOD_ARTIFACTS / 'haiku-claude-midrun-equivalence'
 def hook_path(): return PROJECT / 'dabcheck/midrun/hook.py'
 def default_port(job=None): return 27017 + int(job if job is not None else os.environ.get('SLURM_JOB_ID', '0')) % 1000 + 1
@@ -142,7 +146,7 @@ def _agent_command(work, home, answer):
 
 
 def midrun_dirs():
-    ds = [out_dir(c, k, p) for c in CONDITIONS for p in (False, True) for k in range(1, N.REPEATS + 1)]
+    ds = [out_dir(c, k, p, v) for v in TAG_PREFIX for c in CONDITIONS for p in (False, True) for k in range(1, N.REPEATS + 1)]
     return ds + [equiv_root() / v for v in VARIANTS]
 
 
@@ -155,6 +159,7 @@ def deny_paths():
 def hook_command(folder, condition, model, noop=False, round_=1):
     argv = [sys.executable, '-I', str(hook_path()), '--folder', str(folder), '--condition', condition, '--model', model]
     argv += (['--round', str(round_)] if round_ != 1 else []) + (['--noop'] if noop else [])
+    argv += ['--checker', '2'] if CHECKER == 2 else []
     return ' '.join(shlex.quote(x) for x in argv)
 
 
@@ -218,6 +223,20 @@ def port_from_sockets(sockets):
 
 # ------------------------------------------------------------------ services (copy of native104.services, port parameterised)
 
+def clean_dump_folder(folder):
+    """Claude Code leaves empty `.claude/.cc-writes` trackers in directories it is given (seen since Nov 3);
+    mongorestore treats a `.claude` folder in a dump folder as an invalid database name and fails. Remove only
+    `.claude` folders that hold nothing but empty directories; anything else is left and reported."""
+    removed, kept = [], []
+    for d in sorted(Path(folder).rglob('.claude')):
+        if not d.is_dir(): continue
+        if all(p.is_dir() and not any(p.iterdir()) for p in d.rglob('*')):
+            shutil.rmtree(d); removed.append(str(d))
+        else: kept.append(str(d))
+    if removed or kept: print('DUMP_CLEAN', json.dumps({'removed': removed, 'kept': kept}), flush=True)
+    return removed, kept
+
+
 def services_port(project, root, rt, port):
     sockname = f'mongodb-{port}.sock'
     rt.mkdir(parents=True, exist_ok=False); sock = rt / 'sockets'; sock.mkdir(mode=0o700)
@@ -239,6 +258,7 @@ def services_port(project, root, rt, port):
                 with (root / f'query_{ds}' / c['sql_file']).open('rb') as f: run(ps + ['-d', name], stdin=f, stdout=subprocess.DEVNULL)
                 run(ps + ['-d', name, '-c', 'GRANT USAGE ON SCHEMA public TO dab_readonly; GRANT SELECT ON ALL TABLES IN SCHEMA public TO dab_readonly;'])
             elif c['db_type'] == 'mongo':
+                clean_dump_folder(root / f'query_{ds}' / c['dump_folder'])
                 run(['singularity', 'exec', '--bind', str(rt) + ':' + str(rt), '--bind', str(root) + ':' + str(root) + ':ro', str(mongo),
                      'mongorestore', '--uri', 'mongodb://' + urllib.parse.quote(str(sock / sockname), safe=''), '--nsInclude', c['db_name'] + '.*', str(root / f'query_{ds}' / c['dump_folder'])])
         print('DATABASES_LOADED', ds, flush=True)
@@ -341,6 +361,15 @@ def prepare_verifier():
                            budget_usd=max(0.0, N.VERIFY_BUDGET - spent))
 
 
+def task_prompt(ds, q):
+    """The benchmark prompt; with checker v2 every condition also gets the footer that announces CHECK notes."""
+    source = prompt(N.ROOT, ds, q)
+    if CHECKER == 2:
+        from dabcheck.midrun.warn2 import FOOTER
+        source = source.rstrip('\n') + FOOTER
+    return source
+
+
 def run_task(c, ds, q, sockets, pf):
     """native104.one with the midrun card, hook, flags, P round 2 and S round 2."""
     assert STATE['condition'] == c and N.HARNESS == 'claude' and N.METHOD is None
@@ -354,7 +383,7 @@ def run_task(c, ds, q, sockets, pf):
         proxy, STATE['base_url'] = start_proxy(folder / 'requests.jsonl')
     try:
         work, home, env = N.setup(folder, ds, sockets)
-        source = prompt(N.ROOT, ds, q)
+        source = task_prompt(ds, q)
         (folder / 'prompt.txt').write_text(source)
         answer = work / 'answer.txt'
         cmd = N.agent_command(work, home, answer)
@@ -363,7 +392,7 @@ def run_task(c, ds, q, sockets, pf):
                   'binary_sha256': pf['binary_sha256'], 'prompt_sha256': digest(folder / 'prompt.txt'),
                   'status': 'running', 'passed': None, 'slurm_job_id': os.getenv('SLURM_JOB_ID'),
                   'started_at': datetime.datetime.now(datetime.timezone.utc).isoformat(),
-                  'midrun_variant': STATE['variant'], 'card_status': card_status, 'card_sha256': card_sha,
+                  'midrun_variant': STATE['variant'], 'checker_version': CHECKER, 'card_status': card_status, 'card_sha256': card_sha,
                   'mongo_port': STATE['port'] if sockets else None, 'argv': cmd}
         write(folder / 'manifest.json', record)
         key = N.KEYS['claude'].read_text().strip()
@@ -727,14 +756,15 @@ def sbatch_header(name, time_='08:00:00', cpus=SLURM['cpus'], mem=SLURM['mem']):
     return ('#!/bin/bash\n'f'#SBATCH --job-name={name}\n#SBATCH --account={SLURM["account"]}\n#SBATCH --partition={SLURM["partition"]}\n'
             f'#SBATCH --cpus-per-task={cpus}\n#SBATCH --mem={mem}\n#SBATCH --time={time_}\n'
             f'#SBATCH --output={PROJECT}/strict-status/{name}-%j.log\n'
-            f'set -euo pipefail\nmodule load python/3.12.1 singularity\ncd {PROJECT}\n')
+            f'set -euo pipefail\nmodule load python/3.12.1 singularity\ncd {PROJECT}\n'
+            + ('export MIDRUN_CHECKER=2\n' if CHECKER == 2 else ''))
 
 
 def write_scripts(trial, blocks, conditions, variant, pilot=None, parallel=3):
     """slurm/midrun-t{N}-data.sbatch, -b{i}.sbatch per block, -finalize.sbatch (pilot: one block, pilot finalize)."""
     py = 'strict/.venv/bin/python -u'
     (PROJECT / 'slurm').mkdir(parents=True, exist_ok=True); (PROJECT / 'strict-status').mkdir(exist_ok=True)
-    stem = f'midrun-t{trial}' + ('-pilot' if pilot else '')
+    stem = ('midrun2' if CHECKER == 2 else 'midrun') + f'-t{trial}' + ('-pilot' if pilot else '')
     conds = ','.join(conditions)
     scripts = [(f'{stem}-data', sbatch_header(f'{stem}-data', '02:00:00', 2, '8G') + f'{py} -m dabbench.data --upstream {N.ROOT} --download\n')]
     nblocks = 1 if pilot else blocks

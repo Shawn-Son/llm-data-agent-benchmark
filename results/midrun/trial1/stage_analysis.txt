@@ -1,0 +1,171 @@
+
+######## PART 1: per-question overview ########
+dataset q | B M G P S | steps B/M | M would-warn/delivered | M warned fields | B would-warn
+DEPS_DEV_V1           1 H | ----- | 9/10 | 5/3 | as_of_logic,filters | 6
+DEPS_DEV_V1           2 H | BM--- | 8/10 | 5/3 | aggregate,filters | 1
+GITHUB_REPOS          1 D | ----- | 11/13 | 9/3 | filters,population | 12
+GITHUB_REPOS          2 D | BMGPS | 9/9 | 10/3 | aggregate,filters | 4
+GITHUB_REPOS          3 D | BM-P- | 8/7 | 1/1 | filters | 8
+GITHUB_REPOS          4 D | BMGPS | 7/12 | 4/3 | filters,ranking | 0
+PANCANCER_ATLAS       1 D | ----- | 11/9 | 0/0 |  | 0
+PANCANCER_ATLAS       2 D | BMGPS | 7/14 | 5/3 | filters,ranking | 3
+PANCANCER_ATLAS       3 D | BMGPS | 9/7 | 2/2 | filters | 3
+PATENTS               1 D | BMGPS | 6/10 | 0/0 |  | 1
+PATENTS               2 D | B-G-S | 17/12 | 3/3 | aggregate,filters | 3
+PATENTS               3 D | -M-P- | 13/11 | 0/0 |  | 0
+agnews                1 H | BMGPS | 8/7 | 1/1 | ranking | 0
+agnews                2 H | ----- | 5/7 | 0/0 |  | 0
+agnews                3 H | ----- | 17/12 | 0/0 |  | 1
+agnews                4 H | BMGPS | 40/32 | 2/2 | aggregate,filters | 4
+bookreview            1 D | BMGPS | 7/8 | 2/2 | aggregate | 1
+bookreview            2 D | BMGPS | 8/9 | 2/2 | filters | 4
+bookreview            3 D | BMGPS | 6/5 | 0/0 |  | 0
+civic_unstructured    1 H | B-GPS | 25/13 | 2/2 | aggregate,filters | 1
+civic_unstructured    2 H | -MG-S | 25/17 | 2/2 | aggregate,filters | 1
+civic_unstructured    3 H | ----- | 47/24 | 2/2 | aggregate,time_window | 5
+civic_unstructured    4 H | ---PS | 31/32 | 1/1 | filters | 0
+civic_unstructured    5 H | ----- | 19/28 | 1/1 | time_window | 2
+civic_unstructured    6 H | ----S | 35/25 | 2/2 | filters | 2
+civic_unstructured    7 H | ----- | 21/24 | 0/0 |  | 1
+civic_unstructured    8 H | BMGPS | 14/17 | 0/0 |  | 1
+civic_unstructured    9 H | BMGPS | 29/19 | 3/3 | aggregate,filters | 1
+civic_unstructured   10 H | -M--- | 38/33 | 0/0 |  | 1
+crmarenapro           1 H | BMGPS | 10/11 | 0/0 |  | 0
+crmarenapro           2 H | ----S | 10/14 | 2/2 | filters | 2
+crmarenapro           3 H | BMGPS | 7/7 | 2/2 | filters | 5
+crmarenapro           4 H | BMGPS | 8/10 | 2/2 | filters | 4
+crmarenapro           5 H | BMGPS | 8/8 | 5/3 | aggregate,filters,population | 1
+crmarenapro           6 H | BMGPS | 9/13 | 2/2 | filters | 0
+crmarenapro           7 H | ---P- | 10/11 | 3/3 | filters | 2
+crmarenapro           8 H | BMGPS | 11/9 | 5/3 | aggregate,filters,time_window | 8
+crmarenapro           9 H | BMGPS | 7/7 | 1/1 | aggregate | 6
+crmarenapro          10 H | BMGPS | 17/12 | 2/2 | event_date_field,population | 0
+crmarenapro          11 H | BMGPS | 10/10 | 3/3 | filters,population | 4
+crmarenapro          12 H | --G-- | 10/8 | 2/1 | filters | 0
+crmarenapro          13 H | --GP- | 12/10 | 4/3 | filters,ranking | 2
+cve                   1 H | B-G-- | 74/10 | 0/0 |  | 16
+cve                   2 H | BMGPS | 36/20 | 14/3 | filters | 7
+cve                   3 H | ----- | 23/25 | 10/3 | filters | 7
+cve                   4 H | ----- | 51/33 | 2/2 | filters,ranking | 10
+cve                   5 H | -MGP- | 21/45 | 30/3 | filters,population | 11
+cve                   6 H | BMGPS | 36/56 | 17/3 | filters | 7
+cve                   7 H | ---PS | 20/59 | 19/3 | filters,ranking | 5
+cve                   8 H | ----- | 31/35 | 3/3 | filters,ranking | 0
+cve                   9 H | ---P- | 81/35 | 5/3 | aggregate,filters | 15
+cve                  10 H | B--P- | 31/43 | 7/3 | aggregate,filters,ranking | 2
+googlelocal           1 D | BMGPS | 8/5 | 0/0 |  | 1
+googlelocal           2 D | ----- | 5/6 | 0/0 |  | 4
+googlelocal           3 D | BM-PS | 7/6 | 1/1 | filters | 0
+googlelocal           4 D | BMGPS | 5/6 | 1/1 | filters | 0
+imdb                  1 D | BMGPS | 11/10 | 1/1 | event_date_field | 0
+imdb                  2 D | BMGPS | 5/23 | 0/0 |  | 0
+imdb                  3 D | -MGPS | 22/7 | 3/3 | filters,ranking | 3
+imdb                  4 D | BMGPS | 9/9 | 0/0 |  | 2
+imdb                  5 D | BMGPS | 6/8 | 9/3 | population | 0
+imdb                  6 D | BMG-- | 19/12 | 4/3 | filters | 9
+imdb                  7 D | -MGPS | 9/11 | 0/0 |  | 1
+imdb                  8 D | BM--S | 5/11 | 0/0 |  | 0
+imdb                  9 D | BMG-- | 11/12 | 0/0 |  | 0
+imdb                 10 D | B-GPS | 9/20 | 1/1 | filters | 1
+krama                 1 H | -MGPS | 27/37 | 2/2 | filters | 5
+krama                 2 H | BMGPS | 59/58 | 7/3 | filters,ranking | 5
+krama                 3 H | BMGPS | 28/54 | 7/3 | filters | 1
+krama                 4 H | BMGPS | 25/29 | 0/0 |  | 0
+krama                 5 H | BMGPS | 16/20 | 1/1 | ranking | 1
+krama                 6 H | BMGP- | 18/24 | 3/3 | filters | 2
+krama                 7 H | --GP- | 25/20 | 7/3 | filters | 6
+krama                 8 H | -M--S | 25/30 | 2/2 | filters | 1
+krama                 9 H | BMGPS | 24/21 | 0/0 |  | 0
+krama                10 H | BM-PS | 23/16 | 1/1 | filters | 2
+music_brainz_20k      1 H | ----S | 5/6 | 0/0 |  | 0
+music_brainz_20k      2 H | -MGPS | 8/5 | 0/0 |  | 0
+music_brainz_20k      3 H | BMGPS | 13/12 | 7/3 | aggregate,ranking | 6
+stockindex            1 H | BMGPS | 5/7 | 2/2 | aggregate,filters | 1
+stockindex            2 H | BMG-S | 6/11 | 5/3 | aggregate,filters | 0
+stockindex            3 H | BMGPS | 12/8 | 1/1 | ranking | 1
+stockmarket           1 D | BMG-S | 6/8 | 0/0 |  | 0
+stockmarket           2 D | BMGPS | 10/8 | 0/0 |  | 0
+stockmarket           3 D | BMGPS | 9/9 | 1/1 | filters | 1
+stockmarket           4 D | BMGPS | 8/13 | 2/2 | filters,ranking | 2
+stockmarket           5 D | BMGPS | 8/5 | 0/0 |  | 2
+usaspending           1 H | ----- | 22/28 | 2/2 | filters | 1
+usaspending           2 H | B---- | 27/28 | 2/2 | filters | 5
+usaspending           3 H | BMGPS | 11/6 | 3/3 | aggregate,filters,ranking | 1
+usaspending           4 H | ----- | 17/15 | 3/3 | ranking | 2
+usaspending           5 H | ---P- | 30/25 | 2/2 | filters | 7
+usaspending           6 H | ---P- | 7/5 | 0/0 |  | 1
+usaspending           7 H | BMGPS | 26/19 | 5/3 | aggregate,ranking | 8
+usaspending           8 H | --G-- | 17/22 | 2/2 | filters | 1
+usaspending           9 H | ----- | 26/18 | 2/2 | filters | 19
+usaspending          10 H | BMGPS | 16/11 | 4/3 | aggregate,filters,population | 17
+yelp                  1 D | BMGPS | 7/8 | 4/3 | aggregate,population | 2
+yelp                  2 D | BMGPS | 9/12 | 6/3 | aggregate,population,ranking | 3
+yelp                  3 D | BMGPS | 9/10 | 0/0 |  | 0
+yelp                  4 D | BM-PS | 11/15 | 0/0 |  | 2
+yelp                  5 D | BMGPS | 10/10 | 0/0 |  | 1
+yelp                  6 D | BMGPS | 9/7 | 0/0 |  | 0
+yelp                  7 D | BMGPS | 16/11 | 2/2 | event_date_field,ranking | 7
+B correct 67 median steps 11 median duration s 168 total cost 9.77
+M correct 70 median steps 12 median duration s 165 total cost 7.55
+G correct 69 median steps 11 median duration s 138 total cost 7.34
+P correct 72 median steps 18 median duration s 231 total cost 15.04
+S correct 70 median steps 13 median duration s 174 total cost 10.46
+M delivered count -> n, M right, B right: {0: [30, 22, 19], 1: [14, 10, 11], 2: [24, 14, 13], 3: [36, 24, 24]}
+reached questions B->M: {('B wrong', 'M wrong'): 21, ('B right', 'M right'): 43, ('B right', 'M wrong'): 5, ('B wrong', 'M right'): 5}
+reached, B wrong -> M right: ['civic_unstructured 2', 'cve 5', 'imdb 3', 'krama 1', 'krama 8']
+reached, B right -> M wrong: ['PATENTS 2', 'civic_unstructured 1', 'cve 10', 'imdb 10', 'usaspending 2']
+not reached, differ: ['PATENTS 3 M-only', 'civic_unstructured 10 M-only', 'cve 1 B-only', 'imdb 7 M-only', 'music_brainz_20k 2 M-only']
+
+######## PART 2: funnel ########
+=== STAGE FUNNEL (round 1) ===
+
+[B] steps=1676 | with ops (checked)=950/1676 (57%) | no ops=715
+    ops judged=2796 | consistent=645/2796 (23%) unclear=1837/2796 (66%) mismatch=314/2796 (11%) | op kinds={'filter': 2109, 'rank': 310, 'groupby': 195, 'join': 110, 'date_filter': 72}
+    errors: {'err_deadline': 6, 'err_op_cap': 32} | would-warn source={'llm': 307, 'rule': 7}
+    would-warn=314 -> delivered=0 | not delivered: duplicate of earlier (field,used)=2, after cap of 3=0, other=312
+    runs with delivery=0 | runs that hit the cap of 3=0 | runs with a would-warn on the last checked step=29
+    hook latency per checked step: median=5.2s p90=17.5s | per question total median=53s
+
+[M] steps=1609 | with ops (checked)=838/1609 (52%) | no ops=747
+    ops judged=2678 | consistent=580/2678 (22%) unclear=1789/2678 (67%) mismatch=309/2678 (12%) | op kinds={'filter': 2023, 'rank': 316, 'groupby': 179, 'join': 95, 'date_filter': 65}
+    errors: {'err_op_cap': 19, 'err_deadline': 5} | would-warn source={'rule': 8, 'llm': 301}
+    would-warn=309 -> delivered=170 | not delivered: duplicate of earlier (field,used)=8, after cap of 3=131, other=0
+    runs with delivery=74 | runs that hit the cap of 3=36 | runs with a would-warn on the last checked step=30
+    delivered position in run (step/total): median=0.78, in first half=47/170 (28%), in last 20%=76/170 (45%) | first delivery median=0.67
+    delivered by field={'filters': 103, 'aggregate': 24, 'ranking': 24, 'population': 12, 'time_window': 3, 'event_date_field': 3, 'as_of_logic': 1}
+    hook latency per checked step: median=5.9s p90=20.3s | per question total median=44s
+
+[G] steps=1507 | with ops (checked)=784/1507 (52%) | no ops=718
+    ops judged=2300 | consistent=494/2300 (21%) unclear=1539/2300 (67%) mismatch=267/2300 (12%) | op kinds={'filter': 1764, 'rank': 288, 'groupby': 140, 'date_filter': 55, 'join': 53}
+    errors: {'err_op_cap': 41, 'err_deadline': 13} | would-warn source={'rule': 10, 'llm': 257}
+    would-warn=267 -> delivered=151 | not delivered: duplicate of earlier (field,used)=3, after cap of 3=113, other=0
+    runs with delivery=75 | runs that hit the cap of 3=28 | runs with a would-warn on the last checked step=34
+    delivered position in run (step/total): median=0.84, in first half=29/151 (19%), in last 20%=79/151 (52%) | first delivery median=0.77
+    delivered by field={'filters': 100, 'ranking': 25, 'aggregate': 19, 'population': 3, 'time_window': 2, 'event_date_field': 2}
+    hook latency per checked step: median=5.5s p90=17.9s | per question total median=42s
+
+=== ANSWER SHAPE ===
+B answer chars median 1478 | last line <=60 chars 8/104 (8%)
+M answer chars median 1301 | last line <=60 chars 54/104 (52%)
+G answer chars median 1368 | last line <=60 chars 58/104 (56%)
+P answer chars median 1618 | last line <=60 chars 64/104 (62%)
+S answer chars median 1413 | last line <=60 chars 22/104 (21%)
+
+=== P (post-run delivery) ===
+round-1 correct over all 104 (a second baseline replicate): 69 | final correct: 72
+round 2 ran: 70 {('r1 wrong', 'final wrong'): 18, ('r1 right', 'final right'): 47, ('r1 wrong', 'final right'): 4, ('r1 right', 'final wrong'): 1} | no round 2: {'wrong': 13, 'right': 21}
+round-2 tool calls median: 11.0
+dev questions whose grade changed in round 2: []
+round-2 prompt adds (imdb q3, dev):  REVIEW OF A PREVIOUS ATTEMPT AT THIS QUESTION: An earlier session in this same working directory (its files are still here) gave this final answer: **Answer:** the alphabetically first actress is **"Aaron, Caroline"**, and the alphabetically first title is **"$9.99"**. I ran this against both databases. The people data is in the SQLite file, and the movie data is in the Postgres `movies_db`, which I reached through the read-only connection in the working directory's `connections.json`. The two were joined in Python on normalized numeric IDs. Filters applied: - **Actresses:** `name.gender = 'f'`, `role_type` = actress, and the person has at least one `aka_name` row. - **Voice credits:** `cast_info.note` is exactly one of `(voice)`, `(voice) (uncredited)`, `(voice: Japanese version)`, or `(voice: English version)`. - **Named character:** the credit links to a `char_name` with a non-empty name. - **Titles:** `production_year > 2000`, at least one `movie_companies` link to a `company_name` with country code `[us]`, and at least one `movie_info` row of type "release dates". That leaves 27,586 credit rows across 3,203 actresses and 7,536 titles. Assumptions and caveats: - I matched the four voice note strings exactly. Variants such as `(voice: English version) (uncredited)` are excluded. A looser `LIKE` match could change the result. - "Alphabetically first" uses plain ASCII ordering. A locale-aware collation might rank punctuation-led titles like `$9.99` differently. A checker re
+
+=== S (sqlverify bridge) ===
+verify.json keys: ['sql_found', 'sql_single_database', 'candidates', 'selection', 'queries_checked', 'any_rejected', 'checks', 'usage', 'cost_usd']
+sample: {"sql_found": 15, "sql_single_database": 10, "candidates": 8, "selection": [{"sql": "select count(*), count(distinct Name), count(distinct System) from packageinfo", "database": "package_database", "answer_query": false}, {"sql": "select System, Name, Version, VersionInfo, UpstreamPublishedAt from packageinfo where Name='leaflet' limit 10", "database": "package_database", "answer_query": false}, {"sql": "select System,count(*) from packageinfo group by System", "database": "package_database", "answer_query": false}, {"sql": "select Name, Version, VersionInfo, UpstreamPublishedAt from packageinfo where Name in ('leaflet", "database": "package_database", "answer_query": false}, {"sql": "select
+verify status: {'n_sql=0': 104}
+round-1 correct over all 104: 69 | final: 70 | round 2 ran: 12 {('r1 right', 'final right'): 10, ('r1 wrong', 'final wrong'): 1, ('r1 wrong', 'final right'): 1}
+
+######## PART 3: round 2 ########
+P changed in round 2: ['cve 10: wrong->right (B right)', 'cve 5: wrong->right (B wrong)', 'stockindex 2: right->wrong (B right)', 'usaspending 5: wrong->right (B wrong)', 'usaspending 6: wrong->right (B wrong)']
+P {'r2': 70, 'r2 runs with new would-warn': 48}
+S changed in round 2: ['music_brainz_20k 3: wrong->right (B right)']
+S {'runs': 104, 'sql_found>0': 103, 'single_db>0': 101, 'answer-level SQL selected': 12, 'queries_checked>0': 12, 'any_rejected': 12, 'r2': 12, 'r2 runs with new would-warn': 7}

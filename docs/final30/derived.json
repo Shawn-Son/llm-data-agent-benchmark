@@ -1,0 +1,390 @@
+{
+ "job": "225072 (final run over cached earlier calls; earlier runs kept in dab-derived-run1, dab-derived-run2)",
+ "model": "gpt-5.6-terra",
+ "out": "/scratch/cse584f26_class_root/cse584f26_class/minhyeok/dab-derived/derived",
+ "budget_usd_per_dataset": 0.5,
+ "cost_note": "nominal toolkit cost (NOMINAL_PRICE), cached calls free",
+ "datasets": {
+  "DEPS_DEV_V1": {
+   "candidates": 5,
+   "attempted": 5,
+   "accepted": 4,
+   "coverage": {
+    "derived__package_database__packageinfo__VersionInfo": 1.0,
+    "derived__project_database__project_info__Project_Information": 0.9987,
+    "derived__package_database__packageinfo__Links": 0.7635,
+    "keymap__project_database__project_packageversion__ProjectName": 0.9981
+   },
+   "precision": {
+    "derived__package_database__packageinfo__VersionInfo": 1.0,
+    "derived__project_database__project_info__Project_Information": 1.0,
+    "derived__package_database__packageinfo__Links": 1.0,
+    "keymap__project_database__project_packageversion__ProjectName": 1.0
+   },
+   "status": {
+    "package_database.packageinfo.VersionInfo:number_in_text": "accepted",
+    "project_database.project_info.Project_Information:number_in_text": "accepted",
+    "package_database.packageinfo.Links:number_in_text": "accepted",
+    "package_database.packageinfo.Hashes:number_in_text": "rejected",
+    "project_database.project_packageversion.ProjectName:join_key": "accepted"
+   },
+   "cost_usd": 0.0,
+   "seconds": 105.6,
+   "netns": true,
+   "derived_sqlite": true
+  },
+  "GITHUB_REPOS": {
+   "candidates": 10,
+   "attempted": 10,
+   "accepted": 7,
+   "coverage": {
+    "derived__metadata_database__languages__language_description": 0.8892,
+    "derived__artifacts_database__commits__parent": 1.0,
+    "derived__artifacts_database__commits__author": 1.0,
+    "derived__artifacts_database__commits__committer": 1.0,
+    "derived__artifacts_database__commits__difference": 0.9895,
+    "derived__artifacts_database__contents__repo_data_description": 1.0,
+    "derived__artifacts_database__commits__trailer": 0.8156
+   },
+   "precision": {
+    "derived__metadata_database__languages__language_description": 1.0,
+    "derived__artifacts_database__commits__parent": 1.0,
+    "derived__artifacts_database__commits__author": 1.0,
+    "derived__artifacts_database__commits__committer": 1.0,
+    "derived__artifacts_database__commits__difference": 1.0,
+    "derived__artifacts_database__contents__repo_data_description": 1.0,
+    "derived__artifacts_database__commits__trailer": 0.9667
+   },
+   "status": {
+    "metadata_database.languages.language_description:number_in_text": "accepted",
+    "artifacts_database.commits.parent:number_in_text": "accepted",
+    "artifacts_database.commits.author:number_in_text": "accepted",
+    "artifacts_database.commits.committer:number_in_text": "accepted",
+    "artifacts_database.commits.difference:number_in_text": "accepted",
+    "artifacts_database.contents.repo_data_description:number_in_text": "accepted",
+    "artifacts_database.commits.message:number_in_text": "rejected",
+    "artifacts_database.contents.content:number_in_text": "rejected",
+    "artifacts_database.commits.trailer:number_in_text": "accepted",
+    "artifacts_database.commits.subject:number_in_text": "rejected"
+   },
+   "cost_usd": 0.0,
+   "seconds": 235.6,
+   "netns": true,
+   "derived_sqlite": true
+  },
+  "PATENTS": {
+   "candidates": 11,
+   "attempted": 11,
+   "accepted": 8,
+   "coverage": {
+    "derived__publication_database__publicationinfo__Patents_info": 1.0,
+    "derived__publication_database__publicationinfo__cpc": 1.0,
+    "derived__CPCDefinition_database__cpc_definition__parents": 1.0,
+    "derived__publication_database__publicationinfo__priority_claim": 0.9854,
+    "derived__publication_database__publicationinfo__ipc": 0.976,
+    "derived__publication_database__publicationinfo__publication_date": 0.9935,
+    "derived__publication_database__publicationinfo__filing_date": 0.984,
+    "derived__publication_database__publicationinfo__priority_date": 0.8876
+   },
+   "precision": {
+    "derived__publication_database__publicationinfo__Patents_info": 1.0,
+    "derived__publication_database__publicationinfo__cpc": 1.0,
+    "derived__CPCDefinition_database__cpc_definition__parents": 1.0,
+    "derived__publication_database__publicationinfo__priority_claim": 1.0,
+    "derived__publication_database__publicationinfo__ipc": 0.9667,
+    "derived__publication_database__publicationinfo__publication_date": 1.0,
+    "derived__publication_database__publicationinfo__filing_date": 1.0,
+    "derived__publication_database__publicationinfo__priority_date": 0.9667
+   },
+   "status": {
+    "publication_database.publicationinfo.Patents_info:number_in_text": "accepted",
+    "publication_database.publicationinfo.cpc:number_in_text": "accepted",
+    "CPCDefinition_database.cpc_definition.parents:number_in_text": "accepted",
+    "publication_database.publicationinfo.priority_claim:number_in_text": "accepted",
+    "publication_database.publicationinfo.ipc:number_in_text": "accepted",
+    "publication_database.publicationinfo.publication_date:date_text": "accepted",
+    "publication_database.publicationinfo.filing_date:date_text": "accepted",
+    "publication_database.publicationinfo.priority_date:date_text": "accepted",
+    "publication_database.publicationinfo.citation:number_in_text": "rejected",
+    "publication_database.publicationinfo.abstract_localized:number_in_text": "rejected",
+    "publication_database.publicationinfo.description_localized_html:number_in_text": "rejected"
+   },
+   "cost_usd": 0.0,
+   "seconds": 952.4,
+   "netns": true,
+   "derived_sqlite": true
+  },
+  "civic_unstructured": {
+   "candidates": 1,
+   "attempted": 1,
+   "accepted": 1,
+   "coverage": {
+    "derived__civic_docs_database__civic_docs__report_content": 1.0
+   },
+   "precision": {
+    "derived__civic_docs_database__civic_docs__report_content": 1.0
+   },
+   "status": {
+    "civic_docs_database.civic_docs.report_content:number_in_text": "accepted"
+   },
+   "cost_usd": 0.0,
+   "seconds": 0.3,
+   "netns": true,
+   "derived_sqlite": true
+  },
+  "crmarenapro": {
+   "candidates": 58,
+   "attempted": 12,
+   "accepted": 12,
+   "coverage": {
+    "derived__support__LiveChatTranscript__Body": 1.0,
+    "derived__products_orders__Product2__External_ID__c": 1.0,
+    "derived__activities__VoiceCallTranscript__c__Body__c": 1.0,
+    "keymap__products_orders__OrderItem__Product2Id": 1.0,
+    "keymap__sales_pipeline__Lead__OwnerId": 1.0,
+    "keymap__support__LiveChatTranscript__AccountId": 1.0,
+    "keymap__sales_pipeline__OpportunityLineItem__Product2Id": 1.0,
+    "keymap__sales_pipeline__QuoteLineItem__Product2Id": 1.0,
+    "keymap__activities__Task__OwnerId": 1.0,
+    "keymap__sales_pipeline__Opportunity__AccountId": 1.0,
+    "keymap__sales_pipeline__Contract__AccountId": 1.0,
+    "keymap__sales_pipeline__Opportunity__OwnerId": 1.0
+   },
+   "precision": {
+    "derived__support__LiveChatTranscript__Body": 1.0,
+    "derived__products_orders__Product2__External_ID__c": 1.0,
+    "derived__activities__VoiceCallTranscript__c__Body__c": 1.0,
+    "keymap__products_orders__OrderItem__Product2Id": 1.0,
+    "keymap__sales_pipeline__Lead__OwnerId": 1.0,
+    "keymap__support__LiveChatTranscript__AccountId": 1.0,
+    "keymap__sales_pipeline__OpportunityLineItem__Product2Id": 1.0,
+    "keymap__sales_pipeline__QuoteLineItem__Product2Id": 1.0,
+    "keymap__activities__Task__OwnerId": 1.0,
+    "keymap__sales_pipeline__Opportunity__AccountId": 1.0,
+    "keymap__sales_pipeline__Contract__AccountId": 1.0,
+    "keymap__sales_pipeline__Opportunity__OwnerId": 1.0
+   },
+   "status": {
+    "support.LiveChatTranscript.Body:number_in_text": "accepted",
+    "products_orders.Product2.External_ID__c:number_in_text": "accepted",
+    "activities.VoiceCallTranscript__c.Body__c:number_in_text": "accepted",
+    "products_orders.OrderItem.Product2Id:join_key": "accepted",
+    "sales_pipeline.Lead.OwnerId:join_key": "accepted",
+    "support.LiveChatTranscript.AccountId:join_key": "accepted",
+    "sales_pipeline.OpportunityLineItem.Product2Id:join_key": "accepted",
+    "sales_pipeline.QuoteLineItem.Product2Id:join_key": "accepted",
+    "activities.Task.OwnerId:join_key": "accepted",
+    "sales_pipeline.Opportunity.AccountId:join_key": "accepted",
+    "sales_pipeline.Contract.AccountId:join_key": "accepted",
+    "sales_pipeline.Opportunity.OwnerId:join_key": "accepted",
+    "core_crm.Contact.AccountId:join_key": "not_attempted",
+    "sales_pipeline.Quote.AccountId:join_key": "not_attempted",
+    "support.Case.OwnerId:join_key": "not_attempted",
+    "support.Case.AccountId:join_key": "not_attempted",
+    "products_orders.OrderItem.OrderId:join_key": "not_attempted",
+    "products_orders.Order.AccountId:join_key": "not_attempted",
+    "activities.Task.WhatId:join_key": "not_attempted",
+    "activities.Event.WhatId:join_key": "not_attempted",
+    "sales_pipeline.QuoteLineItem.QuoteId:join_key": "not_attempted",
+    "sales_pipeline.OpportunityLineItem.OpportunityId:join_key": "not_attempted",
+    "sales_pipeline.Opportunity.ContactId:join_key": "not_attempted",
+    "support.Case.ContactId:join_key": "not_attempted",
+    "products_orders.PricebookEntry.Product2Id:join_key": "not_attempted",
+    "sales_pipeline.Quote.OpportunityId:join_key": "not_attempted",
+    "sales_pipeline.Quote.ContactId:join_key": "not_attempted",
+    "territory.UserTerritory2Association.UserId:join_key": "not_attempted",
+    "support.LiveChatTranscript.OwnerId:join_key": "not_attempted",
+    "core_crm.Contact.Email:join_key": "not_attempted",
+    "activities.Event.Subject:join_key": "not_attempted",
+    "sales_pipeline.Lead.Company:join_key": "not_attempted",
+    "support.LiveChatTranscript.CaseId:join_key": "not_attempted",
+    "activities.Event.OwnerId:join_key": "not_attempted",
+    "sales_pipeline.Lead.LastName:join_key": "not_attempted",
+    "sales_pipeline.Lead.FirstName:join_key": "not_attempted",
+    "support.EmailMessage.TextBody:number_in_text": "not_attempted",
+    "products_orders.OrderItem.PriceBookEntryId:join_key": "not_attempted",
+    "support.Case.OrderItemId__c:join_key": "not_attempted",
+    "sales_pipeline.OpportunityLineItem.PricebookEntryId:join_key": "not_attempted",
+    "products_orders.Order.OwnerId:join_key": "not_attempted",
+    "sales_pipeline.QuoteLineItem.PricebookEntryId:join_key": "not_attempted",
+    "support.CaseHistory__c.NewValue__c:join_key": "not_attempted",
+    "support.Case.Id:join_key": "not_attempted",
+    "core_crm.Account.Id:join_key": "not_attempted",
+    "support.EmailMessage.ParentId:join_key": "not_attempted",
+    "products_orders.ProductCategoryProduct.ProductId:join_key": "not_attempted",
+    "activities.VoiceCallTranscript__c.LeadId__c:join_key": "not_attempted",
+    "activities.VoiceCallTranscript__c.OpportunityId__c:join_key": "not_attempted",
+    "sales_pipeline.Contract.Id:join_key": "not_attempted",
+    "sales_pipeline.QuoteLineItem.OpportunityLineItemId:join_key": "not_attempted",
+    "support.EmailMessage.RelatedToId:join_key": "not_attempted",
+    "sales_pipeline.Lead.ConvertedContactId:join_key": "not_attempted",
+    "core_crm.User.Email:join_key": "not_attempted",
+    "support.EmailMessage.FromAddress:join_key": "not_attempted",
+    "core_crm.User.Alias:join_key": "not_attempted",
+    "core_crm.Contact.LastName:join_key": "not_attempted",
+    "core_crm.Contact.FirstName:join_key": "not_attempted"
+   },
+   "cost_usd": 0.3904,
+   "seconds": 168.4,
+   "netns": true,
+   "derived_sqlite": true
+  },
+  "cve": {
+   "candidates": 6,
+   "attempted": 6,
+   "accepted": 4,
+   "coverage": {
+    "derived__vulns_db__cvss_metadata__score_text": 1.0,
+    "derived__cpe_db__cpe_version_details__criteria": 0.9925,
+    "keymap__kev_db__kev_entries__vendor_project": 1.0,
+    "keymap__kev_db__kev_vendor_aliases__vendor_project": 1.0
+   },
+   "precision": {
+    "derived__vulns_db__cvss_metadata__score_text": 1.0,
+    "derived__cpe_db__cpe_version_details__criteria": 0.9667,
+    "keymap__kev_db__kev_entries__vendor_project": 1.0,
+    "keymap__kev_db__kev_vendor_aliases__vendor_project": 1.0
+   },
+   "status": {
+    "vulns_db.cvss_metadata.score_text:number_in_text": "accepted",
+    "cpe_db.cpe_version_details.criteria:number_in_text": "accepted",
+    "cpe_db.cpe_matches.criteria:number_in_text": "rejected",
+    "kev_db.kev_entries.vendor_project:join_key": "accepted",
+    "kev_db.kev_vendor_aliases.vendor_project:join_key": "accepted",
+    "kev_db.kev_vendor_aliases.canonical_vendor:join_key": "rejected"
+   },
+   "cost_usd": 0.0432,
+   "seconds": 49.6,
+   "netns": true,
+   "derived_sqlite": true
+  },
+  "imdb": {
+   "candidates": 6,
+   "attempted": 6,
+   "accepted": 1,
+   "coverage": {
+    "derived__movies_database__movie_companies__note": 0.8285
+   },
+   "precision": {
+    "derived__movies_database__movie_companies__note": 0.9667
+   },
+   "status": {
+    "movies_database.movie_companies.note:number_in_text": "accepted",
+    "people_database.person_info.info:number_in_text": "rejected",
+    "movies_database.movie_info.info:join_key": "rejected",
+    "movies_database.title.series_years:join_key": "rejected",
+    "movies_database.movie_info.note:join_key": "rejected",
+    "movies_database.movie_info_idx.info:join_key": "rejected"
+   },
+   "cost_usd": 0.1762,
+   "seconds": 1615.4,
+   "netns": true,
+   "derived_sqlite": true
+  },
+  "krama": {
+   "candidates": 4,
+   "attempted": 4,
+   "accepted": 4,
+   "coverage": {
+    "derived__geo_database__beach_water_temperature__sample_date": 1.0,
+    "derived__geo_database__gacc_2025__Comments": 1.0,
+    "derived__domain_docs__files__content": 0.9964,
+    "derived__domain_assets__files__file_description": 0.7812
+   },
+   "precision": {
+    "derived__geo_database__beach_water_temperature__sample_date": 1.0,
+    "derived__geo_database__gacc_2025__Comments": 1.0,
+    "derived__domain_docs__files__content": 0.9667,
+    "derived__domain_assets__files__file_description": 0.9667
+   },
+   "status": {
+    "geo_database.beach_water_temperature.sample_date:date_text": "accepted",
+    "geo_database.gacc_2025.Comments:number_in_text": "accepted",
+    "domain_docs.files.content:number_in_text": "accepted",
+    "domain_assets.files.file_description:number_in_text": "accepted"
+   },
+   "cost_usd": 0.0,
+   "seconds": 63.4,
+   "netns": true,
+   "derived_sqlite": true
+  },
+  "music_brainz_20k": {
+   "candidates": 2,
+   "attempted": 2,
+   "accepted": 0,
+   "coverage": {},
+   "precision": {},
+   "status": {
+    "tracks_database.tracks.album:number_in_text": "rejected",
+    "tracks_database.tracks.year:join_key": "rejected"
+   },
+   "cost_usd": 0.1139,
+   "seconds": 54.5,
+   "netns": true,
+   "derived_sqlite": true
+  },
+  "stockmarket": {
+   "candidates": 0,
+   "attempted": 0,
+   "accepted": 0,
+   "coverage": {},
+   "precision": {},
+   "status": {},
+   "cost_usd": 0.0,
+   "seconds": 142.0,
+   "netns": true,
+   "derived_sqlite": true
+  },
+  "usaspending": {
+   "candidates": 0,
+   "attempted": 0,
+   "accepted": 0,
+   "coverage": {},
+   "precision": {},
+   "status": {},
+   "cost_usd": 0.0,
+   "seconds": 1.2,
+   "netns": true,
+   "derived_sqlite": true
+  },
+  "yelp": {
+   "candidates": 5,
+   "attempted": 5,
+   "accepted": 4,
+   "coverage": {
+    "derived__user_database__review__date": 1.0,
+    "derived__user_database__tip__date": 1.0,
+    "derived__user_database__user__yelping_since": 1.0,
+    "derived__businessinfo_database__business__description": 0.97
+   },
+   "precision": {
+    "derived__user_database__review__date": 1.0,
+    "derived__user_database__tip__date": 1.0,
+    "derived__user_database__user__yelping_since": 1.0,
+    "derived__businessinfo_database__business__description": 1.0
+   },
+   "status": {
+    "user_database.review.date:date_text": "accepted",
+    "user_database.tip.date:date_text": "accepted",
+    "user_database.user.yelping_since:date_text": "accepted",
+    "businessinfo_database.business.description:number_in_text": "accepted",
+    "user_database.review.text:number_in_text": "rejected"
+   },
+   "cost_usd": 0.0,
+   "seconds": 2.1,
+   "netns": true,
+   "derived_sqlite": true
+  }
+ },
+ "total_cost_usd": 0.7237,
+ "spend": {
+  "note": "nominal toolkit USD (NOMINAL_PRICE); cached calls are free and not counted",
+  "job_224312_cancelled": "DEPS_DEV_V1 0.1173 plus a partial GITHUB_REPOS whose cost was not recorded (cancelled a few minutes in)",
+  "run1_jobs_224336_224465": 4.2158,
+  "run2_job_224567": 1.2513,
+  "final_job_225072": 0.7237,
+  "recorded_total": 6.3081,
+  "cap_usd": 15
+ },
+ "datasets_note": "12 datasets of docs/final30_questions.json; the pilot datasets cve and krama are among them"
+}

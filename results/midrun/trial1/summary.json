@@ -1,0 +1,361 @@
+{
+ "trial": 1,
+ "split": {
+  "seed": 0,
+  "dev": [
+   "GITHUB_REPOS",
+   "PANCANCER_ATLAS",
+   "PATENTS",
+   "bookreview",
+   "googlelocal",
+   "imdb",
+   "stockmarket",
+   "yelp"
+  ],
+  "heldout": [
+   "DEPS_DEV_V1",
+   "agnews",
+   "civic_unstructured",
+   "crmarenapro",
+   "cve",
+   "krama",
+   "music_brainz_20k",
+   "stockindex",
+   "usaspending"
+  ]
+ },
+ "conditions": {
+  "B": {
+   "runs": 104,
+   "scored": 104,
+   "correct": 67,
+   "ci95": [
+    0.5485886820119005,
+    0.7295971015818149
+   ],
+   "correct_heldout": 34,
+   "correct_dev": 33,
+   "reach": null,
+   "runs_with_first_would_warn": 76,
+   "would_warn_round1": 314,
+   "would_warn_round2": 0,
+   "would_warn_count": 314,
+   "delivered_count": 0,
+   "round2_ran": 0,
+   "checker_cost_usd": 1.1676973,
+   "agent_cost_usd": 9.765400540000002,
+   "checker_latency_s_total": 7315.96,
+   "checker_latency_s_median": 52.828,
+   "agent_duration_s_median": 165.21610144944862,
+   "agent_api_errors": 0,
+   "checker_errors": {
+    "deadline": 6,
+    "op_cap": 32
+   },
+   "status": {
+    "completed": 104
+   },
+   "strict_correct": 8,
+   "multi_candidate_flags": 64,
+   "vs_B": null
+  },
+  "M": {
+   "runs": 104,
+   "scored": 104,
+   "correct": 70,
+   "ci95": [
+    0.5781614312401357,
+    0.7556615090723227
+   ],
+   "correct_heldout": 36,
+   "correct_dev": 34,
+   "reach": 74,
+   "runs_with_first_would_warn": 74,
+   "would_warn_round1": 309,
+   "would_warn_round2": 0,
+   "would_warn_count": 309,
+   "delivered_count": 170,
+   "round2_ran": 0,
+   "checker_cost_usd": 1.134412,
+   "agent_cost_usd": 7.5504117850000005,
+   "checker_latency_s_total": 7169.248,
+   "checker_latency_s_median": 44.1465,
+   "agent_duration_s_median": 161.28286579810083,
+   "agent_api_errors": 0,
+   "checker_errors": {
+    "op_cap": 19,
+    "deadline": 5
+   },
+   "status": {
+    "completed": 104
+   },
+   "strict_correct": 32,
+   "multi_candidate_flags": 50,
+   "vs_B": {
+    "n": 104,
+    "only_a": 9,
+    "only_b": 6,
+    "mcnemar_p": 0.60723876953125
+   }
+  },
+  "G": {
+   "runs": 104,
+   "scored": 104,
+   "correct": 69,
+   "ci95": [
+    0.5682644758725169,
+    0.7470127455336936
+   ],
+   "correct_heldout": 38,
+   "correct_dev": 31,
+   "reach": 75,
+   "runs_with_first_would_warn": 75,
+   "would_warn_round1": 267,
+   "would_warn_round2": 0,
+   "would_warn_count": 267,
+   "delivered_count": 151,
+   "round2_ran": 0,
+   "checker_cost_usd": 0.9761334,
+   "agent_cost_usd": 7.341971575,
+   "checker_latency_s_total": 6165.112,
+   "checker_latency_s_median": 41.9535,
+   "agent_duration_s_median": 138.10565299959853,
+   "agent_api_errors": 0,
+   "checker_errors": {
+    "op_cap": 41,
+    "deadline": 13
+   },
+   "status": {
+    "completed": 104
+   },
+   "strict_correct": 32,
+   "multi_candidate_flags": 42,
+   "vs_B": {
+    "n": 104,
+    "only_a": 10,
+    "only_b": 8,
+    "mcnemar_p": 0.8145294189453125
+   }
+  },
+  "P": {
+   "runs": 104,
+   "scored": 104,
+   "correct": 72,
+   "ci95": [
+    0.5980776769142673,
+    0.7728367012106863
+   ],
+   "correct_heldout": 41,
+   "correct_dev": 31,
+   "reach": 70,
+   "runs_with_first_would_warn": 70,
+   "would_warn_round1": 337,
+   "would_warn_round2": 233,
+   "would_warn_count": 337,
+   "delivered_count": 0,
+   "round2_ran": 70,
+   "checker_cost_usd": 1.859604,
+   "agent_cost_usd": 15.037453725,
+   "checker_latency_s_total": 11793.415,
+   "checker_latency_s_median": 68.994,
+   "agent_duration_s_median": 231.25269097601995,
+   "agent_api_errors": 0,
+   "checker_errors": {
+    "op_cap": 31,
+    "deadline": 7
+   },
+   "status": {
+    "completed": 104
+   },
+   "strict_correct": 39,
+   "multi_candidate_flags": 47,
+   "vs_B": {
+    "n": 104,
+    "only_a": 14,
+    "only_b": 9,
+    "mcnemar_p": 0.4048728942871094
+   }
+  },
+  "S": {
+   "runs": 104,
+   "scored": 104,
+   "correct": 70,
+   "ci95": [
+    0.5781614312401357,
+    0.7556615090723227
+   ],
+   "correct_heldout": 38,
+   "correct_dev": 32,
+   "reach": 12,
+   "runs_with_first_would_warn": 65,
+   "would_warn_round1": 343,
+   "would_warn_round2": 16,
+   "would_warn_count": 343,
+   "delivered_count": 0,
+   "round2_ran": 12,
+   "checker_cost_usd": 1.2168309,
+   "agent_cost_usd": 10.462477845,
+   "checker_latency_s_total": 7683.197,
+   "checker_latency_s_median": 49.129999999999995,
+   "agent_duration_s_median": 172.83431321103126,
+   "agent_api_errors": 0,
+   "checker_errors": {
+    "op_cap": 53,
+    "deadline": 13
+   },
+   "status": {
+    "completed": 104
+   },
+   "strict_correct": 17,
+   "multi_candidate_flags": 59,
+   "vs_B": {
+    "n": 104,
+    "only_a": 11,
+    "only_b": 8,
+    "mcnemar_p": 0.6476058959960938
+   }
+  }
+ },
+ "comparison_table": [
+  {
+   "row": "fdj",
+   "contrast": "touched 23: 8 right vs baseline 12 / 9; untouched 81: 53 vs 54 / 54",
+   "reach": "23 (outputs staged)",
+   "fixes_trace": "0 of 0 candidates",
+   "fixes_strict": "n/a",
+   "harm": "n/a (the 46-question set is defined from these runs)",
+   "cost": "$14.72"
+  },
+  {
+   "row": "docetl",
+   "contrast": "touched 22: 6 right vs baseline 7 / 7; untouched 82: 61 vs 59 / 56",
+   "reach": "22 (outputs staged)",
+   "fixes_trace": "0 of 1 candidates",
+   "fixes_strict": "n/a",
+   "harm": "n/a (the 46-question set is defined from these runs)",
+   "cost": "$1.39"
+  },
+  {
+   "row": "sqlverify",
+   "contrast": "touched 9: 8 right vs baseline 6 / 6; untouched 95: 63 vs 60 / 57",
+   "reach": "9 (round 2 ran)",
+   "fixes_trace": "2 (music_brainz_20k q1, music_brainz_20k q3) of 2 candidates",
+   "fixes_strict": "n/a",
+   "harm": "n/a (the 46-question set is defined from these runs)",
+   "cost": "$0.14"
+  },
+  {
+   "row": "B",
+   "contrast": "same-day reference",
+   "reach": "n/a (shadow)",
+   "fixes_trace": "n/a",
+   "fixes_strict": "n/a",
+   "harm": "5 of 46",
+   "cost": "$1.17 (checker)"
+  },
+  {
+   "row": "M",
+   "contrast": "vs B: 9 / 6 (only M / only B right, n=104), McNemar p = 0.61; vs G: 9 / 8 (only M / only G right, n=104), McNemar p = 1.00; vs P: 9 / 11 (only M / only P right, n=104), McNemar p = 0.82",
+   "reach": "74",
+   "fixes_trace": "pending trace review; 5 candidates (wrong in B, right here, reached)",
+   "fixes_strict": "(i) 3 right where B and G wrong; (ii)-(iii) pending trace review",
+   "harm": "2 of 46",
+   "cost": "$1.13 (checker)"
+  },
+  {
+   "row": "G",
+   "contrast": "vs B: 10 / 8 (only G / only B right, n=104), McNemar p = 0.81",
+   "reach": "75",
+   "fixes_trace": "pending trace review; 6 candidates (wrong in B, right here, reached)",
+   "fixes_strict": "n/a",
+   "harm": "2 of 46",
+   "cost": "$0.98 (checker)"
+  },
+  {
+   "row": "P",
+   "contrast": "vs B: 14 / 9 (only P / only B right, n=104), McNemar p = 0.40",
+   "reach": "70",
+   "fixes_trace": "pending trace review; 11 candidates (wrong in B, right here, reached)",
+   "fixes_strict": "n/a",
+   "harm": "3 of 46",
+   "cost": "$1.86 (checker)"
+  },
+  {
+   "row": "S",
+   "contrast": "vs B: 11 / 8 (only S / only B right, n=104), McNemar p = 0.65",
+   "reach": "12",
+   "fixes_trace": "pending trace review; 3 candidates (wrong in B, right here, reached)",
+   "fixes_strict": "n/a",
+   "harm": "2 of 46",
+   "cost": "$1.22 (checker)"
+  }
+ ],
+ "always_right_46": [
+  "GITHUB_REPOS q3",
+  "GITHUB_REPOS q4",
+  "PANCANCER_ATLAS q2",
+  "PATENTS q1",
+  "agnews q1",
+  "agnews q4",
+  "bookreview q1",
+  "bookreview q2",
+  "civic_unstructured q1",
+  "crmarenapro q1",
+  "crmarenapro q5",
+  "crmarenapro q6",
+  "crmarenapro q8",
+  "crmarenapro q9",
+  "crmarenapro q10",
+  "crmarenapro q11",
+  "cve q2",
+  "googlelocal q1",
+  "googlelocal q4",
+  "imdb q1",
+  "imdb q3",
+  "imdb q4",
+  "imdb q5",
+  "imdb q7",
+  "imdb q8",
+  "krama q1",
+  "krama q2",
+  "krama q5",
+  "krama q7",
+  "krama q9",
+  "music_brainz_20k q2",
+  "stockindex q1",
+  "stockindex q2",
+  "stockindex q3",
+  "stockmarket q1",
+  "stockmarket q2",
+  "stockmarket q3",
+  "stockmarket q5",
+  "usaspending q3",
+  "usaspending q7",
+  "usaspending q10",
+  "yelp q1",
+  "yelp q2",
+  "yelp q3",
+  "yelp q5",
+  "yelp q6"
+ ],
+ "chance_reference": {
+  "all": 3.152,
+  "heldout": 2.192,
+  "observed": [
+   "PATENTS q3",
+   "civic_unstructured q10",
+   "krama q8"
+  ]
+ },
+ "first_would_warns": 360,
+ "outcomes": null,
+ "condition_dirs": {
+  "B": "haiku-claude-midrun-7be5a1b4-104x3",
+  "M": "haiku-claude-midrun-1c82f63a-104x3",
+  "G": "haiku-claude-midrun-aeca4f68-104x3",
+  "P": "haiku-claude-midrun-146ca5d0-104x3",
+  "S": "haiku-claude-midrun-525d4280-104x3"
+ },
+ "concurrency_per_block": 6,
+ "parallel_blocks": 3
+}

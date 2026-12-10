@@ -223,3 +223,68 @@ def test_pgdump_schema_reads_few_rows(tmp_path):
     con = load_pgdump(str(dump), max_rows=3)
     assert con.execute('SELECT count(*) FROM t').fetchone()[0] == 3 and con.execute('SELECT count(*) FROM u').fetchone()[0] == 3
     assert load_pgdump(str(dump)).execute('SELECT count(*) FROM t').fetchone()[0] == 20
+
+
+def test_prep_toolkit_provider_builds_toolkit_llm(tmp_path, monkeypatch):
+    made = []
+
+    class Rec:
+        def __init__(self, **kw):
+            made.append(kw); self.budget_usd = kw.get('budget_usd')
+            self.usage = type('U', (), {'as_dict': lambda self: {}})()
+    monkeypatch.setattr('dabcheck.llm.ToolkitLLM', Rec)
+    monkeypatch.setitem(prep.SPECS, 'docetl', [])
+    prep.main(['--method', 'docetl', '--provider', 'toolkit', '--model', 'gpt-5.6-terra', '--dry-run', '--out', str(tmp_path)])
+    assert len(made) == 1 and made[0]['allowed_models'] == {'gpt-5.6-terra'}
+    assert made[0]['model'] == made[0]['cheap_model'] == 'gpt-5.6-terra'
+
+
+# ---------------------------------------------------------------- sqlverify on Codex runs (events fixtures)
+FIXTURES = Path(__file__).parent / 'fixtures'
+
+
+def _sales_schemas():
+    from types import SimpleNamespace
+    return {'sales_db': SimpleNamespace(tables={'sales': None})}
+
+
+def test_verify_run_reads_codex_command_execution_sql():
+    def handler(user, system, tag):
+        if tag == 'sqlverify.select': return json.dumps({'answer_query': True})
+        raise AssertionError(tag)
+    import dabcheck.sqlverify as sv
+    orig, sv.verify_sql = sv.verify_sql, lambda llm, q, s, sch, **kw: {'accept': True, 'reasons': [], 'methods': {}}
+    try:
+        v = methods.verify_run(FIXTURES / 'codex_events_sql.jsonl', 'Total EU sales in 2023?', _sales_schemas(), MockLLM(handler))
+    finally:
+        sv.verify_sql = orig
+    assert v['sql_found'] == 1 and v['queries_checked'] == 1 and v['any_rejected'] is False
+
+
+def test_verify_run_codex_without_sql_checks_nothing():
+    v = methods.verify_run(FIXTURES / 'codex_events_nosql.jsonl', 'How many 5-star reviews?', _sales_schemas(), MockLLM())
+    assert v['queries_checked'] == 0 and v['any_rejected'] is False
+
+
+def test_codex_stats_ignores_bypass_warning_error_items():
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'codex104'))
+    try:
+        import run as codex_run
+    finally:
+        sys.path.pop(0)
+    st, cmds = codex_run.stats(FIXTURES / 'codex_events_sql.jsonl')
+    assert st['api_errors'] == 0 and st['command_calls'] == 2 and st['input_tokens'] == 1000 and len(cmds) == 2
+
+
+def test_verifier_uses_toolkit_llm_under_codex(monkeypatch):
+    from dabcheck.llm import ToolkitLLM
+    monkeypatch.setattr('dabcheck.llm.load_toolkit_key', lambda: 'test-key')
+    monkeypatch.setattr(native104, 'HARNESS', 'codex')
+    monkeypatch.setitem(native104._VERIFY, 'llm', None)
+    monkeypatch.setitem(native104._VERIFY, 'schemas', {'toy': {}})
+    try:
+        llm, _ = native104.verifier('toy')
+        assert isinstance(llm, ToolkitLLM)
+    finally:
+        native104._VERIFY['llm'] = None
